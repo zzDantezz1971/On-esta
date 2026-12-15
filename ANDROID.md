@@ -50,7 +50,26 @@ s'ha de tocar.
 
 - Que la veu continuï amb la pantalla bloquejada (servei en primer pla).
 - Widget a la pantalla d'inici amb la distància fins al vehicle.
-- Desar la posició sola en desconnectar el Bluetooth del cotxe.
+- Desar la posició sola en desconnectar el Bluetooth del cotxe (opcional: demana ubicació «sempre»).
+
+## Esborrar la posició en agafar el cotxe (petició d'en David, 16/12/2026)
+
+En David desa la posició per si l'endemà no se'n recorda, però si se'n recorda no obre l'app i la posició
+queda guardada. Vol que **s'esborri sola quan el mòbil es connecta a Android Auto, sense obrir l'app**.
+
+- Android Auto sempre connecta el Bluetooth del cotxe (també amb cable), així que la via fiable és
+  un `BroadcastReceiver` declarat al manifest per a `BluetoothDevice.ACTION_ACL_CONNECTED`
+  (és a la llista d'excepcions de difusions implícites: funciona amb l'app tancada).
+- Permís `BLUETOOTH_CONNECT` (Android 12+). A Configuració de cada vehicle: «Bluetooth del cotxe» →
+  triar un dispositiu vinculat (desar l'adreça MAC al vehicle).
+- En rebre la connexió d'aquell dispositiu: passar la posició a l'historial (no perdre-la del tot),
+  deixar el vehicle sense posició i mostrar una notificació «Posició esborrada · Desfés».
+- Les dades viuen al WebView (localStorage): el receptor ha de desar una marca a SharedPreferences
+  (p. ex. `esborrar:<id vehicle>:<hora>`) i l'app l'aplica en obrir-se; o bé moure les dades a Capacitor Preferences
+  perquè el codi natiu les pugui tocar directament (millor, perquè el giny/accés directe ho vegin al moment).
+- `CarConnection` (androidx.car.app) detecta Android Auto, però només amb l'app en marxa: no serveix sol.
+- Honor: si l'usuari força l'aturada de l'app, Android no envia difusions fins que s'obre de nou.
+  Explicar a l'ajuda que cal deixar l'app a «Gestió manual» a Inici d'aplicacions (bateria).
 
 ## Pendent de provar quan sigui app (15/12/2026)
 
