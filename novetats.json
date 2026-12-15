@@ -1,5 +1,25 @@
 [
   {
+    "id": 28,
+    "v": "4.7",
+    "data": "2026-12-15T23:02:47Z",
+    "ca": [
+      "El vehicle seleccionat es veu més gran a la barra de dalt"
+    ],
+    "es": [
+      "El vehículo seleccionado se ve más grande en la barra superior"
+    ],
+    "en": [
+      "The selected vehicle is larger in the top bar"
+    ],
+    "gl": [
+      "O vehículo seleccionado vese máis grande na barra superior"
+    ],
+    "eu": [
+      "Hautatutako ibilgailua handiagoa da goiko barran"
+    ]
+  },
+  {
     "id": 27,
     "v": "4.6",
     "data": "2026-12-15T23:02:21Z",
