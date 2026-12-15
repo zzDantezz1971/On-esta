@@ -155,6 +155,8 @@
   #mira { position:fixed; left:50%; z-index:15; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 6px 8px rgba(15,23,42,.35)); }
   body.manual .top, body.manual .fabs { opacity:0; pointer-events:none; }
   body.manual .vmark { opacity:.25; }
+  .vother { opacity:.8; filter:saturate(.7); }
+  body.manual .vother { opacity:.25; }
   body.manual #netejaR, body.manual #situa { display:none; }
   .me { width:34px; height:34px; border-radius:50%; background:var(--me); border:3px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.35); display:grid; place-items:center; }
   .me svg { width:18px; height:18px; fill:#fff; transition:transform .2s; }
@@ -356,10 +358,13 @@ map.on('dragstart', () => { seguir = false; $('bJo').classList.remove('on'); });
 
 function padding() { return { paddingTopLeft:[40, 130], paddingBottomRight:[70, $('sheet').offsetHeight + 30] }; }
 function enquadra() {
-  const p = actual().pos;
-  if (p && jo && distancia(jo, p) < 5000) map.fitBounds([[p.lat,p.lng],[jo.lat,jo.lng]], { ...padding(), maxZoom:18 });
-  else if (p) centra([p.lat, p.lng], 18);
-  else if (jo) centra([jo.lat, jo.lng], 17);
+  // Mostra tots els vehicles propers i la teva posició
+  const ref = jo || actual().pos;
+  const punts = D.marques.filter(m => m.pos && (!ref || distancia(ref, m.pos) < 5000)).map(m => [m.pos.lat, m.pos.lng]);
+  if (jo) punts.push([jo.lat, jo.lng]);
+  if (punts.length > 1) map.fitBounds(punts, { ...padding(), maxZoom:18 });
+  else if (punts.length) centra(punts[0], 18);
+  else if (actual().pos) centra([actual().pos.lat, actual().pos.lng], 18);
 }
 function centra(ll, z) {
   const pad = padding(), off = (pad.paddingBottomRight[1] - pad.paddingTopLeft[1]) / 2;
@@ -372,16 +377,31 @@ function iconaPin(m) {
   const c = colorOk(m.color) ? m.color : '#334155', lt = clar(c);
   return L.divIcon({ className:'', html:`<div class="pin" style="background:${c};color:${lt ? '#0f172a' : '#fff'};border-color:${lt ? '#0f172a' : '#fff'}">${ico(m.tipus, '')}</div>`, iconSize:[46,46], iconAnchor:[23,52] });
 }
+const marques = {};
 function pintaMarca() {
-  const m = actual(), p = m.pos;
-  if (!p) { if (mMarca) { map.removeLayer(mMarca); map.removeLayer(mCercle); mMarca = mCercle = null; } return; }
-  const ll = [p.lat, p.lng];
-  const icona = iconaPin(m);
-  if (mMarca) { mMarca.setLatLng(ll).setIcon(icona); mMarca.getElement().classList.add('vmark'); mCercle.setLatLng(ll).setRadius(p.acc); }
-  else {
-    mCercle = L.circle(ll, { radius:p.acc, color:'#0f172a', weight:1, opacity:.3, fillOpacity:.06, interactive:false }).addTo(map);
-    mMarca = L.marker(ll, { icon:icona, zIndexOffset:1000 }).addTo(map); mMarca.getElement().classList.add('vmark');
+  const sel = actual();
+  for (const id in marques) if (!D.marques.some(x => x.id === id && x.pos)) { map.removeLayer(marques[id]); delete marques[id]; }
+  for (const m of D.marques) {
+    if (!m.pos) continue;
+    const ll = [m.pos.lat, m.pos.lng], es = m.id === sel.id;
+    let mk = marques[m.id];
+    if (!mk) {
+      mk = marques[m.id] = L.marker(ll, { icon:iconaPin(m) }).addTo(map);
+      mk.on('click', () => { if (manual) return; D.sel = m.id; desar(); msg(''); pintar(); vesA(m); });
+    } else mk.setLatLng(ll).setIcon(iconaPin(m));
+    mk.setZIndexOffset(es ? 1000 : 0);
+    const el = mk.getElement();
+    if (el) { el.classList.toggle('vmark', es); el.classList.toggle('vother', !es); }
   }
+  const p = sel.pos;
+  if (!p) { if (mCercle) { map.removeLayer(mCercle); mCercle = null; } return; }
+  if (mCercle) mCercle.setLatLng([p.lat, p.lng]).setRadius(p.acc);
+  else mCercle = L.circle([p.lat, p.lng], { radius:p.acc, color:'#0f172a', weight:1, opacity:.3, fillOpacity:.06, interactive:false }).addTo(map);
+}
+function vesA(m) { if (m.pos) map.flyTo(desplaca([m.pos.lat, m.pos.lng], 17), 17, { duration:.6 }); else enquadra(); }
+function desplaca(ll, z) {
+  const pad = padding(), off = (pad.paddingBottomRight[1] - pad.paddingTopLeft[1]) / 2;
+  return map.unproject(map.project(ll, z).add([0, off]), z);
 }
 function pintaJo() {
   if (!jo) return;
@@ -534,7 +554,7 @@ $('chips').onclick = e => {
   if (manual) return;
   if (b.id === 'afegir') { obreCfg(null); return; }
   if (b.dataset.id === D.sel) { obreCfg(actual()); return; }
-  D.sel = b.dataset.id; desar(); msg(''); pintar(); enquadra();
+  D.sel = b.dataset.id; desar(); msg(''); pintar(); vesA(actual());
 };
 $('grab').onclick = () => { obert = !obert; pintar(); };
 $('reanom').onclick = () => obreCfg(actual());
