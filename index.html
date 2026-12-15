@@ -255,7 +255,7 @@
 <script>
 {
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
-const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 15;
+const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
 
 // ---------- tipus i colors ----------
@@ -287,6 +287,7 @@ function carregar() {
     m.color = '#0f172a'; m.mat = '';
   }
   cotxe.tipus = 'cotxe';
+  for (const m of d.marques) m.hist = (m.hist || []).slice(0, MAX_HIST);
   if (d.pos0) { cotxe.pos = d.pos0; delete d.pos0; }
   if (!d.marques.some(m => m.id === d.sel)) d.sel = cotxe.id;
   return d;
