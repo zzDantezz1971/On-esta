@@ -1,5 +1,40 @@
 [
   {
+    "id": 11,
+    "v": "3.0",
+    "data": "2026-12-15T21:10:33Z",
+    "ca": [
+      "Nous colors per a la ruta",
+      "Configuració › Veu: activar o desactivar la veu i provar-la",
+      "Gallec i basc: passos per tenir la veu amb AhoTTS",
+      "Si el mòbil no té veu en el teu idioma, les instruccions es diuen en castellà"
+    ],
+    "es": [
+      "Nuevos colores para la ruta",
+      "Ajustes › Voz: activar o desactivar la voz y probarla",
+      "Gallego y euskera: pasos para tener la voz con AhoTTS",
+      "Si el móvil no tiene voz en tu idioma, las instrucciones se dicen en castellano"
+    ],
+    "en": [
+      "New colours for the route",
+      "Settings › Voice: turn the voice on or off and test it",
+      "Galician and Basque: steps to get the voice with AhoTTS",
+      "If your phone has no voice in your language, directions are spoken in Spanish"
+    ],
+    "gl": [
+      "Novas cores para a ruta",
+      "Axustes › Voz: activar ou desactivar a voz e probala",
+      "Galego e éuscaro: pasos para ter a voz con AhoTTS",
+      "Se o móbil non ten voz no teu idioma, as instrucións dinse en castelán"
+    ],
+    "eu": [
+      "Ibilbiderako kolore berriak",
+      "Ezarpenak › Ahotsa: ahotsa aktibatu edo desaktibatu eta probatu",
+      "Galiziera eta euskara: ahotsa AhoTTS-rekin izateko urratsak",
+      "Mugikorrak zure hizkuntzan ahotsik ez badu, jarraibideak gaztelaniaz esaten dira"
+    ]
+  },
+  {
     "id": 10,
     "v": "2.9",
     "data": "2026-12-15T21:00:20Z",
