@@ -1,5 +1,25 @@
 [
   {
+    "id": 29,
+    "v": "4.8",
+    "data": "2026-12-15T23:05:24Z",
+    "ca": [
+      "La barra de dalt destaca el vehicle seleccionat igual que el mapa"
+    ],
+    "es": [
+      "La barra superior destaca el vehículo seleccionado igual que el mapa"
+    ],
+    "en": [
+      "The top bar highlights the selected vehicle just like the map"
+    ],
+    "gl": [
+      "A barra superior destaca o vehículo seleccionado igual que o mapa"
+    ],
+    "eu": [
+      "Goiko barrak hautatutako ibilgailua nabarmentzen du, mapak bezala"
+    ]
+  },
+  {
     "id": 28,
     "v": "4.7",
     "data": "2026-12-15T23:02:47Z",
