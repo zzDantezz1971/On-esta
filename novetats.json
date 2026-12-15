@@ -1,5 +1,25 @@
 [
   {
+    "id": 4,
+    "v": "2.3",
+    "data": "2026-12-15T20:37:33Z",
+    "ca": [
+      "Durant la ruta: botons «Treu la ruta» i «Google Maps» més clars"
+    ],
+    "es": [
+      "Durante la ruta: botones «Quitar la ruta» y «Google Maps» más claros"
+    ],
+    "en": [
+      "During a route: clearer «Clear route» and «Google Maps» buttons"
+    ],
+    "gl": [
+      "Durante a ruta: botóns «Quitar a ruta» e «Google Maps» máis claros"
+    ],
+    "eu": [
+      "Ibilbidean: «Kendu ibilbidea» eta «Google Maps» botoi argiagoak"
+    ]
+  },
+  {
     "id": 3,
     "v": "2.2",
     "data": "2026-12-15T20:34:32Z",

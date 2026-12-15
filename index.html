@@ -82,6 +82,7 @@
   .btn.sq svg.i { width:22px; height:22px; }
   .btn.wide { flex:1 1 100%; min-height:48px; font-size:15px; }
   body.ruta #pri { background:var(--soft); color:var(--ink); box-shadow:none; }
+  .btn.gm { flex:1 1 0; min-height:56px; background:var(--acc); color:#fff; box-shadow:0 6px 16px rgba(51,65,85,.3); }
   #msg { font-size:13px; color:var(--mut); text-align:center; min-height:18px; margin-top:8px; }
   #msg.bad { color:var(--bad); }
 
@@ -206,6 +207,7 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11 22 2l-9 19-2-8z"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
 </svg>
@@ -297,7 +299,7 @@
   <div id="warn"></div>
   <div class="acts">
     <button class="btn pri" id="pri"></button>
-    <button class="btn sq" id="bGmaps" data-ia="obreGMaps" hidden><svg class="i"><use href="#i-gmap"/></svg></button>
+    <button class="btn gm" id="bGmaps" data-ia="obreGMaps" hidden><svg class="i"><use href="#i-nav"/></svg>Google Maps</button>
     <button class="btn sq" id="bShare" data-ia="comparteix"><svg class="i"><use href="#i-share"/></svg></button>
     <button class="btn sq del" id="netejaR" data-ia="esborraPos"><svg class="i"><use href="#i-erase"/></svg></button>
     <button class="btn light wide" id="situa"><svg class="i"><use href="#i-move"/></svg><span data-i="situa"></span></button>
@@ -331,7 +333,7 @@
 
 <script>
 {
-const VERSIO = '2.2';
+const VERSIO = '2.3';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -549,7 +551,7 @@ function pintar() {
   $('warn').innerHTML = p && !p.manual && p.acc > LIMIT_ACC
     ? `<div class="warn">${ico('alert')}<div>${esc(t('precisioBaixa', { n:Math.round(p.acc) }))}</div></div>` : '';
   $('distBox').hidden = !p;
-  $('pri').innerHTML = !p ? ico('pinplus') + esc(t('desaAqui')) : rutaOn ? ico('stop') + esc(t('aturaRuta')) : ico('walk') + esc(t('comHiArribo'));
+  $('pri').innerHTML = !p ? ico('pinplus') + esc(t('desaAqui')) : rutaOn ? ico('x') + esc(t('aturaRuta')) : ico('walk') + esc(t('comHiArribo'));
   $('situa').hidden = !!p;
   $('netejaR').hidden = !p || rutaOn;
   $('bShare').hidden = !p || rutaOn;

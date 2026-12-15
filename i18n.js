@@ -39,7 +39,7 @@ ca: {
   encaraNoJo:'Encara no tenim la teva posició.', histEliminada:"Eliminada de l'historial", posRecuperada:'Posició recuperada',
   actualitzant:"Actualitzant l'app…",
   buscantAdreca:"Buscant l'adreça…", compartirText:'{v} és aquí: {a}', enllacCopiat:'Enllaç copiat',
-  aturaRuta:'Atura la ruta', calculantRuta:'Calculant la ruta…', noRuta:"No s'ha pogut calcular la ruta. Prova amb Google Maps.",
+  aturaRuta:'Treu la ruta', calculantRuta:'Calculant la ruta…', noRuta:"No s'ha pogut calcular la ruta. Prova amb Google Maps.",
   minAPeu:'{n} min a peu', obreGMaps:'Obre a Google Maps', hasArribat:'Has arribat!',
   idioma:'Idioma', aparenca:'Aparença', automatic:'Automàtic', clar:'Clar', fosc:'Fosc',
   novetats:'Novetats', queHiHaNou:'Què hi ha de nou', versio:'Versió {v}', tanca:'Tanca', veureNovetats:'Veure novetats'
@@ -83,7 +83,7 @@ es: {
   encaraNoJo:'Todavía no tenemos tu posición.', histEliminada:'Eliminada del historial', posRecuperada:'Posición recuperada',
   actualitzant:'Actualizando la app…',
   buscantAdreca:'Buscando la dirección…', compartirText:'{v} está aquí: {a}', enllacCopiat:'Enlace copiado',
-  aturaRuta:'Parar la ruta', calculantRuta:'Calculando la ruta…', noRuta:'No se ha podido calcular la ruta. Prueba con Google Maps.',
+  aturaRuta:'Quitar la ruta', calculantRuta:'Calculando la ruta…', noRuta:'No se ha podido calcular la ruta. Prueba con Google Maps.',
   minAPeu:'{n} min a pie', obreGMaps:'Abrir en Google Maps', hasArribat:'¡Has llegado!',
   idioma:'Idioma', aparenca:'Apariencia', automatic:'Automático', clar:'Claro', fosc:'Oscuro',
   novetats:'Novedades', queHiHaNou:'Qué hay de nuevo', versio:'Versión {v}', tanca:'Cerrar', veureNovetats:'Ver novedades'
@@ -127,7 +127,7 @@ en: {
   encaraNoJo:"We don't have your location yet.", histEliminada:'Deleted from history', posRecuperada:'Location restored',
   actualitzant:'Updating the app…',
   buscantAdreca:'Looking up the address…', compartirText:'{v} is here: {a}', enllacCopiat:'Link copied',
-  aturaRuta:'Stop route', calculantRuta:'Working out the route…', noRuta:"Couldn't work out the route. Try Google Maps.",
+  aturaRuta:'Clear route', calculantRuta:'Working out the route…', noRuta:"Couldn't work out the route. Try Google Maps.",
   minAPeu:'{n} min walk', obreGMaps:'Open in Google Maps', hasArribat:"You've arrived!",
   idioma:'Language', aparenca:'Appearance', automatic:'Automatic', clar:'Light', fosc:'Dark',
   novetats:"What's new", queHiHaNou:"What's new", versio:'Version {v}', tanca:'Close', veureNovetats:"See what's new"
@@ -171,7 +171,7 @@ gl: {
   encaraNoJo:'Aínda non temos a túa posición.', histEliminada:'Eliminada do historial', posRecuperada:'Posición recuperada',
   actualitzant:'Actualizando a app…',
   buscantAdreca:'Buscando o enderezo…', compartirText:'{v} está aquí: {a}', enllacCopiat:'Ligazón copiada',
-  aturaRuta:'Parar a ruta', calculantRuta:'Calculando a ruta…', noRuta:'Non se puido calcular a ruta. Proba con Google Maps.',
+  aturaRuta:'Quitar a ruta', calculantRuta:'Calculando a ruta…', noRuta:'Non se puido calcular a ruta. Proba con Google Maps.',
   minAPeu:'{n} min a pé', obreGMaps:'Abrir en Google Maps', hasArribat:'Chegaches!',
   idioma:'Idioma', aparenca:'Aparencia', automatic:'Automático', clar:'Claro', fosc:'Escuro',
   novetats:'Novidades', queHiHaNou:'Que hai de novo', versio:'Versión {v}', tanca:'Pechar', veureNovetats:'Ver novidades'
@@ -215,7 +215,7 @@ eu: {
   encaraNoJo:'Oraindik ez dugu zure kokapena.', histEliminada:'Historiatik ezabatuta', posRecuperada:'Kokapena berreskuratuta',
   actualitzant:'Aplikazioa eguneratzen…',
   buscantAdreca:'Helbidea bilatzen…', compartirText:'{v} hemen dago: {a}', enllacCopiat:'Esteka kopiatuta',
-  aturaRuta:'Gelditu ibilbidea', calculantRuta:'Ibilbidea kalkulatzen…', noRuta:'Ezin izan da ibilbidea kalkulatu. Saiatu Google Maps-ekin.',
+  aturaRuta:'Kendu ibilbidea', calculantRuta:'Ibilbidea kalkulatzen…', noRuta:'Ezin izan da ibilbidea kalkulatu. Saiatu Google Maps-ekin.',
   minAPeu:'{n} min oinez', obreGMaps:'Ireki Google Maps-en', hasArribat:'Iritsi zara!',
   idioma:'Hizkuntza', aparenca:'Itxura', automatic:'Automatikoa', clar:'Argia', fosc:'Iluna',
   novetats:'Berritasunak', queHiHaNou:'Zer dago berri', versio:'{v} bertsioa', tanca:'Itxi', veureNovetats:'Ikusi berritasunak'
