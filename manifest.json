@@ -7,21 +7,42 @@
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ],
   "shortcuts": [
     {
-      "name": "Guardar mi posición",
-      "short_name": "Guardar",
+      "name": "Desa la posició",
+      "short_name": "Desa",
       "url": "./?a=guardar",
-      "icons": [{ "src": "sc-guardar.png", "sizes": "96x96", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "sc-guardar.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     },
     {
-      "name": "Ver en Maps",
-      "short_name": "Ver en Maps",
-      "url": "./?a=ver",
-      "icons": [{ "src": "sc-ver.png", "sizes": "96x96", "type": "image/png" }]
+      "name": "Com hi arribo",
+      "short_name": "Com hi arribo",
+      "url": "./?a=veure",
+      "icons": [
+        {
+          "src": "sc-ver.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     }
-  ]
+  ],
+  "lang": "ca"
 }
