@@ -269,7 +269,6 @@
         <button class="li" id="sProva"><svg class="i"><use href="#i-play"/></svg><span><b data-i="provaVeu"></b></span><svg class="i ch"><use href="#i-chev"/></svg></button>
       </div>
       <div class="aho" id="sAho" hidden></div>
-      <div class="veus" id="sVeusD"><button class="lnk" id="sVeusS"></button><ul id="sVeusL" hidden></ul></div>
     </div>
     <div><div class="lbl" data-i="aplicacio"></div>
       <div class="list">
@@ -390,7 +389,7 @@
 
 <script>
 {
-const VERSIO = '3.7';
+const VERSIO = '3.8';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -1046,7 +1045,6 @@ function pintaAjust() {
   // app: només si falta la veu (AhoTTS es fa servir sol, sense canviar el motor del mòbil)
   $('sAho').hidden = Veu.native ? !Veu.missingOwn : !(altre && Veu.missingOwn);
   if (!$('sAho').hidden) $('sAho').innerHTML = ahoHtml(true);
-  pintaVeus();
 
 }
 $('bCfg').onclick = () => { pintaAjust(); $('ajust').hidden = false; };
@@ -1086,30 +1084,6 @@ function ahoHtml(curt) {
   // gallec ni basc. Des de la web no es pot fer res: ho farà l'app de Play Store amb AhoTTS.
   return `<b>${esc(t('ahoNoParla'))}</b><span>${esc(t('webSenseAho'))}</span>`;
 }
-// Web: totes les veus que dona Chrome, per escoltar-les i triar la bona a mà (i veure què passa)
-let veusObert = false;
-$('sVeusS').onclick = () => { veusObert = !veusObert; pintaVeus(); };
-function pintaVeus() {
-  const d = $('sVeusD');
-  d.hidden = Veu.native;
-  if (Veu.native) return;
-  const vs = Veu.totes(), tri = Veu.triades[LANG];
-  $('sVeusS').innerHTML = `<span>${esc(t('totesVeus', { n:vs.length }))}</span><span>${veusObert ? '▲' : '▼'}</span>`;
-  $('sVeusL').hidden = !veusObert;
-  if (!veusObert) return;
-  // primer les de l'idioma de l'app i les d'AhoTTS
-  const pri = x => (/aho/i.test(x.name + x.voiceURI) ? 0 : x.lang.toLowerCase().startsWith(LANG) ? 1 : 2);
-  vs.sort((a, b) => pri(a) - pri(b));
-  $('sVeusL').innerHTML = vs.length ? vs.map(x => `<li class="${x.voiceURI === tri ? 'on' : ''}"><div><b>${esc(x.name)}</b><small>${esc(x.lang)}${x.localService ? '' : ' · online'}</small></div>
-      <button class="lnk" data-p="${esc(x.voiceURI)}" aria-label="▶">▶</button>
-      <button class="lnk" data-u="${esc(x.voiceURI)}">${esc(x.voiceURI === tri ? t('triada') : t('feServir'))}</button></li>`).join('')
-    : `<li class="empty">${esc(t('capVeu'))}</li>`;
-}
-$('sVeusL').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.p) Veu.prova(b.dataset.p, t('mostraVeu'));
-  if (b.dataset.u) { const tri = Veu.triades[LANG] === b.dataset.u ? '' : b.dataset.u; Veu.tria(tri).then(() => { D.veusTriades = Veu.triades; desar(); pintaAjust(); }); }
-};
 $('sAho').onclick = e => { if (e.target.closest('#sAhoB')) accioVeu(); };
 $('ahoNo').onclick = () => { $('ahoM').hidden = true; };
 $('ahoSi').onclick = () => { $('ahoM').hidden = true; accioVeu(); };
@@ -1200,7 +1174,6 @@ setInterval(() => { if (!manual) $('sub').textContent = subtext(actual().pos); }
 
 aplicaIdioma();
 Veu.onChange = () => { if (!$('ajust').hidden) pintaAjust(); };
-Veu.triades = D.veusTriades || {};
 Veu.setLang(LANG);
 enquadra();
 iniciarNav();

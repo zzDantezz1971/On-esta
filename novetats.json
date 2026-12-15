@@ -1,5 +1,25 @@
 [
   {
+    "id": 19,
+    "v": "3.8",
+    "data": "2026-12-15T22:04:28Z",
+    "ca": [
+      "Configuració › Veu més senzilla"
+    ],
+    "es": [
+      "Ajustes › Voz más sencillo"
+    ],
+    "en": [
+      "Simpler Settings › Voice"
+    ],
+    "gl": [
+      "Axustes › Voz máis sinxelo"
+    ],
+    "eu": [
+      "Ezarpenak › Ahotsa sinpleagoa"
+    ]
+  },
+  {
     "id": 18,
     "v": "3.7",
     "data": "2026-12-15T21:58:32Z",
