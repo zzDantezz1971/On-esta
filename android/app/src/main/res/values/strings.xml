@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">On està?</string>
+    <string name="title_activity_main">On està?</string>
+    <string name="sc_guardar">Desa</string>
+    <string name="sc_guardar_llarg">Desa la posició</string>
+    <string name="sc_veure">Com hi arribo</string>
+    <string name="package_name">cat.onesta.app</string>
+    <string name="custom_url_scheme">cat.onesta.app</string>
+</resources>

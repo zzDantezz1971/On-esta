@@ -1,51 +1,40 @@
-# On està? — com passar-la a app d'Android (Google Play)
+# On està? — app d'Android (Google Play)
 
-La web ja està preparada per funcionar dins d'una app d'Android feta amb **Capacitor**, igual que Kasa Fit
-(repositori `zzDantezz1971/Ejercicios-en-casa`). Quan es faci l'app, només cal embolicar-la; el codi de la web no
-s'ha de tocar.
+L'app ja està feta amb **Capacitor**, igual que Kasa Fit (repositori `zzDantezz1971/Ejercicios-en-casa`):
+la mateixa web (`index.html`, `i18n.js`, `veu.js`, `cotxe.js`, `leaflet/`…) dins d'una app d'Android.
+Els canvis del dia a dia es fan a la web; per treure una versió nova a Google Play només cal compilar.
 
-## Què ja està preparat
+## Què hi ha
 
-- **`veu.js`**: la veu detecta sola on s'executa (`Capacitor.isNativePlatform()`).
-  - **Web**: `speechSynthesis`. Si el navegador no té veu de l'idioma, parla en castellà. En gallec i basc mostra
-    els passos d'AhoTTS (cal posar-lo com a motor preferit del mòbil).
-  - **App**: pregunta a **tots** els motors de veu instal·lats (Google, AhoTTS…) quin té l'idioma amb una veu
-    descarregada, i parla amb aquell **només dins de l'app**, sense canviar el motor del mòbil. Mateixes regles que
-    Kasa Fit (`src/services/Voice.ts`: `engineHas`, `chooseEngine`, `speakable`).
-  - Si AhoTTS ja hi és però falta la veu, el botó diu «Descarrega la veu» i obre AhoTTS; en tornar a l'app es torna
-    a mirar sol.
-- Les dades es guarden a `localStorage`, que dins del WebView de Capacitor es conserva.
-- Ubicació (`navigator.geolocation`), compartir (`navigator.share`) i pantalla encesa (`wakeLock`) funcionen al
-  WebView; a l'app es poden canviar pels complements de Capacitor si cal.
+- `package.json`, `capacitor.config.json` (`cat.onesta.app`, «On està?»), `tools/www.cjs` (copia la web a `www/`).
+- `android/`: projecte d'Android.
+  - `MainActivity.java`: d'extrem a extrem, mida de lletra fixa, accessos directes (`onesta://guardar`, `onesta://veure`).
+  - `KasaNativePlugin.java`: la veu de Kasa Fit (tots els motors, AhoTTS per a gallec i basc) i el color de les barres.
+  - `CotxePlugin.java`, `CotxeReceiver.java`, `DesfesReceiver.java`: esborrar la posició en connectar el cotxe.
+  - Manifest: ubicació (només amb l'app oberta), Bluetooth (`BLUETOOTH_CONNECT`), notificacions, vibració, sense AD_ID.
+  - Icones (`tools/icono/android.cjs`, mateix sistema que Kasa Fit), pantalla d'arrencada, accessos directes traduïts.
+  - Firma: `debug.keystore` per a les proves; la de Google Play es crea i es desa xifrada a la primera compilació.
+- Complements de Capacitor: `@capacitor-community/text-to-speech`, `@capacitor/share`, `@capacitor-community/keep-awake`.
+- A l'app no hi ha service worker ni «Actualitza l'app» (les versions noves arriben de Google Play).
 
-## Passos per fer l'app
+## Com treure una versió
 
-1. Afegir `package.json` amb Capacitor (mateixes versions que Kasa Fit):
-   `@capacitor/core`, `@capacitor/android`, `@capacitor/cli`, `@capacitor-community/text-to-speech`.
-2. `capacitor.config.ts`:
-   ```ts
-   const config = { appId: 'cat.onesta.app', appName: 'On està?', webDir: 'www', backgroundColor: '#000000' };
-   ```
-   (`www` = còpia d'`index.html`, `i18n.js`, `veu.js`, `leaflet/`, icones i `novetats.json`.)
-3. `npx cap add android`.
-4. Copiar de Kasa Fit el complement natiu **`KasaNativePlugin.java`**
-   (`android/app/src/main/java/cat/exercicisacasa/app/`) al paquet nou i registrar-lo a `MainActivity`.
-   `veu.js` fa servir aquests mètodes, amb el mateix nom: `voiceStatus`, `speakLoud`, `stopLoud`,
-   `openVoiceInstall`. La resta (música, Bluetooth…) es pot treure.
-   Registrar també `CotxePlugin` (vegeu «Esborrar la posició en connectar el cotxe»).
-5. `AndroidManifest.xml`:
-   - Permisos `ACCESS_FINE_LOCATION` i `ACCESS_COARSE_LOCATION`.
-   - Per poder veure els motors de veu instal·lats (Android 11+):
-     ```xml
-     <queries>
-       <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
-       <package android:name="com.aholab.ahottsandroid" />
-     </queries>
-     ```
-6. Icona adaptable: `tools/icono/generar.cjs` (mateix estil que Kasa Fit).
-7. Accessos directes de la icona («Desa» i «Com hi arribo»): `shortcuts.xml` amb les URL `?a=guardar` i `?a=veure`,
-   que la web ja entén.
-8. Play Console: fitxa, captures, política de privadesa i **declaració d'ús de la ubicació** (només en primer pla).
+1. **Només la primera vegada**: GitHub → repositori On-esta → Settings → Secrets and variables → Actions →
+   *New repository secret*: `ANDROID_KEYSTORE_PASSWORD` amb una contrasenya de **16 caràcters o més**
+   (guardar-la bé: sense ella no es poden publicar actualitzacions).
+2. GitHub → Actions → **App Android** → *Run workflow*.
+3. En acabar, a la mateixa pàgina: `app-prova-apk` (per instal·lar al mòbil i provar) i `app-google-play-aab`
+   (per pujar a Google Play Console). El número de versió és el de la web (`VERSIO`).
+
+## Google Play Console (primera vegada)
+
+- Crear l'app «On està?», gratuïta, sense anuncis.
+- Pujar l'`.aab` a Prova interna (o tancada) i després a Producció.
+- Fitxa: descripció, captures, icona 512 (`icon-512-v2.png`), gràfic destacat 1024×500.
+- Política de privadesa (pot ser una pàgina a GitHub Pages): les posicions només es guarden al mòbil; l'adreça es
+  demana a OpenStreetMap (Nominatim) i la ruta a FOSSGIS (OSRM); no es recull res més.
+- Seguretat de les dades: ubicació aproximada i precisa, només al dispositiu, no compartida.
+- Permisos: ubicació només en primer pla; Bluetooth per saber quan el mòbil es connecta al cotxe.
 
 ## Millores que només es poden fer a l'app
 
@@ -58,18 +47,8 @@ s'ha de tocar.
 En David desa la posició per si l'endemà no se'n recorda; si se'n recorda no obre l'app i la posició queda
 guardada. Vol que **s'esborri sola en connectar Android Auto, sense obrir l'app**.
 
-**Ja fet:**
-- Web: `cotxe.js` + Configuració › «Quan agafes el vehicle» › «Esborra la posició en connectar el cotxe»
-  (interruptor) i, per a cada vehicle, «Tria el Bluetooth». A la web surt desactivat: «Disponible a l'app de Play Store».
-- Natiu: `natiu/android/` → `CotxePlugin.java`, `CotxeReceiver.java`, `DesfesReceiver.java`,
-  `AndroidManifest-afegir.xml`, `ic_stat_onesta.xml`.
-
-**Muntar-ho a l'app:**
-1. Copiar els tres `.java` a `android/app/src/main/java/cat/onesta/app/` (paquet `cat.onesta.app`).
-2. `MainActivity.onCreate`: `registerPlugin(CotxePlugin.class);` abans de `super.onCreate`.
-3. Afegir al manifest el que hi ha a `AndroidManifest-afegir.xml`.
-4. `ic_stat_onesta.xml` a `res/drawable/`.
-5. Dependència `androidx.core` (Capacitor ja la porta).
+**Ja fet** (dins del projecte `android/`): `CotxePlugin.java`, `CotxeReceiver.java`, `DesfesReceiver.java`,
+receptors i permisos al manifest, `res/drawable/ic_stat_onesta.xml`. A la web: `cotxe.js` i l'opció a Configuració.
 
 **Com funciona:**
 - Android Auto (cable o sense fil) sempre connecta el Bluetooth del cotxe → `CotxeReceiver` rep

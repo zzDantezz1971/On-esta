@@ -1,0 +1,7 @@
+{
+  "appId": "cat.onesta.app",
+  "appName": "On està?",
+  "webDir": "www",
+  "backgroundColor": "#f1f5f9",
+  "android": { "allowMixedContent": false }
+}

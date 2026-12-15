@@ -1,0 +1,86 @@
+name: App Android
+
+# Genera l'app d'Android (Capacitor), igual que Kasa Fit:
+# - sempre: un APK de prova (es pot instal·lar a mà al mòbil);
+# - si hi ha el secret ANDROID_KEYSTORE_PASSWORD (16 caràcters o més): l'.aab signat per pujar a Google Play.
+#   La primera vegada es crea la clau de pujada i es desa XIFRADA amb aquesta contrasenya a
+#   android/upload-key.jks.enc (sense la contrasenya no serveix de res); les següents vegades es fa servir la mateixa.
+# Només es llança a mà (Actions → App Android → Run workflow) quan es vol preparar una versió per a Google Play;
+# els canvis del dia a dia es proven a la web.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Versió
+        # versionCode: ha de créixer a cada versió pujada (el número de compilació);
+        # versionName: la mateixa versió que la web (VERSIO d'index.html)
+        run: |
+          V=$(grep -oP "const VERSIO = '\K[^']+" index.html)
+          echo "ANDROID_VERSION_NAME=$V" >> "$GITHUB_ENV"
+          echo "ANDROID_VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
+      - run: npm run build:android
+      - name: APK de prova
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - name: Clau de signatura
+        id: key
+        env:
+          PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$PASS" ]; then echo "Sense contrasenya de signatura: només APK de prova."; exit 0; fi
+          if [ ${#PASS} -lt 16 ]; then echo "::error::La contrasenya de signatura ha de tenir com a mínim 16 caràcters."; exit 1; fi
+          KS="$RUNNER_TEMP/upload.jks"
+          ENC=android/upload-key.jks.enc
+          if [ -f "$ENC" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in "$ENC" -out "$KS" -pass env:PASS
+          else
+            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 \
+              -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=On esta"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in "$KS" -out "$ENC" -pass env:PASS
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$ENC"
+            git commit -m "App Android: clau de pujada a Google Play (xifrada)"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+          keytool -list -keystore "$KS" -storepass "$PASS" -alias upload > /dev/null
+          echo "ANDROID_KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - name: App signada per a Google Play (.aab)
+        if: steps.key.outputs.ok == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: upload
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-prova-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+      - if: steps.key.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-google-play-aab
+          path: android/app/build/outputs/bundle/release/*.aab

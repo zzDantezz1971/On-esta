@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="guardar" android:enabled="true"
+        android:icon="@drawable/sc_guardar"
+        android:shortcutShortLabel="@string/sc_guardar" android:shortcutLongLabel="@string/sc_guardar_llarg">
+        <intent android:action="android.intent.action.VIEW" android:data="onesta://guardar"
+            android:targetPackage="cat.onesta.app" android:targetClass="cat.onesta.app.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="veure" android:enabled="true"
+        android:icon="@drawable/sc_veure"
+        android:shortcutShortLabel="@string/sc_veure" android:shortcutLongLabel="@string/sc_veure">
+        <intent android:action="android.intent.action.VIEW" android:data="onesta://veure"
+            android:targetPackage="cat.onesta.app" android:targetClass="cat.onesta.app.MainActivity" />
+    </shortcut>
+</shortcuts>
