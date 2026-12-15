@@ -1,5 +1,25 @@
 [
   {
+    "id": 25,
+    "v": "4.4",
+    "data": "2026-12-15T22:49:05Z",
+    "ca": [
+      "«Guardat» / «Guardada» segons el vehicle, i panell una mica més ample"
+    ],
+    "es": [
+      "«Guardado» / «Guardada» según el vehículo, y panel algo más holgado"
+    ],
+    "en": [
+      "Clearer «Saved» line and a slightly roomier panel"
+    ],
+    "gl": [
+      "«Gardado» / «Gardada» segundo o vehículo, e panel algo máis folgado"
+    ],
+    "eu": [
+      "«Gordeta» lerro argiagoa eta panel zabalagoa"
+    ]
+  },
+  {
     "id": 24,
     "v": "4.3",
     "data": "2026-12-15T22:45:12Z",
