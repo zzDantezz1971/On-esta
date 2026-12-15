@@ -79,7 +79,7 @@
         const voices = speechSynthesis.getVoices();
         this.totalVeus = voices.length;
         // veu triada a mà a Configuració per a aquest idioma (p. ex. una d'AhoTTS amb un codi estrany)
-        const tria = voices.find(v => v.voiceURI === this.triades[this.want]);
+        const tria = this.triades[this.want] && voices.find(v => v.voiceURI === this.triades[this.want]);
         const own = tria ? [tria] : voices.filter(v => forLang(v.lang, this.want, v.name));
         const es = voices.filter(v => forLang(v.lang, 'es', v.name));
         // com Kasa Fit: si el navegador encara no ha donat la llista, l'idioma de l'app
