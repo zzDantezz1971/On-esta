@@ -98,7 +98,7 @@
   .tagw { position:absolute; left:0; top:0; transform:translate(-50%, calc(-100% + 5px)); display:flex; flex-direction:column; align-items:center; }
   .tag { display:flex; align-items:stretch; background:#fff; border:2px solid #0f172a; border-radius:7px; overflow:hidden;
          box-shadow:0 6px 14px rgba(15,23,42,.3); font:800 14px/1 ui-monospace,Menlo,monospace; letter-spacing:.05em; color:#0f172a; white-space:nowrap; }
-  .tag i { width:8px; background:#1d4ed8; }
+  .tag i { width:9px; background:#1d4ed8; border-right:1px solid rgba(15,23,42,.25); }
   .tag b { padding:6px 8px 6px 7px; }
   .stk { width:2px; height:12px; background:#0f172a; }
   .tp { width:10px; height:10px; border-radius:50%; background:#0f172a; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
@@ -132,6 +132,7 @@
   input.mat { text-transform:uppercase; font-family:ui-monospace,Menlo,monospace; font-weight:700; letter-spacing:.1em; }
   .sws { display:flex; flex-wrap:wrap; gap:10px; }
   .sws button { width:38px; height:38px; border-radius:50%; border:0; box-shadow:inset 0 0 0 1px rgba(0,0,0,.2); }
+  .sws button.none { background:linear-gradient(135deg,#fff 45%,#dc2626 45%,#dc2626 55%,#fff 55%); }
   .sws button.on { outline:3px solid var(--acc); outline-offset:2px; }
   .dlg .actions { margin-top:0; }
 
@@ -155,7 +156,8 @@
   body.manual .top, body.manual .fabs { opacity:0; pointer-events:none; }
   body.manual .vmark { opacity:.25; }
   body.manual #netejaR, body.manual #situa { display:none; }
-  .me { width:20px; height:20px; border-radius:50%; background:var(--me); border:3px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.3); }
+  .me { width:34px; height:34px; border-radius:50%; background:var(--me); border:3px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.35); display:grid; place-items:center; }
+  .me svg { width:18px; height:18px; fill:#fff; transition:transform .2s; }
 </style>
 <script src="leaflet/leaflet.js"></script>
 </head>
@@ -281,10 +283,11 @@ const COLORS = [['#f8fafc','Blanc'],['#0f172a','Negre'],['#64748b','Gris'],['#cb
   ['#1d4ed8','Blau'],['#0ea5e9','Blau cel'],['#15803d','Verd'],['#eab308','Groc'],['#ea580c','Taronja'],['#7c2d12','Marró'],['#7e22ce','Lila']];
 function clar(hex) { const n = parseInt(hex.slice(1), 16); return (0.299*(n>>16) + 0.587*(n>>8&255) + 0.114*(n&255)) > 170; }
 const etiqueta = m => m.nom || TIPUS[m.tipus] || 'Vehicle';
+const colorOk = c => /^#[0-9a-f]{6}$/i.test(c || '');
 const ico = (t, cls = 'i') => `<svg class="${cls}"><use href="#i-${t}"/></svg>`;
 
 // ---------- dades ----------
-function nova(nom, tipus = 'cotxe') { return { id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), nom, tipus, color:'#0f172a', mat:'', pos:null, nota:'', foto:null, hist:[] }; }
+function nova(nom, tipus = 'cotxe') { return { id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), nom, tipus, color:'', mat:'', pos:null, nota:'', foto:null, hist:[] }; }
 function carregar() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -300,7 +303,7 @@ function carregar() {
     const n = String(m.nom || '');
     m.tipus = m.fixa || n.includes('🚗') ? 'cotxe' : n.includes('🏍') ? 'moto' : n.includes('🚲') ? 'bici' : 'altre';
     m.nom = net(n); if (m.nom === TIPUS[m.tipus]) m.nom = '';
-    m.color = '#0f172a'; m.mat = '';
+    m.color = ''; m.mat = '';
   }
   cotxe.tipus = 'cotxe';
   for (const m of d.marques) m.hist = (m.hist || []).slice(0, MAX_HIST);
@@ -365,8 +368,8 @@ function centra(ll, z) {
 }
 function iconaPin(m) {
   if (m.tipus === 'cotxe' && m.mat)
-    return L.divIcon({ className:'', html:`<div class="tagw"><div class="tag"><i></i><b>${esc(m.mat)}</b></div><span class="stk"></span><span class="tp"></span></div>`, iconSize:[0,0], iconAnchor:[0,0] });
-  const c = /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#0f172a', lt = clar(c);
+    return L.divIcon({ className:'', html:`<div class="tagw"><div class="tag"><i style="background:${colorOk(m.color) ? m.color : '#1d4ed8'}"></i><b>${esc(m.mat)}</b></div><span class="stk"></span><span class="tp"></span></div>`, iconSize:[0,0], iconAnchor:[0,0] });
+  const c = colorOk(m.color) ? m.color : '#334155', lt = clar(c);
   return L.divIcon({ className:'', html:`<div class="pin" style="background:${c};color:${lt ? '#0f172a' : '#fff'};border-color:${lt ? '#0f172a' : '#fff'}">${ico(m.tipus, '')}</div>`, iconSize:[46,46], iconAnchor:[23,52] });
 }
 function pintaMarca() {
@@ -385,8 +388,14 @@ function pintaJo() {
   const ll = [jo.lat, jo.lng];
   if (!mJo) {
     mJoCercle = L.circle(ll, { radius:jo.acc, color:'#3b82f6', weight:0, fillOpacity:.12, interactive:false }).addTo(map);
-    mJo = L.marker(ll, { icon:L.divIcon({ className:'', html:'<div class="me"></div>', iconSize:[20,20], iconAnchor:[10,10] }) }).addTo(map);
+    mJo = L.marker(ll, { icon:L.divIcon({ className:'', html:'<div class="me"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg></div>', iconSize:[34,34], iconAnchor:[17,17] }), zIndexOffset:500 }).addTo(map);
   } else { mJo.setLatLng(ll); mJoCercle.setLatLng(ll).setRadius(jo.acc); }
+  giraJo();
+}
+function giraJo() {
+  const el = mJo && mJo.getElement() && mJo.getElement().querySelector('svg');
+  const h = orient !== null ? orient : (jo && jo.dir != null ? jo.dir : null);
+  if (el) el.style.transform = `rotate(${h === null ? 0 : h}deg)`;
 }
 
 // ---------- pintar panell ----------
@@ -394,7 +403,7 @@ let obert = false;
 function pintar() {
   const m = actual(), p = m.pos;
   $('chips').innerHTML = D.marques.map(x =>
-    `<button class="chip${x.id === m.id ? ' on' : ''}" data-id="${esc(x.id)}">${ico(x.tipus)}<span class="sw" style="background:${esc(x.color)}"></span>${x.id === m.id ? ico('cfg', 'i cfg') : ''}</button>`).join('')
+    `<button class="chip${x.id === m.id ? ' on' : ''}" data-id="${esc(x.id)}">${ico(x.tipus)}${colorOk(x.color) ? `<span class="sw" style="background:${x.color}"></span>` : ''}${x.id === m.id ? ico('cfg', 'i cfg') : ''}</button>`).join('')
     + `<button class="chip add" id="afegir" aria-label="Nova pestanya"><svg class="i"><use href="#i-plus"/></svg></button>`;
   $('nom').innerHTML = esc(etiqueta(m)) + (m.tipus === 'cotxe' && m.mat ? ` <span class="plate">${esc(m.mat)}</span>` : '')
     + (p ? (p.manual ? ` <span class="badge b-ok">Situada a mà</span>` : ` <span class="badge ${cls(p.acc)}">±${Math.round(p.acc)} m</span>`) : '');
@@ -441,7 +450,8 @@ function actualitzarNav() {
 function iniciarNav() {
   if (wNav !== null || !navigator.geolocation) return;
   wNav = navigator.geolocation.watchPosition(pos => {
-    jo = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy };
+    const hd = pos.coords.heading, vel = pos.coords.speed;
+    jo = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy, dir: hd != null && !isNaN(hd) && vel > 0.5 ? hd : (jo ? jo.dir : null) };
     pintaJo(); actualitzarNav();
     if (primerFix) { primerFix = false; if (!manual) enquadra(); }
     else if (seguir && !manual && !actual().pos) map.panTo([jo.lat, jo.lng]);
@@ -456,7 +466,7 @@ function onOrient(e) {
   else if (e.absolute && e.alpha !== null) h = 360 - e.alpha;
   if (h === null) return;
   orient = (h + (screen.orientation ? screen.orientation.angle : 0)) % 360;
-  actualitzarNav();
+  actualitzarNav(); giraJo();
 }
 window.addEventListener('deviceorientationabsolute', onOrient);
 window.addEventListener('deviceorientation', onOrient);
@@ -530,17 +540,17 @@ $('grab').onclick = () => { obert = !obert; pintar(); };
 $('reanom').onclick = () => obreCfg(actual());
 
 // ---------- configuracio del vehicle ----------
-let cfgM = null, cfgT = 'cotxe', cfgC = '#0f172a';
+let cfgM = null, cfgT = 'cotxe', cfgC = '';
 function pintaCfg() {
   $('cTipus').innerHTML = Object.entries(TIPUS).map(([k, l]) =>
     `<button data-t="${k}" class="${k === cfgT ? 'on' : ''}" ${cfgM && cfgM.fixa && k !== 'cotxe' ? 'disabled' : ''}>${ico(k)}${l}</button>`).join('');
-  $('cColor').innerHTML = COLORS.map(([c, n]) =>
+  $('cColor').innerHTML = `<button data-c="" class="none${!cfgC ? ' on' : ''}" aria-label="Sense color" title="Sense color"></button>` + COLORS.map(([c, n]) =>
     `<button data-c="${c}" class="${c === cfgC ? 'on' : ''}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
   $('cMatBox').hidden = cfgT !== 'cotxe';
   $('cNom').placeholder = { cotxe:'Ex.: Seat Ibiza', moto:'Ex.: Vespa', bici:'Ex.: Bici de muntanya', altre:'Ex.: Platja' }[cfgT];
 }
 function obreCfg(m) {
-  cfgM = m; cfgT = m ? m.tipus : 'cotxe'; cfgC = m ? m.color : '#0f172a';
+  cfgM = m; cfgT = m ? m.tipus : 'cotxe'; cfgC = m ? (m.color || '') : '';
   $('cfgT').textContent = m ? 'Configura el vehicle' : 'Nou vehicle';
   $('cNom').value = m ? m.nom : ''; $('cMat').value = m ? m.mat : '';
   $('esborra').hidden = !m || !!m.fixa;
