@@ -15,6 +15,6 @@ const out = __dirname + '/../..';
   };
   await shot(out + '/icon-512.png', 512, 1);
   await shot(out + '/icon-192.png', 192, 1);
-  await shot(out + '/icon-maskable-512.png', 512, 0.8);
+  await shot(out + '/icon-maskable-512.png', 512, 1.0);
   await b.close();
 })();
