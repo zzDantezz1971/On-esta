@@ -1,5 +1,25 @@
 [
   {
+    "id": 20,
+    "v": "3.9",
+    "data": "2026-12-15T22:07:43Z",
+    "ca": [
+      "El vehicle inicial ja no ha de ser un cotxe: el pots canviar a moto, bici o altre, i esborrar-lo si en tens més d'un"
+    ],
+    "es": [
+      "El vehículo inicial ya no tiene que ser un coche: puedes cambiarlo a moto, bici u otro, y borrarlo si tienes más de uno"
+    ],
+    "en": [
+      "The first vehicle no longer has to be a car: change it to a motorbike, bike or other, and delete it if you have more than one"
+    ],
+    "gl": [
+      "O vehículo inicial xa non ten que ser un coche: podes cambialo a moto, bici ou outro, e borralo se tes máis dun"
+    ],
+    "eu": [
+      "Hasierako ibilgailuak ez du zertan autoa izan: motora, bizikletara edo besterik alda dezakezu, eta ezabatu bat baino gehiago badituzu"
+    ]
+  },
+  {
     "id": 19,
     "v": "3.8",
     "data": "2026-12-15T22:04:28Z",

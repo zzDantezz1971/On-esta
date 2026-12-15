@@ -389,7 +389,7 @@
 
 <script>
 {
-const VERSIO = '3.8';
+const VERSIO = '3.9';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -430,19 +430,18 @@ function carregar() {
     try { const v = JSON.parse(localStorage.getItem(OLD)); if (v && v.lat) d.pos0 = v; } catch {}
   }
   d.marques = d.marques.filter(m => !(['🏍️ Moto','🚲 Bici'].includes(m.nom) && !m.pos && !(m.hist || []).length && !m.nota && !m.foto));
-  let cotxe = d.marques.find(m => m.fixa) || d.marques.find(m => m.nom === '🚗 Cotxe');
-  if (!cotxe) { cotxe = nova(''); d.marques.unshift(cotxe); }
-  cotxe.fixa = true;
+  // Per defecte hi ha un cotxe, però es pot canviar de tipus (p. ex. moto) o esborrar si n'hi ha més d'un.
+  // Sempre n'hi ha d'haver almenys un.
+  if (!d.marques.length) d.marques.push(nova(''));
   for (const m of d.marques) if (!m.tipus) {
     const n = String(m.nom || '');
     m.tipus = m.fixa || n.includes('🚗') ? 'cotxe' : n.includes('🏍') ? 'moto' : n.includes('🚲') ? 'bici' : 'altre';
     m.nom = net(n); if (['Cotxe','Moto','Bici','Altre'].includes(m.nom)) m.nom = '';
     m.color = ''; m.mat = '';
   }
-  cotxe.tipus = 'cotxe';
-  for (const m of d.marques) m.hist = (m.hist || []).slice(0, MAX_HIST);
-  if (d.pos0) { cotxe.pos = d.pos0; delete d.pos0; }
-  if (!d.marques.some(m => m.id === d.sel)) d.sel = cotxe.id;
+  for (const m of d.marques) { delete m.fixa; m.hist = (m.hist || []).slice(0, MAX_HIST); }
+  if (d.pos0) { d.marques[0].pos = d.pos0; delete d.pos0; }
+  if (!d.marques.some(m => m.id === d.sel)) d.sel = d.marques[0].id;
   return d;
 }
 let D = carregar();
@@ -920,7 +919,7 @@ $('reanom').onclick = () => obreCfg(actual());
 let cfgM = null, cfgT = 'cotxe', cfgC = '';
 function pintaCfg() {
   $('cTipus').innerHTML = TIPUS.map(k =>
-    `<button data-t="${k}" class="${k === cfgT ? 'on' : ''}" ${cfgM && cfgM.fixa && k !== 'cotxe' ? 'disabled' : ''}>${ico(k)}${esc(t(k))}</button>`).join('');
+    `<button data-t="${k}" class="${k === cfgT ? 'on' : ''}">${ico(k)}${esc(t(k))}</button>`).join('');
   $('cColor').innerHTML = `<button data-c="" class="none${!cfgC ? ' on' : ''}" aria-label="${esc(t('senseColor'))}" title="${esc(t('senseColor'))}"></button>` + COLORS.map(([c, n]) =>
     `<button data-c="${c}" class="${c === cfgC ? 'on' : ''}" style="background:${c}" aria-label="${esc(t(n))}" title="${esc(t(n))}"></button>`).join('');
   $('cMatBox').hidden = !teMat(cfgT);
@@ -932,7 +931,7 @@ function pintaCfg() {
 function obreCfg(m) {
   cfgM = m; cfgT = m ? m.tipus : 'cotxe'; cfgC = m ? (m.color || '') : '';
   $('cNom').value = m ? m.nom : ''; $('cMat').value = m ? m.mat : '';
-  $('esborra').hidden = !m || !!m.fixa;
+  $('esborra').hidden = !m || D.marques.length <= 1;
   pintaCfg(); $('cfg').hidden = false;
 }
 $('cTipus').onclick = e => { const b = e.target.closest('button'); if (b) { cfgT = b.dataset.t; pintaCfg(); } };
@@ -942,7 +941,7 @@ $('cfg').onclick = e => { if (e.target === $('cfg')) $('cfg').hidden = true; };
 $('cOk').onclick = () => {
   let m = cfgM;
   if (!m) { m = nova(''); D.marques.push(m); D.sel = m.id; if (rutaOn) aturaRuta(); }
-  m.tipus = m.fixa ? 'cotxe' : cfgT; m.color = cfgC;
+  m.tipus = cfgT; m.color = cfgC;
   m.nom = $('cNom').value.trim();
   m.mat = teMat(m.tipus) ? $('cMat').value.trim().toUpperCase() : '';
   desar(); $('cfg').hidden = true; pintar(); if (!cfgM) enquadra();
@@ -1008,7 +1007,7 @@ $('netejaR').onclick = async () => {
 };
 $('esborra').onclick = async () => {
   const m = cfgM;
-  if (!m || m.fixa) return;
+  if (!m || D.marques.length <= 1) return;
   if (!await pregunta(t('eliminarT'), t('eliminarP', { v:etiqueta(m) }), t('elimina'))) return;
   if (rutaOn) aturaRuta();
   D.marques = D.marques.filter(x => x !== m); D.sel = D.marques[0].id; desar(); $('cfg').hidden = true; pintar(); enquadra();
