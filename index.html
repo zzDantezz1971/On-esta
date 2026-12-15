@@ -203,7 +203,7 @@
 
 <div class="modal" id="capes" hidden style="background:transparent">
   <div class="dlg" role="dialog" aria-labelledby="capesT">
-    <h2 id="capesT">Tipus de mapa</h2>
+    <h2 id="capesT">Estil del mapa</h2>
     <div class="maps" id="mapsL"></div>
     <button class="btn light" id="capesOk" style="min-height:50px">Fet</button>
   </div>
@@ -370,22 +370,27 @@ const PUNTS = ['N','NE','E','SE','S','SO','O','NO'];
 
 // ---------- mapa ----------
 const map = L.map('map', { zoomControl:false, attributionControl:true }).setView([41.39, 2.17], 15);
-const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const MAPES = {
-  osm:   { n:'Estàndard', d:'OpenStreetMap clàssic, amb molt detall', u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', a:'© OpenStreetMap', z:19 },
-  clar:  { n:'Clar i net', d:'Gris suau, destaca els vehicles', u:ESRI + 'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', a:'© Esri', z:16 },
-  carrers:{ n:'Carrers', d:'Estil clàssic de navegador, colors suaus', u:ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', a:'© Esri', z:19 },
-  sat:   { n:'Satèl·lit', d:'Foto aèria real, ideal per a pàrquings', u:ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', a:'© Esri', z:19 },
-  fosc:  { n:'Fosc', d:'Mode nit, gris fosc', u:ESRI + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', a:'© Esri', z:16 },
-  hot:   { n:'Humanitari', d:'Colors càlids i edificis marcats', u:'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', a:'© OpenStreetMap, HOT', z:19 },
-  topo:  { n:'Topogràfic', d:'Relleu i corbes de nivell', u:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', a:'© OpenStreetMap, OpenTopoMap', z:17 }
+  osm:    { n:'Original', d:'Els colors de sempre', u:OSM, f:'' },
+  suau:   { n:'Suau', d:'Colors apagats, més elegant', u:OSM, f:'saturate(.45) brightness(1.04)' },
+  gris:   { n:'Gris', d:'Blanc i negre, els vehicles destaquen molt', u:OSM, f:'grayscale(1) brightness(1.05) contrast(.95)' },
+  pastel: { n:'Pastel', d:'Tons clars i lluminosos', u:OSM, f:'saturate(.6) brightness(1.1) contrast(.85)' },
+  fred:   { n:'Fred', d:'Tons blavosos', u:OSM, f:'saturate(.5) hue-rotate(185deg) brightness(1.05)' },
+  vintage:{ n:'Vintage', d:'Tons sèpia, càlid', u:OSM, f:'sepia(.55) saturate(.8) brightness(1.03)' },
+  nit:    { n:'Nit', d:'Fosc, per a la nit', u:OSM, f:'invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)' },
+  sat:    { n:'Satèl·lit', d:'Foto aèria real, ideal per a pàrquings', u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', f:'', a:'© Esri', z:19 }
 };
-let capa = null;
+let capa = null, capaU = null;
 function posaMapa(k) {
   const c = MAPES[k] || MAPES.osm;
-  if (capa) map.removeLayer(capa);
-  capa = L.tileLayer(c.u, { maxNativeZoom:c.z, maxZoom:20, subdomains:'abc', attribution:c.a }).addTo(map);
-  document.body.classList.toggle('nit', k === 'fosc');
+  if (capaU !== c.u) {
+    if (capa) map.removeLayer(capa);
+    capa = L.tileLayer(c.u, { maxNativeZoom:c.z || 19, maxZoom:20, attribution:c.a || '© OpenStreetMap' }).addTo(map);
+    capaU = c.u;
+  }
+  capa.getContainer().style.filter = c.f;
+  document.body.classList.toggle('nit', k === 'nit');
 }
 posaMapa(D.mapa);
 let mMarca = null, mCercle = null, mJo = null, mJoCercle = null, primerFix = true, seguir = true;
@@ -689,7 +694,8 @@ $('pri').onclick = () => manual ? confirmaManual() : actual().pos ? anar() : gua
 $('cancelM').onclick = surtManual;
 function pintaCapes() {
   $('mapsL').innerHTML = Object.entries(MAPES).map(([k, c]) =>
-    `<button data-k="${k}" class="${(D.mapa || 'osm') === k ? 'on' : ''}"><i></i><div><b>${c.n}</b><span>${c.d}</span></div></button>`).join('');
+    (k === 'osm' ? '<div class="lbl" style="margin:0">Mapa estàndard</div>' : k === 'sat' ? '<div class="lbl" style="margin:6px 0 0">Satèl·lit</div>' : '') +
+    `<button data-k="${k}" class="${(MAPES[D.mapa] ? D.mapa : 'osm') === k ? 'on' : ''}"><i></i><div><b>${c.n}</b><span>${c.d}</span></div></button>`).join('');
 }
 $('bCapa').onclick = () => { pintaCapes(); $('capes').hidden = false; };
 $('mapsL').onclick = e => { const b = e.target.closest('button'); if (!b) return; D.mapa = b.dataset.k; desar(); posaMapa(D.mapa); pintaCapes(); };
