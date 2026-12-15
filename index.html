@@ -89,6 +89,7 @@
   .hist li { display:flex; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
   .hist li:last-child { border-bottom:0; }
   .hist li div { flex:1; }
+  .hist .lnk { padding:0 11px; }
   .hist .sub { margin:0; }
   .empty { color:var(--mut); font-size:13.5px; }
 
@@ -266,7 +267,6 @@
       <ul class="hist" id="hist"></ul>
     </div>
     <div class="row">
-      <button class="lnk" id="neteja"><svg class="i"><use href="#i-erase"/></svg>Esborra la posició</button>
       <button class="lnk" id="reanom"><svg class="i"><use href="#i-cfg"/></svg>Configura el vehicle</button>
     </div>
   </div>
@@ -441,9 +441,10 @@ function pintar() {
   $('trFoto').hidden = !m.foto;
   $('fotoTxt').textContent = m.foto ? 'Canvia la foto' : 'Afegeix foto';
   $('hist').innerHTML = m.hist.length ? m.hist.map((h, i) => `
-    <li><div>${esc(data(h.t))}<p class="sub">±${Math.round(h.acc)} m</p></div>
+    <li><div>${esc(data(h.t))}<p class="sub">${h.manual ? 'Situada a mà' : '±' + Math.round(h.acc) + ' m'}</p></div>
       <button class="lnk" data-veure="${i}" aria-label="Mostra al mapa"><svg class="i"><use href="#i-pin"/></svg></button>
-      <button class="lnk" data-rest="${i}"><svg class="i"><use href="#i-undo"/></svg>Recupera</button></li>`).join('')
+      <button class="lnk" data-rest="${i}"><svg class="i"><use href="#i-undo"/></svg>Recupera</button>
+      <button class="lnk danger" data-del="${i}" aria-label="Elimina de l'historial"><svg class="i"><use href="#i-erase"/></svg></button></li>`).join('')
     : '<li class="empty">Encara no hi ha posicions anteriors.</li>';
   $('more').hidden = !obert;
   pintaMarca();
@@ -634,8 +635,7 @@ function pregunta(titol, text, ok) {
     $('ask').onclick = e => { if (e.target === $('ask')) tanca(false); };
   });
 }
-$('netejaR').onclick = () => $('neteja').click();
-$('neteja').onclick = async () => {
+$('netejaR').onclick = async () => {
   const m = actual();
   if (!m.pos) { msg('No hi ha cap posició per esborrar.'); return; }
   if (!await pregunta('Esborrar la posició?', `S'esborrarà la ubicació desada de ${etiqueta(m)}. La podràs recuperar des de l'historial.`, 'Esborra')) return;
@@ -671,6 +671,8 @@ $('hist').onclick = e => {
     obert = false; pintar(); centra([h.lat, h.lng], 18);
     const tmp = L.circleMarker([h.lat, h.lng], { radius:9, color:'#fff', weight:3, fillColor:'#64748b', fillOpacity:1 }).addTo(map);
     setTimeout(() => map.removeLayer(tmp), 6000);
+  } else if (b.dataset.del !== undefined) {
+    m.hist.splice(+b.dataset.del, 1); desar(); pintar(); msg('Eliminada de l\'historial');
   } else if (b.dataset.rest !== undefined) {
     const i = +b.dataset.rest, h = m.hist[i];
     m.hist.splice(i, 1);
