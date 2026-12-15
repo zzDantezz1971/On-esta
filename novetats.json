@@ -1,5 +1,25 @@
 [
   {
+    "id": 5,
+    "v": "2.4",
+    "data": "2026-12-15T20:39:56Z",
+    "ca": [
+      "El botó «Treu la ruta» es destaca en blau"
+    ],
+    "es": [
+      "El botón «Quitar la ruta» se destaca en azul"
+    ],
+    "en": [
+      "The «Clear route» button is highlighted in blue"
+    ],
+    "gl": [
+      "O botón «Quitar a ruta» destácase en azul"
+    ],
+    "eu": [
+      "«Kendu ibilbidea» botoia urdinez nabarmentzen da"
+    ]
+  },
+  {
     "id": 4,
     "v": "2.3",
     "data": "2026-12-15T20:37:33Z",
