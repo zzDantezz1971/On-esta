@@ -96,7 +96,9 @@
   .chip.on .sw { box-shadow:inset 0 0 0 1px rgba(255,255,255,.5); }
   .chip .cfg { width:15px; height:15px; opacity:.7; }
   .plate { font:700 11.5px/1 ui-monospace,Menlo,monospace; letter-spacing:.06em; border:1.5px solid currentColor; border-radius:4px; padding:3px 5px; opacity:.85; }
-  .btn.ter { grid-column:1 / -1; background:var(--soft); color:var(--ink); min-height:46px; font-size:14.5px; }
+  .row2 { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; }
+  .btn.ter.del { color:var(--bad); padding:0 16px; }
+  .btn.ter { background:var(--soft); color:var(--ink); min-height:46px; font-size:14.5px; }
 
   /* configuracio */
   .modal { position:fixed; inset:0; z-index:50; background:rgba(15,23,42,.45); display:flex; align-items:flex-end; justify-content:center; }
@@ -190,7 +192,10 @@
   <div class="actions">
     <button class="btn sec" id="guardar"><svg class="i"><use href="#i-pinplus"/></svg>Desa aquí</button>
     <button class="btn pri" id="anar"><svg class="i"><use href="#i-walk"/></svg>Com hi arribo</button>
-    <button class="btn ter" id="situa"><svg class="i"><use href="#i-move"/></svg>Situa-la tu al mapa</button>
+    <div class="row2">
+      <button class="btn ter" id="situa"><svg class="i"><use href="#i-move"/></svg>Situa-la tu al mapa</button>
+      <button class="btn ter del" id="netejaR" aria-label="Esborra la posició"><svg class="i"><use href="#i-erase"/></svg>Esborra</button>
+    </div>
   </div>
   <div id="msg"></div>
 
@@ -352,6 +357,7 @@ function pintar() {
     ? `<div class="warn"><svg class="i" style="width:18px;height:18px"><use href="#i-alert"/></svg><div>Precisió baixa (±${Math.round(p.acc)} m). El punt pot no ser exacte; si pots, torna a desar-la a cel obert.</div></div>` : '';
   $('distBox').hidden = !p;
   $('anar').disabled = !p;
+  $('netejaR').hidden = !p;
   $('bMarca').hidden = !p;
   $('nota').value = m.nota || '';
   $('img').hidden = !m.foto; if (m.foto) $('img').src = m.foto;
@@ -513,7 +519,7 @@ function entraManual() {
   const m = actual();
   $('nom').textContent = `Situa ${etiqueta(m)} al mapa`;
   $('sub').textContent = 'Mou el mapa fins que la marca quedi on és el vehicle.';
-  $('warn').innerHTML = ''; $('distBox').hidden = true; $('situa').hidden = true;
+  $('warn').innerHTML = ''; $('distBox').hidden = true; $('situa').parentNode.hidden = true;
   $('guardar').innerHTML = 'Cancel·la'; $('anar').innerHTML = ico('pinplus') + 'Desa aquí'; $('anar').disabled = false;
   const mira = $('mira'); mira.innerHTML = iconaPin(m).options.html; mira.hidden = false;
   requestAnimationFrame(() => {
@@ -528,7 +534,7 @@ function entraManual() {
   msg('');
 }
 function surtManual() {
-  manual = false; document.body.classList.remove('manual'); $('mira').hidden = true; $('situa').hidden = false;
+  manual = false; document.body.classList.remove('manual'); $('mira').hidden = true; $('situa').parentNode.hidden = false;
   $('guardar').innerHTML = ico('pinplus') + 'Desa aquí'; $('anar').innerHTML = ico('walk') + 'Com hi arribo';
   pintar();
 }
@@ -541,6 +547,7 @@ function confirmaManual() {
   if (navigator.vibrate) navigator.vibrate(60);
 }
 $('situa').onclick = entraManual;
+$('netejaR').onclick = () => $('neteja').click();
 $('neteja').onclick = () => {
   const m = actual();
   if (!m.pos) { msg('No hi ha cap posició per esborrar.'); return; }
