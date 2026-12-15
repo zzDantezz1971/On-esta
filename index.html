@@ -90,7 +90,36 @@
   /* marcadors */
   .pin { width:46px; height:46px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); background:var(--ink);
          box-shadow:0 6px 14px rgba(15,23,42,.35); display:grid; place-items:center; border:3px solid #fff; }
-  .pin span { transform:rotate(45deg); font-size:22px; line-height:1; }
+  .pin svg { transform:rotate(45deg); width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .chip svg.i { width:17px; height:17px; }
+  .chip .sw { width:12px; height:12px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); }
+  .chip.on .sw { box-shadow:inset 0 0 0 1px rgba(255,255,255,.5); }
+  .chip .cfg { width:15px; height:15px; opacity:.7; }
+  .plate { font:700 11.5px/1 ui-monospace,Menlo,monospace; letter-spacing:.06em; border:1.5px solid currentColor; border-radius:4px; padding:3px 5px; opacity:.85; }
+  .btn.ter { grid-column:1 / -1; background:var(--soft); color:var(--ink); min-height:46px; font-size:14.5px; }
+
+  /* configuracio */
+  .modal { position:fixed; inset:0; z-index:50; background:rgba(15,23,42,.45); display:flex; align-items:flex-end; justify-content:center; }
+  .dlg { background:var(--card); width:100%; max-width:560px; border-radius:22px 22px 0 0; padding:18px 16px calc(16px + env(safe-area-inset-bottom));
+         max-height:92dvh; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+  .dlg h2 { font-size:18px; letter-spacing:-.01em; }
+  .seg { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  .seg button { border:1.5px solid var(--line); background:var(--card); border-radius:12px; padding:10px 4px; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:13px; font-weight:600; }
+  .seg button.on { border-color:var(--acc); color:var(--acc); background:#eff6ff; }
+  .seg button:disabled { opacity:.4; }
+  input.txt { width:100%; border:1px solid var(--line); border-radius:12px; padding:12px; font:inherit; font-size:16px; background:var(--soft); color:var(--ink); }
+  input.txt:focus { outline:2px solid var(--acc); outline-offset:1px; }
+  input.mat { text-transform:uppercase; font-family:ui-monospace,Menlo,monospace; font-weight:700; letter-spacing:.1em; }
+  .sws { display:flex; flex-wrap:wrap; gap:10px; }
+  .sws button { width:38px; height:38px; border-radius:50%; border:0; box-shadow:inset 0 0 0 1px rgba(0,0,0,.2); }
+  .sws button.on { outline:3px solid var(--acc); outline-offset:2px; }
+  .dlg .actions { margin-top:0; }
+
+  /* situar a ma */
+  #mira { position:fixed; left:50%; z-index:15; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 6px 8px rgba(15,23,42,.35)); }
+  body.manual .top, body.manual .fabs { opacity:0; pointer-events:none; }
+  body.manual .vmark { opacity:.25; }
+  body.manual #guardar { background:var(--soft); color:var(--ink); }
   .me { width:20px; height:20px; border-radius:50%; background:var(--acc); border:3px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.3); }
 </style>
 <script src="leaflet/leaflet.js"></script>
@@ -102,7 +131,12 @@
   <symbol id="i-pinplus" viewBox="0 0 24 24"><path d="M19.9 10.5C19.3 15.2 14.4 19.9 12.6 21.4a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 11-7.4"/><circle cx="12" cy="10" r="3"/><path d="M19 2v6M16 5h6"/></symbol>
   <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 3v5M7 13l2-5 4 1 2 4 3 1M9 8l-3 3"/></symbol>
   <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/></symbol>
-  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+  <symbol id="i-cotxe" viewBox="0 0 24 24"><path d="M19 17h2v-4.5l-2.6-4.4A2 2 0 0 0 16.7 7H7.3a2 2 0 0 0-1.7 1.1L3 12.5V17h2M9 17h6M3 12.5h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="i-moto" viewBox="0 0 24 24"><circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M8 16h5l3-6h-4M16 10l3 6M7.5 11H11l1 2M15 6h2l1 4"/></symbol>
+  <symbol id="i-bici" viewBox="0 0 24 24"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M15 5h2l1.5 11.5M5.5 16.5 9 9h7.5M12 16.5 9 9M8 6h3"/></symbol>
+  <symbol id="i-altre" viewBox="0 0 24 24"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-cfg" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
   <symbol id="i-erase" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
@@ -113,6 +147,22 @@
 </svg>
 
 <div id="map"></div>
+<div id="mira" hidden></div>
+
+<div class="modal" id="cfg" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="cfgT">
+    <h2 id="cfgT">Vehicle</h2>
+    <div><div class="lbl">Tipus</div><div class="seg" id="cTipus"></div></div>
+    <div><div class="lbl">Nom (opcional)</div><input class="txt" id="cNom" placeholder="Ex.: Seat Ibiza" maxlength="30"></div>
+    <div id="cMatBox"><div class="lbl">Matrícula</div><input class="txt mat" id="cMat" placeholder="1234 ABC" maxlength="12" autocomplete="off"></div>
+    <div><div class="lbl">Color</div><div class="sws" id="cColor"></div></div>
+    <div class="actions">
+      <button class="btn ter" id="cCancel" style="grid-column:auto">Cancel·la</button>
+      <button class="btn pri" id="cOk">Desa</button>
+    </div>
+    <button class="lnk danger" id="esborra" style="align-self:center"><svg class="i"><use href="#i-x"/></svg>Elimina aquest vehicle</button>
+  </div>
+</div>
 
 <div class="top">
   <div class="brand"><b><svg class="i"><use href="#i-pin"/></svg></b>On està?</div>
@@ -120,7 +170,7 @@
 </div>
 
 <div class="fabs" id="fabs">
-  <button class="fab" id="bMarca" aria-label="Centra la marca"><svg class="i"><use href="#i-car"/></svg></button>
+  <button class="fab" id="bMarca" aria-label="Centra el vehicle"><svg class="i"><use id="bMarcaI" href="#i-cotxe"/></svg></button>
   <button class="fab" id="bJo" aria-label="Centra la meva posició"><svg class="i"><use href="#i-me"/></svg></button>
 </div>
 
@@ -140,6 +190,7 @@
   <div class="actions">
     <button class="btn sec" id="guardar"><svg class="i"><use href="#i-pinplus"/></svg>Desa aquí</button>
     <button class="btn pri" id="anar"><svg class="i"><use href="#i-walk"/></svg>Com hi arribo</button>
+    <button class="btn ter" id="situa"><svg class="i"><use href="#i-move"/></svg>Situa-la tu al mapa</button>
   </div>
   <div id="msg"></div>
 
@@ -163,8 +214,7 @@
     </div>
     <div class="row">
       <button class="lnk" id="neteja"><svg class="i"><use href="#i-erase"/></svg>Esborra la posició</button>
-      <button class="lnk" id="reanom"><svg class="i"><use href="#i-edit"/></svg>Canvia el nom</button>
-      <button class="lnk danger" id="esborra"><svg class="i"><use href="#i-x"/></svg>Elimina la pestanya</button>
+      <button class="lnk" id="reanom"><svg class="i"><use href="#i-cfg"/></svg>Configura el vehicle</button>
     </div>
   </div>
 </section>
@@ -175,8 +225,17 @@ const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 15;
 const $ = id => document.getElementById(id);
 
+// ---------- tipus i colors ----------
+function net(nom) { return String(nom).replace(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*\uFE0F?/gu, '').trim(); }
+const TIPUS = { cotxe:'Cotxe', moto:'Moto', bici:'Bici', altre:'Altre' };
+const COLORS = [['#f8fafc','Blanc'],['#0f172a','Negre'],['#64748b','Gris'],['#cbd5e1','Plata'],['#dc2626','Vermell'],
+  ['#1d4ed8','Blau'],['#0ea5e9','Blau cel'],['#15803d','Verd'],['#eab308','Groc'],['#ea580c','Taronja'],['#7c2d12','Marró'],['#7e22ce','Lila']];
+function clar(hex) { const n = parseInt(hex.slice(1), 16); return (0.299*(n>>16) + 0.587*(n>>8&255) + 0.114*(n&255)) > 170; }
+const etiqueta = m => m.nom || TIPUS[m.tipus] || 'Vehicle';
+const ico = (t, cls = 'i') => `<svg class="${cls}"><use href="#i-${t}"/></svg>`;
+
 // ---------- dades ----------
-function nova(nom) { return { id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), nom, pos:null, nota:'', foto:null, hist:[] }; }
+function nova(nom, tipus = 'cotxe') { return { id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), nom, tipus, color:'#0f172a', mat:'', pos:null, nota:'', foto:null, hist:[] }; }
 function carregar() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -186,8 +245,15 @@ function carregar() {
   }
   d.marques = d.marques.filter(m => !(['🏍️ Moto','🚲 Bici'].includes(m.nom) && !m.pos && !m.hist.length && !m.nota && !m.foto));
   let cotxe = d.marques.find(m => m.fixa) || d.marques.find(m => m.nom === '🚗 Cotxe');
-  if (!cotxe) { cotxe = nova('🚗 Cotxe'); d.marques.unshift(cotxe); }
+  if (!cotxe) { cotxe = nova(''); d.marques.unshift(cotxe); }
   cotxe.fixa = true;
+  for (const m of d.marques) if (!m.tipus) {
+    const n = String(m.nom || '');
+    m.tipus = m.fixa || n.includes('🚗') ? 'cotxe' : n.includes('🏍') ? 'moto' : n.includes('🚲') ? 'bici' : 'altre';
+    m.nom = net(n); if (m.nom === TIPUS[m.tipus]) m.nom = '';
+    m.color = '#0f172a'; m.mat = '';
+  }
+  cotxe.tipus = 'cotxe';
   if (d.pos0) { cotxe.pos = d.pos0; delete d.pos0; }
   if (!d.marques.some(m => m.id === d.sel)) d.sel = cotxe.id;
   return d;
@@ -201,9 +267,6 @@ const actual = () => D.marques.find(m => m.id === D.sel) || D.marques[0];
 
 // ---------- utilitats ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const EMO = /\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*️?/u;
-const emoji = nom => (String(nom).match(EMO) || ['📍'])[0];
-const net = nom => String(nom).replace(EMO, '').trim() || String(nom);
 const hora = t => new Date(t).toLocaleTimeString('ca-ES', { hour:'2-digit', minute:'2-digit' });
 const data = t => new Date(t).toLocaleString('ca-ES', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
 function fa(t) {
@@ -211,7 +274,8 @@ function fa(t) {
   if (s < 60) return 'ara mateix';
   if (s < 3600) return `fa ${Math.round(s/60)} min`;
   if (s < 86400) return `fa ${Math.round(s/3600)} h`;
-  return `fa ${Math.round(s/86400)} dies`;
+  if (s < 7*86400) return `fa ${Math.round(s/86400)} dies`;
+  return 'el ' + new Date(t).toLocaleDateString('ca-ES', { day:'numeric', month:'short' });
 }
 function msg(t, c = '') { $('msg').textContent = t; $('msg').className = c; }
 const cls = acc => acc <= LIMIT_BO ? 'b-ok' : acc <= LIMIT_ACC ? 'b-mid' : 'b-low';
@@ -249,15 +313,19 @@ function centra(ll, z) {
   const pt = map.project(ll, z).add([0, off]);
   map.setView(map.unproject(pt, z), z);
 }
+function iconaPin(m) {
+  const c = /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#0f172a', lt = clar(c);
+  return L.divIcon({ className:'', html:`<div class="pin" style="background:${c};color:${lt ? '#0f172a' : '#fff'};border-color:${lt ? '#0f172a' : '#fff'}">${ico(m.tipus, '')}</div>`, iconSize:[46,46], iconAnchor:[23,52] });
+}
 function pintaMarca() {
   const m = actual(), p = m.pos;
   if (!p) { if (mMarca) { map.removeLayer(mMarca); map.removeLayer(mCercle); mMarca = mCercle = null; } return; }
   const ll = [p.lat, p.lng];
-  const icona = L.divIcon({ className:'', html:`<div class="pin"><span>${esc(emoji(m.nom))}</span></div>`, iconSize:[46,46], iconAnchor:[23,52] });
-  if (mMarca) { mMarca.setLatLng(ll).setIcon(icona); mCercle.setLatLng(ll).setRadius(p.acc); }
+  const icona = iconaPin(m);
+  if (mMarca) { mMarca.setLatLng(ll).setIcon(icona); mMarca.getElement().classList.add('vmark'); mCercle.setLatLng(ll).setRadius(p.acc); }
   else {
     mCercle = L.circle(ll, { radius:p.acc, color:'#0f172a', weight:1, opacity:.3, fillOpacity:.06, interactive:false }).addTo(map);
-    mMarca = L.marker(ll, { icon:icona, zIndexOffset:1000 }).addTo(map);
+    mMarca = L.marker(ll, { icon:icona, zIndexOffset:1000 }).addTo(map); mMarca.getElement().classList.add('vmark');
   }
 }
 function pintaJo() {
@@ -274,11 +342,13 @@ let obert = false;
 function pintar() {
   const m = actual(), p = m.pos;
   $('chips').innerHTML = D.marques.map(x =>
-    `<button class="chip${x.id === m.id ? ' on' : ''}" data-id="${esc(x.id)}">${esc(x.nom)}${x.pos ? '<span class="dot"></span>' : ''}</button>`).join('')
+    `<button class="chip${x.id === m.id ? ' on' : ''}" data-id="${esc(x.id)}">${ico(x.tipus)}<span class="sw" style="background:${esc(x.color)}"></span>${esc(etiqueta(x))}${x.pos ? '<span class="dot"></span>' : ''}${x.id === m.id ? ico('cfg', 'i cfg') : ''}</button>`).join('')
     + `<button class="chip add" id="afegir" aria-label="Nova pestanya"><svg class="i"><use href="#i-plus"/></svg></button>`;
-  $('nom').innerHTML = esc(net(m.nom)) + (p ? ` <span class="badge ${cls(p.acc)}">±${Math.round(p.acc)} m</span>` : '');
-  $('sub').textContent = p ? `Desada ${fa(p.t)} · ${hora(p.t)}` : 'Cap posició desada. Prem «Desa aquí» quan aparquis.';
-  $('warn').innerHTML = p && p.acc > LIMIT_ACC
+  $('nom').innerHTML = esc(etiqueta(m)) + (m.tipus === 'cotxe' && m.mat ? ` <span class="plate">${esc(m.mat)}</span>` : '')
+    + (p ? (p.manual ? ` <span class="badge b-ok">Situada a mà</span>` : ` <span class="badge ${cls(p.acc)}">±${Math.round(p.acc)} m</span>`) : '');
+  $('sub').textContent = subtext(p);
+  $('bMarcaI').setAttribute('href', '#i-' + m.tipus);
+  $('warn').innerHTML = p && !p.manual && p.acc > LIMIT_ACC
     ? `<div class="warn"><svg class="i" style="width:18px;height:18px"><use href="#i-alert"/></svg><div>Precisió baixa (±${Math.round(p.acc)} m). El punt pot no ser exacte; si pots, torna a desar-la a cel obert.</div></div>` : '';
   $('distBox').hidden = !p;
   $('anar').disabled = !p;
@@ -292,12 +362,12 @@ function pintar() {
       <button class="lnk" data-veure="${i}" aria-label="Mostra al mapa"><svg class="i"><use href="#i-pin"/></svg></button>
       <button class="lnk" data-rest="${i}"><svg class="i"><use href="#i-undo"/></svg>Recupera</button></li>`).join('')
     : '<li class="empty">Encara no hi ha posicions anteriors.</li>';
-  $('esborra').hidden = !!m.fixa;
   $('more').hidden = !obert;
   pintaMarca();
   actualitzarNav();
   requestAnimationFrame(posaFabs);
 }
+function subtext(p) { return p ? `${p.manual ? 'Situada' : 'Desada'} ${fa(p.t)} · ${hora(p.t)}` : 'Cap posició desada. Prem «Desa aquí» quan aparquis.'; }
 function posaFabs() { $('fabs').style.bottom = ($('sheet').offsetHeight + 12) + 'px'; }
 window.addEventListener('resize', posaFabs);
 
@@ -319,8 +389,8 @@ function iniciarNav() {
   wNav = navigator.geolocation.watchPosition(pos => {
     jo = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy };
     pintaJo(); actualitzarNav();
-    if (primerFix) { primerFix = false; enquadra(); }
-    else if (seguir && !actual().pos) map.panTo([jo.lat, jo.lng]);
+    if (primerFix) { primerFix = false; if (!manual) enquadra(); }
+    else if (seguir && !manual && !actual().pos) map.panTo([jo.lat, jo.lng]);
   }, err => {
     if (err.code === 1) msg('Activa el permís d\'ubicació per veure on ets.', 'bad');
   }, { enableHighAccuracy:true, maximumAge:5000 });
@@ -337,7 +407,7 @@ function onOrient(e) {
 window.addEventListener('deviceorientationabsolute', onOrient);
 window.addEventListener('deviceorientation', onOrient);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) aturarNav(); else { iniciarNav(); pintar(); }
+  if (document.hidden) aturarNav(); else { iniciarNav(); if (!manual) pintar(); }
 });
 
 // ---------- desar (afinant la precisió) ----------
@@ -397,34 +467,96 @@ $('trFoto').onclick = () => { actual().foto = null; desar(); pintar(); };
 // ---------- esdeveniments ----------
 $('chips').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'afegir') {
-    const n = prompt('Nom de la nova pestanya (ex.: 🏍️ Moto)');
-    if (n && n.trim()) { const m = nova(n.trim()); D.marques.push(m); D.sel = m.id; desar(); pintar(); }
-    return;
-  }
+  if (manual) return;
+  if (b.id === 'afegir') { obreCfg(null); return; }
+  if (b.dataset.id === D.sel) { obreCfg(actual()); return; }
   D.sel = b.dataset.id; desar(); msg(''); pintar(); enquadra();
 };
 $('grab').onclick = () => { obert = !obert; pintar(); };
-$('reanom').onclick = () => {
-  const m = actual(), n = prompt('Nou nom', m.nom);
-  if (n && n.trim()) { m.nom = n.trim(); desar(); pintar(); }
+$('reanom').onclick = () => obreCfg(actual());
+
+// ---------- configuracio del vehicle ----------
+let cfgM = null, cfgT = 'cotxe', cfgC = '#0f172a';
+function pintaCfg() {
+  $('cTipus').innerHTML = Object.entries(TIPUS).map(([k, l]) =>
+    `<button data-t="${k}" class="${k === cfgT ? 'on' : ''}" ${cfgM && cfgM.fixa && k !== 'cotxe' ? 'disabled' : ''}>${ico(k)}${l}</button>`).join('');
+  $('cColor').innerHTML = COLORS.map(([c, n]) =>
+    `<button data-c="${c}" class="${c === cfgC ? 'on' : ''}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
+  $('cMatBox').hidden = cfgT !== 'cotxe';
+  $('cNom').placeholder = { cotxe:'Ex.: Seat Ibiza', moto:'Ex.: Vespa', bici:'Ex.: Bici de muntanya', altre:'Ex.: Platja' }[cfgT];
+}
+function obreCfg(m) {
+  cfgM = m; cfgT = m ? m.tipus : 'cotxe'; cfgC = m ? m.color : '#0f172a';
+  $('cfgT').textContent = m ? 'Configura el vehicle' : 'Nou vehicle';
+  $('cNom').value = m ? m.nom : ''; $('cMat').value = m ? m.mat : '';
+  $('esborra').hidden = !m || !!m.fixa;
+  pintaCfg(); $('cfg').hidden = false;
+}
+$('cTipus').onclick = e => { const b = e.target.closest('button'); if (b) { cfgT = b.dataset.t; pintaCfg(); } };
+$('cColor').onclick = e => { const b = e.target.closest('button'); if (b) { cfgC = b.dataset.c; pintaCfg(); } };
+$('cCancel').onclick = () => { $('cfg').hidden = true; };
+$('cfg').onclick = e => { if (e.target === $('cfg')) $('cfg').hidden = true; };
+$('cOk').onclick = () => {
+  let m = cfgM;
+  if (!m) { m = nova(''); D.marques.push(m); D.sel = m.id; }
+  m.tipus = m.fixa ? 'cotxe' : cfgT; m.color = cfgC;
+  m.nom = $('cNom').value.trim();
+  m.mat = m.tipus === 'cotxe' ? $('cMat').value.trim().toUpperCase() : '';
+  desar(); $('cfg').hidden = true; pintar(); if (!cfgM) enquadra();
 };
+
+// ---------- situar a ma ----------
+let manual = false;
+function puntMira() { return Math.max(120, (window.innerHeight - $('sheet').offsetHeight) / 2 + 23); }
+function entraManual() {
+  manual = true; document.body.classList.add('manual'); obert = false; pintar();
+  const m = actual();
+  $('nom').textContent = `Situa ${etiqueta(m)} al mapa`;
+  $('sub').textContent = 'Mou el mapa fins que la marca quedi on és el vehicle.';
+  $('warn').innerHTML = ''; $('distBox').hidden = true; $('situa').hidden = true;
+  $('guardar').innerHTML = 'Cancel·la'; $('anar').innerHTML = ico('pinplus') + 'Desa aquí'; $('anar').disabled = false;
+  const mira = $('mira'); mira.innerHTML = iconaPin(m).options.html; mira.hidden = false;
+  requestAnimationFrame(() => {
+    mira.style.top = puntMira() + 'px';
+    const p = m.pos || jo;
+    if (p) {
+      const z = Math.max(map.getZoom(), 18);
+      const pt = map.project([p.lat, p.lng], z).subtract([0, puntMira() - map.getSize().y / 2]);
+      map.setView(map.unproject(pt, z), z);
+    }
+  });
+  msg('');
+}
+function surtManual() {
+  manual = false; document.body.classList.remove('manual'); $('mira').hidden = true; $('situa').hidden = false;
+  $('guardar').innerHTML = ico('pinplus') + 'Desa aquí'; $('anar').innerHTML = ico('walk') + 'Com hi arribo';
+  pintar();
+}
+function confirmaManual() {
+  const ll = map.containerPointToLatLng([map.getSize().x / 2, puntMira()]);
+  const m = actual();
+  if (m.pos) { m.hist.unshift(m.pos); m.hist = m.hist.slice(0, MAX_HIST); }
+  m.pos = { lat:ll.lat, lng:ll.lng, acc:0, t:Date.now(), manual:true };
+  desar(); surtManual(); msg('Posició desada');
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+$('situa').onclick = entraManual;
 $('neteja').onclick = () => {
   const m = actual();
   if (!m.pos) { msg('No hi ha cap posició per esborrar.'); return; }
-  if (!confirm(`Esborrar la posició desada de «${net(m.nom)}»? Quedarà a l'historial.`)) return;
+  if (!confirm(`Esborrar la posició desada de «${etiqueta(m)}»? Quedarà a l'historial.`)) return;
   m.hist.unshift(m.pos); m.hist = m.hist.slice(0, MAX_HIST);
   m.pos = null; m.nota = ''; m.foto = null;
   desar(); pintar(); msg('Posició esborrada');
 };
 $('esborra').onclick = () => {
-  const m = actual();
-  if (m.fixa || !confirm(`Eliminar la pestanya «${net(m.nom)}» i tot el seu historial?`)) return;
-  D.marques = D.marques.filter(x => x !== m); D.sel = D.marques[0].id; desar(); pintar(); enquadra();
+  const m = cfgM;
+  if (!m || m.fixa || !confirm(`Eliminar «${etiqueta(m)}» i tot el seu historial?`)) return;
+  D.marques = D.marques.filter(x => x !== m); D.sel = D.marques[0].id; desar(); $('cfg').hidden = true; pintar(); enquadra();
 };
 $('nota').oninput = e => { actual().nota = e.target.value; desar(); };
-$('guardar').onclick = guardar;
-$('anar').onclick = anar;
+$('guardar').onclick = () => manual ? surtManual() : guardar();
+$('anar').onclick = () => manual ? confirmaManual() : anar();
 $('bJo').onclick = () => { if (!jo) { msg('Encara no tenim la teva posició.'); return; } seguir = true; $('bJo').classList.add('on'); centra([jo.lat, jo.lng], Math.max(map.getZoom(), 17)); };
 $('bMarca').onclick = () => { const p = actual().pos; if (p) centra([p.lat, p.lng], 18); };
 $('hist').onclick = e => {
@@ -442,7 +574,7 @@ $('hist').onclick = e => {
     m.pos = h; desar(); obert = false; pintar(); centra([h.lat, h.lng], 18); msg('Posició recuperada');
   }
 };
-setInterval(() => { if (actual().pos) $('sub').textContent = `Desada ${fa(actual().pos.t)} · ${hora(actual().pos.t)}`; }, 30000);
+setInterval(() => { if (!manual) $('sub').textContent = subtext(actual().pos); }, 30000);
 
 pintar();
 enquadra();
