@@ -51,3 +51,11 @@ s'ha de tocar.
 - Que la veu continuï amb la pantalla bloquejada (servei en primer pla).
 - Widget a la pantalla d'inici amb la distància fins al vehicle.
 - Desar la posició sola en desconnectar el Bluetooth del cotxe.
+
+## Pendent de provar quan sigui app (15/12/2026)
+
+- **Veu en gallec i basc amb AhoTTS.** A la web no funciona: Chrome només dona a les pàgines les veus de Google
+  (93 veus al mòbil d'en David, cap en gallec ni basc), encara que AhoTTS sigui el motor preferit.
+  El mòbil d'en David ja té AhoTTS amb les veus gallegues descarregades. A l'app, `veu.js` ha de trobar AhoTTS amb
+  `voiceStatus` i parlar-hi només dins de l'app (Configuració › Veu ha de dir «Motor de veu: AhoTTS»).
+  Comprovar: canviar a Galego → «Probar a voz» → ha de sonar en gallec; i fer una ruta curta amb la veu activada.
