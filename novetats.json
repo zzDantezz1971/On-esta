@@ -1,5 +1,25 @@
 [
   {
+    "id": 22,
+    "v": "4.1",
+    "data": "2026-12-15T22:21:48Z",
+    "ca": [
+      "Botó «Nota, foto i historial» per obrir més opcions"
+    ],
+    "es": [
+      "Botón «Nota, foto e historial» para abrir más opciones"
+    ],
+    "en": [
+      "«Note, photo and history» button to open more options"
+    ],
+    "gl": [
+      "Botón «Nota, foto e historial» para abrir máis opcións"
+    ],
+    "eu": [
+      "«Oharra, argazkia eta historia» botoia aukera gehiago irekitzeko"
+    ]
+  },
+  {
     "id": 21,
     "v": "4.0",
     "data": "2026-12-15T22:13:55Z",

@@ -94,6 +94,11 @@
   #msg { font-size:13px; color:var(--mut); text-align:center; min-height:18px; margin-top:8px; }
   #msg.bad { color:var(--bad); }
 
+  .mesB { width:100%; display:flex; align-items:center; justify-content:center; gap:6px; margin-top:4px; border:1px solid var(--line); border-radius:12px; background:var(--card);
+          color:var(--ink); font-weight:600; font-size:14.5px; min-height:46px; }
+  .mesB svg { width:18px; height:18px; transition:transform .2s; }
+  .mesB.obert svg { transform:rotate(180deg); }
+  body.manual .mesB, body.ruta .mesB { display:none; }
   .more { border-top:1px solid var(--line); margin-top:8px; padding-top:12px; display:flex; flex-direction:column; gap:14px; }
   .lbl { font-size:12px; font-weight:700; color:var(--mut); margin-bottom:6px; }
   textarea { width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font:inherit; font-size:16px; resize:vertical; min-height:48px; background:var(--soft); color:var(--ink); }
@@ -245,6 +250,7 @@
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></symbol>
+  <symbol id="i-down2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
 </svg>
@@ -364,6 +370,7 @@
     <button class="btn light wide" id="cancelM" data-i="cancela" hidden></button>
   </div>
   <div id="msg"></div>
+  <button class="mesB" id="mesB"><span id="mesT"></span><svg class="i"><use href="#i-down2"/></svg></button>
 
   <div class="more" id="more" hidden>
     <div>
@@ -391,7 +398,7 @@
 
 <script>
 {
-const VERSIO = '4.0';
+const VERSIO = '4.1';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -637,6 +644,8 @@ function pintar() {
       <button class="lnk danger" data-del="${i}" aria-label="${esc(t('eliminaHist'))}">${ico('erase')}</button></li>`).join('')
     : `<li class="empty">${esc(t('historialBuit'))}</li>`;
   $('more').hidden = !obert;
+  $('mesB').classList.toggle('obert', obert);
+  $('mesT').textContent = obert ? t('menysOpcions') : t('mesOpcionsD');
   document.body.classList.toggle('ruta', rutaOn);
   pintaMarca();
   actualitzarNav();
@@ -919,7 +928,7 @@ $('chips').onclick = e => {
   if (b.dataset.id === D.sel) { obreCfg(actual()); return; }
   selecciona(b.dataset.id);
 };
-$('grab').onclick = () => { obert = !obert; pintar(); };
+$('grab').onclick = $('mesB').onclick = () => { obert = !obert; pintar(); if (obert) setTimeout(() => $('more').scrollIntoView({ behavior:'smooth', block:'start' }), 50); };
 $('reanom').onclick = () => obreCfg(actual());
 
 // ---------- configuració del vehicle ----------
