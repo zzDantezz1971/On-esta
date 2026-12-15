@@ -88,8 +88,9 @@
   </div>
 
   <div class="row" style="justify-content:center">
+    <button class="sm" id="neteja">🧹 Esborra la posició</button>
     <button class="sm" id="reanom">✏️ Canvia el nom</button>
-    <button class="sm" id="esborra">🗑️ Esborra la marca</button>
+    <button class="sm" id="esborra" style="color:#fca5a5">🗑️ Elimina la pestanya</button>
   </div>
 </main>
 
@@ -279,9 +280,17 @@ $('reanom').onclick = () => {
   const m = actual(), n = prompt('Nou nom', m.nom);
   if (n && n.trim()) { m.nom = n.trim(); desar(); pintar(); }
 };
+$('neteja').onclick = () => {
+  const m = actual();
+  if (!m.pos) { msg('No hi ha cap posició per esborrar.'); return; }
+  if (!confirm(`Esborrar la posició desada de «${m.nom}»? Quedarà a l'historial.`)) return;
+  m.hist.unshift(m.pos); m.hist = m.hist.slice(0, MAX_HIST);
+  m.pos = null; m.nota = ''; m.foto = null;
+  desar(); pintar(); msg('🧹 Posició esborrada');
+};
 $('esborra').onclick = () => {
   const m = actual();
-  if (D.marques.length <= 1 || !confirm(`Esborrar «${m.nom}» i tot el seu historial?`)) return;
+  if (D.marques.length <= 1 || !confirm(`Eliminar la pestanya «${m.nom}» i tot el seu historial?`)) return;
   D.marques = D.marques.filter(x => x !== m); D.sel = D.marques[0].id; desar(); pintar();
 };
 $('nota').oninput = e => { actual().nota = e.target.value; desar(); };
