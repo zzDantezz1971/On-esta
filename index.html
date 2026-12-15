@@ -36,8 +36,9 @@
   .chips::-webkit-scrollbar { display:none; }
   .chip { flex:none; border:0; background:var(--card); color:var(--ink); border-radius:999px; padding:9px 15px; box-shadow:0 2px 10px rgba(15,23,42,.12);
           font-weight:600; font-size:14px; min-height:40px; display:flex; align-items:center; gap:7px; }
-  .chip.on { box-shadow:inset 0 0 0 2px var(--ring, var(--ink)), 0 2px 10px rgba(15,23,42,.15); }
-  .chip.on .cfg { color:var(--ring, var(--ink)); }
+  .chip.on { background:var(--nav); color:#fff; box-shadow:0 4px 14px rgba(15,23,42,.3); }
+  .chip.on .sw { box-shadow:0 0 0 2px #fff; }
+  .chip:not(.on):not(.add) { color:var(--mut); }
   .chip.add { width:40px; justify-content:center; padding:0; }
   .chip svg.i { width:17px; height:17px; }
   .chip .sw { width:12px; height:12px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); }
@@ -130,7 +131,20 @@
   .tp { width:10px; height:10px; border-radius:50%; background:#0f172a; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
   .me { width:34px; height:34px; border-radius:50%; background:var(--me); border:3px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.35); display:grid; place-items:center; }
   .me svg { width:18px; height:18px; fill:#fff; transition:transform .2s; }
-  .vother { opacity:.8; filter:saturate(.7); }
+  /* vehicle seleccionat: més gran, amb halo; la resta, petits i apagats */
+  .vmark .tagw, .vother .tagw { transition:transform .2s; transform-origin:50% 100%; }
+  .vmark .tagw { transform:translate(-50%, calc(-100% + 5px)) scale(1.12); }
+  .vmark .tag { border-width:2.5px; box-shadow:0 8px 18px rgba(15,23,42,.4); }
+  .vmark .tp { position:relative; }
+  .vmark .tp::after { content:''; position:absolute; left:50%; top:50%; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%;
+                      background:rgba(15,23,42,.35); animation:halo 1.8s ease-out infinite; }
+  @keyframes halo { from { transform:scale(1); opacity:.9; } to { transform:scale(4.5); opacity:0; } }
+  .vother .tagw { transform:translate(-50%, calc(-100% + 5px)) scale(.82); }
+  .vother .tag { border-color:#94a3b8; color:#475569; box-shadow:0 2px 6px rgba(15,23,42,.15); }
+  .vother .stk, .vother .tp { background:#94a3b8; }
+  .vother { opacity:.75; }
+  .vmark .pin { transform:rotate(-45deg) scale(1.12); box-shadow:0 8px 18px rgba(15,23,42,.45); }
+  .vother .pin { transform:rotate(-45deg) scale(.8); box-shadow:0 2px 6px rgba(15,23,42,.2); }
 
   /* finestres */
   .modal { position:fixed; inset:0; z-index:50; background:rgba(15,23,42,.45); display:flex; align-items:flex-end; justify-content:center; }
@@ -396,7 +410,7 @@
 
 <script>
 {
-const VERSIO = '4.5';
+const VERSIO = '4.6';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);

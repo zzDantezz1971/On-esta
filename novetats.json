@@ -1,5 +1,25 @@
 [
   {
+    "id": 27,
+    "v": "4.6",
+    "data": "2026-12-15T23:02:21Z",
+    "ca": [
+      "El vehicle seleccionat es distingeix clarament, a dalt i al mapa"
+    ],
+    "es": [
+      "El vehículo seleccionado se distingue claramente, arriba y en el mapa"
+    ],
+    "en": [
+      "The selected vehicle now stands out, both at the top and on the map"
+    ],
+    "gl": [
+      "O vehículo seleccionado distínguese claramente, arriba e no mapa"
+    ],
+    "eu": [
+      "Hautatutako ibilgailua argi bereizten da, goian eta mapan"
+    ]
+  },
+  {
     "id": 26,
     "v": "4.5",
     "data": "2026-12-15T22:55:15Z",
