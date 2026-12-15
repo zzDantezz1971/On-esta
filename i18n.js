@@ -1,6 +1,7 @@
 /* Textos de la interfície. Idiomes: català (per defecte), castellà, anglès, gallec i basc. */
 window.I18N = {
 ca: {
+  m_left:"Gira a l'esquerra", m_right:"Gira a la dreta", m_slightleft:"Gira lleugerament a l'esquerra", m_slightright:"Gira lleugerament a la dreta", m_sharpleft:"Gira molt a l'esquerra", m_sharpright:"Gira molt a la dreta", m_straight:"Continua recte", m_uturn:"Fes mitja volta", per:" per {via}", rotonda:"A la rotonda, agafa la sortida {n}", surt:"Camina cap al {p}", dirs:"nord,nord-est,est,sud-est,sud,sud-oest,oest,nord-oest", enDist:"D'aquí a {d}, ", arribes:"Arribaràs al vehicle", veu:"Instruccions de veu",
   colorApp:"Color de l'app", a_grafit:"Grafit", a_blau:"Blau", a_turquesa:"Turquesa", a_verd:"Verd", a_taronja:"Taronja", a_granat:"Granat", a_lila:"Lila", a_rosa:"Rosa",
   comprovant:"Comprovant actualitzacions…", alDia:"Ja tens la versió més recent", noComprova:"No s'ha pogut comprovar. Revisa la connexió.",
   aplicacio:'Aplicació', nomIdioma:'Català',
@@ -46,6 +47,7 @@ ca: {
   novetats:'Novetats', queHiHaNou:'Què hi ha de nou', versio:'Versió {v}', tanca:'Tanca', veureNovetats:'Veure novetats'
 },
 es: {
+  m_left:"Gira a la izquierda", m_right:"Gira a la derecha", m_slightleft:"Gira ligeramente a la izquierda", m_slightright:"Gira ligeramente a la derecha", m_sharpleft:"Gira bruscamente a la izquierda", m_sharpright:"Gira bruscamente a la derecha", m_straight:"Sigue recto", m_uturn:"Da media vuelta", per:" por {via}", rotonda:"En la rotonda, toma la salida {n}", surt:"Camina hacia el {p}", dirs:"norte,noreste,este,sureste,sur,suroeste,oeste,noroeste", enDist:"En {d}, ", arribes:"Llegarás al vehículo", veu:"Instrucciones de voz",
   colorApp:"Color de la app", a_grafit:"Grafito", a_blau:"Azul", a_turquesa:"Turquesa", a_verd:"Verde", a_taronja:"Naranja", a_granat:"Granate", a_lila:"Lila", a_rosa:"Rosa",
   comprovant:"Buscando actualizaciones…", alDia:"Ya tienes la versión más reciente", noComprova:"No se ha podido comprobar. Revisa la conexión.",
   aplicacio:'Aplicación', nomIdioma:'Castellano',
@@ -91,6 +93,7 @@ es: {
   novetats:'Novedades', queHiHaNou:'Qué hay de nuevo', versio:'Versión {v}', tanca:'Cerrar', veureNovetats:'Ver novedades'
 },
 en: {
+  m_left:"Turn left", m_right:"Turn right", m_slightleft:"Bear left", m_slightright:"Bear right", m_sharpleft:"Turn sharp left", m_sharpright:"Turn sharp right", m_straight:"Continue straight", m_uturn:"Make a U-turn", per:" onto {via}", rotonda:"At the roundabout, take exit {n}", surt:"Head {p}", dirs:"north,north-east,east,south-east,south,south-west,west,north-west", enDist:"In {d}, ", arribes:"You'll reach the vehicle", veu:"Voice guidance",
   colorApp:"App colour", a_grafit:"Graphite", a_blau:"Blue", a_turquesa:"Teal", a_verd:"Green", a_taronja:"Orange", a_granat:"Burgundy", a_lila:"Purple", a_rosa:"Pink",
   comprovant:"Checking for updates…", alDia:"You have the latest version", noComprova:"Couldn't check. Check your connection.",
   aplicacio:'App', nomIdioma:'English',
@@ -136,6 +139,7 @@ en: {
   novetats:"What's new", queHiHaNou:"What's new", versio:'Version {v}', tanca:'Close', veureNovetats:"See what's new"
 },
 gl: {
+  m_left:"Xira á esquerda", m_right:"Xira á dereita", m_slightleft:"Xira lixeiramente á esquerda", m_slightright:"Xira lixeiramente á dereita", m_sharpleft:"Xira bruscamente á esquerda", m_sharpright:"Xira bruscamente á dereita", m_straight:"Segue recto", m_uturn:"Dá a volta", per:" por {via}", rotonda:"Na rotonda, colle a saída {n}", surt:"Camiña cara ao {p}", dirs:"norte,nordés,leste,sueste,sur,suroeste,oeste,noroeste", enDist:"En {d}, ", arribes:"Chegarás ao vehículo", veu:"Instrucións de voz",
   colorApp:"Cor da app", a_grafit:"Grafito", a_blau:"Azul", a_turquesa:"Turquesa", a_verd:"Verde", a_taronja:"Laranxa", a_granat:"Granate", a_lila:"Lila", a_rosa:"Rosa",
   comprovant:"Buscando actualizacións…", alDia:"Xa tes a versión máis recente", noComprova:"Non se puido comprobar. Revisa a conexión.",
   aplicacio:'Aplicación', nomIdioma:'Galego',
@@ -181,6 +185,7 @@ gl: {
   novetats:'Novidades', queHiHaNou:'Que hai de novo', versio:'Versión {v}', tanca:'Pechar', veureNovetats:'Ver novidades'
 },
 eu: {
+  m_left:"Biratu ezkerrera", m_right:"Biratu eskuinera", m_slightleft:"Biratu apur bat ezkerrera", m_slightright:"Biratu apur bat eskuinera", m_sharpleft:"Biratu bizkor ezkerrera", m_sharpright:"Biratu bizkor eskuinera", m_straight:"Jarraitu zuzen", m_uturn:"Eman buelta", per:" ({via})", rotonda:"Biribilgunean, hartu {n}. irteera", surt:"Joan {p} aldera", dirs:"iparralde,ipar-ekialde,ekialde,hego-ekialde,hegoalde,hego-mendebalde,mendebalde,ipar-mendebalde", enDist:"{d} barru, ", arribes:"Ibilgailura iritsiko zara", veu:"Ahots-jarraibideak",
   colorApp:"Aplikazioaren kolorea", a_grafit:"Grafitoa", a_blau:"Urdina", a_turquesa:"Turkesa", a_verd:"Berdea", a_taronja:"Laranja", a_granat:"Granatea", a_lila:"Morea", a_rosa:"Arrosa",
   comprovant:"Eguneraketak bilatzen…", alDia:"Azken bertsioa duzu", noComprova:"Ezin izan da egiaztatu. Begiratu konexioa.",
   aplicacio:'Aplikazioa', nomIdioma:'Euskara',

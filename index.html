@@ -83,6 +83,13 @@
   .btn.sq svg.i { width:22px; height:22px; }
   .btn.wide { flex:1 1 100%; min-height:48px; font-size:15px; }
   body.ruta #pri { background:#3b82f6; color:#fff; box-shadow:0 6px 16px rgba(59,130,246,.35); }
+  .instr { display:flex; align-items:center; gap:12px; background:#3b82f6; color:#fff; border-radius:16px; padding:12px 14px; margin-bottom:12px; }
+  .instr .ii { width:44px; height:44px; border-radius:12px; background:rgba(255,255,255,.18); display:grid; place-items:center; flex:none; }
+  .instr .ii svg { width:28px; height:28px; stroke-width:2.4; }
+  .instr div { display:flex; flex-direction:column; }
+  .instr b { font-size:20px; font-weight:800; line-height:1.1; }
+  .instr span { font-size:14.5px; font-weight:600; opacity:.95; }
+  body.ruta .acts .btn { white-space:nowrap; font-size:15px; padding:0 10px; gap:6px; }
   .btn.gm { flex:1 1 0; min-height:56px; background:var(--card); color:var(--ink); border:1.5px solid var(--line); }
   #msg { font-size:13px; color:var(--mut); text-align:center; min-height:18px; margin-top:8px; }
   #msg.bad { color:var(--bad); }
@@ -209,6 +216,9 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
   <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11 22 2l-9 19-2-8z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
 </svg>
@@ -287,6 +297,7 @@
 
 <section class="sheet" id="sheet">
   <button class="grab" id="grab" data-ia="mesOpcions"></button>
+  <div class="instr" id="instr" hidden><span class="ii" id="instrI"></span><div><b id="instrD"></b><span id="instrT"></span></div></div>
   <div class="head">
     <div class="t">
       <div class="name" id="nom"></div>
@@ -301,6 +312,7 @@
   <div id="warn"></div>
   <div class="acts">
     <button class="btn pri" id="pri"></button>
+ <button class="btn sq" id="bVeu" hidden><svg class="i"><use id="bVeuI" href="#i-vol"/></svg></button>
     <button class="btn gm" id="bGmaps" data-ia="obreGMaps" hidden><svg class="i"><use href="#i-nav"/></svg>Google Maps</button>
     <button class="btn sq" id="bShare" data-ia="comparteix"><svg class="i"><use href="#i-share"/></svg></button>
     <button class="btn sq del" id="netejaR" data-ia="esborraPos"><svg class="i"><use href="#i-erase"/></svg></button>
@@ -335,7 +347,7 @@
 
 <script>
 {
-const VERSIO = '2.5';
+const VERSIO = '2.6';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -563,6 +575,10 @@ function pintar() {
   $('netejaR').hidden = !p || rutaOn;
   $('bShare').hidden = !p || rutaOn;
   $('bGmaps').hidden = !p || !rutaOn;
+  $('bVeu').hidden = !p || !rutaOn;
+  $('bVeuI').setAttribute('href', D.veu === false ? '#i-mute' : '#i-vol');
+  $('bVeu').setAttribute('aria-label', t('veu')); $('bVeu').title = t('veu');
+  pintaInstr();
   $('bMarca').hidden = !p;
   $('nota').value = m.nota || '';
   $('img').hidden = !m.foto; if (m.foto) $('img').src = m.foto;
@@ -594,8 +610,9 @@ function actualitzarNav() {
   if (!jo) { $('dist').textContent = '–'; $('dir').textContent = t('buscantTe'); return; }
   const d = distancia(jo, p), r = rumb(jo, p);
   if (rutaOn && ruta) {
-    $('dist').textContent = fmtDist(ruta.d);
-    $('dir').textContent = t('minAPeu', { n:Math.max(1, Math.round(ruta.d / 80)) });
+    const rr = restant(jo, ruta.punts);
+    $('dist').textContent = fmtDist(rr);
+    $('dir').textContent = t('minAPeu', { n:Math.max(1, Math.round(rr / 80)) });
     $('arrow').style.display = 'none';
     return;
   }
@@ -632,7 +649,7 @@ function onOrient(e) {
 window.addEventListener('deviceorientationabsolute', onOrient);
 window.addEventListener('deviceorientation', onOrient);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) aturarNav(); else { iniciarNav(); if (!manual) pintar(); }
+  if (document.hidden) aturarNav(); else { iniciarNav(); if (rutaOn) desperta(); if (!manual) pintar(); }
 });
 
 // ---------- ruta a peu (OSRM, servidor de FOSSGIS) ----------
@@ -643,7 +660,7 @@ async function calculaRuta(primer) {
   calculant = true;
   if (primer) msg(t('calculantRuta'));
   try {
-    const r = await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${jo.lng},${jo.lat};${p.lng},${p.lat}?overview=full&geometries=geojson`);
+    const r = await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${jo.lng},${jo.lat};${p.lng},${p.lat}?overview=full&geometries=geojson&steps=true`);
     const j = await r.json();
     const rt = j.routes && j.routes[0];
     if (!rt) throw 0;
@@ -654,8 +671,19 @@ async function calculaRuta(primer) {
       L.polyline(punts, { color:'#fff', weight:10, opacity:.9, lineJoin:'round', lineCap:'round', interactive:false }),
       L.polyline(punts, { color:'#3b82f6', weight:6, opacity:1, lineJoin:'round', lineCap:'round', interactive:false })
     ]).addTo(map);
-    ruta = { d:rt.distance, des:{ lat:jo.lat, lng:jo.lng }, t:Date.now(), punts };
-    if (primer) { msg(''); map.fitBounds(punts, { ...padding(), maxZoom:18 }); }
+    const passos = [];
+    for (const lg of rt.legs || []) for (const st of lg.steps || []) {
+      const mn = st.maneuver || {};
+      passos.push({ tipus:mn.type, mod:mn.modifier || '', sortida:mn.exit, via:st.name || '', lat:mn.location[1], lng:mn.location[0], dir:mn.bearing_after });
+    }
+    ruta = { d:rt.distance, des:{ lat:jo.lat, lng:jo.lng }, t:Date.now(), punts, passos, idx:1, lluny:false };
+    if (primer) {
+      msg(''); map.fitBounds(punts, { ...padding(), maxZoom:18 });
+      const p0 = passos[0];
+      const inici = p0 && p0.dir != null ? t('surt', { p:t('dirs').split(',')[Math.round(p0.dir / 45) % 8] }) + via(p0) : '';
+      parla([inici, t('minAPeu', { n:Math.max(1, Math.round(rt.distance / 80)) })].filter(Boolean).join('. '));
+    }
+    pintaInstr();
     return true;
   } catch {
     if (primer) msg(t('noRuta'), 'bad');
@@ -665,21 +693,119 @@ async function calculaRuta(primer) {
 async function iniciaRuta() {
   if (!actual().pos) { msg(t('primerDesa')); return; }
   if (!jo) { msg(t('buscantTe')); pendent = iniciaRuta; return; }
-  rutaOn = true; pintar();
-  if (!await calculaRuta(true)) { rutaOn = false; pintar(); }
+  rutaOn = true; desperta(); pintar();
+  if (!await calculaRuta(true)) { rutaOn = false; allibera(); pintar(); }
   else pintar();
 }
 function aturaRuta() {
   rutaOn = false; ruta = null;
+  try { speechSynthesis.cancel(); } catch {}
+  allibera();
   if (capaRuta) { map.removeLayer(capaRuta); capaRuta = null; }
   pintar();
 }
 function seguimentRuta() {
   const p = actual().pos;
   if (!p || !ruta) return;
-  if (distancia(jo, p) < Math.max(15, Math.min(jo.acc, 30))) { aturaRuta(); msg(t('hasArribat')); if (navigator.vibrate) navigator.vibrate([100, 60, 100]); return; }
-  if (distancia(jo, ruta.des) > 40 && Date.now() - ruta.t > 15000) calculaRuta(false);
+  if (distancia(jo, p) < Math.max(15, Math.min(jo.acc, 30))) {
+    aturaRuta(); msg(t('hasArribat')); parla(t('hasArribat'));
+    if (navigator.vibrate) navigator.vibrate([100, 60, 100]); return;
+  }
+  if (distLinia(jo, ruta.punts) > Math.max(35, jo.acc) && Date.now() - ruta.t > 10000) { calculaRuta(false); return; }
+  guiaVeu();
 }
+// distància que queda per la ruta des del punt més proper
+function restant(q, punts) {
+  const k = Math.cos(rad(q.lat)) * 111320, m = 110540;
+  let millor = Infinity, iM = 0, uM = 0;
+  for (let i = 0; i < punts.length - 1; i++) {
+    const ax = (punts[i][1] - q.lng) * k, ay = (punts[i][0] - q.lat) * m;
+    const bx = (punts[i+1][1] - q.lng) * k, by = (punts[i+1][0] - q.lat) * m;
+    const dx = bx - ax, dy = by - ay, l = dx*dx + dy*dy;
+    let u = l ? -(ax*dx + ay*dy) / l : 0; u = Math.max(0, Math.min(1, u));
+    const d = Math.hypot(ax + u*dx, ay + u*dy);
+    if (d < millor) { millor = d; iM = i; uM = u; }
+  }
+  const seg = i => distancia({ lat:punts[i][0], lng:punts[i][1] }, { lat:punts[i+1][0], lng:punts[i+1][1] });
+  let r = seg(iM) * (1 - uM);
+  for (let i = iM + 1; i < punts.length - 1; i++) r += seg(i);
+  return r + millor;
+}
+// distància aproximada (m) d'un punt a la línia de la ruta
+function distLinia(q, punts) {
+  const k = Math.cos(rad(q.lat)) * 111320, m = 110540;
+  let min = Infinity;
+  for (let i = 0; i < punts.length - 1; i++) {
+    const ax = (punts[i][1] - q.lng) * k, ay = (punts[i][0] - q.lat) * m;
+    const bx = (punts[i+1][1] - q.lng) * k, by = (punts[i+1][0] - q.lat) * m;
+    const dx = bx - ax, dy = by - ay, l = dx*dx + dy*dy;
+    let u = l ? -(ax*dx + ay*dy) / l : 0; u = Math.max(0, Math.min(1, u));
+    min = Math.min(min, Math.hypot(ax + u*dx, ay + u*dy));
+  }
+  return min;
+}
+
+// ---------- instruccions de veu ----------
+const via = ps => ps.via ? t('per', { via:ps.via }) : '';
+function textPas(ps) {
+  if (!ps) return '';
+  if (ps.tipus === 'arrive') return t('arribes');
+  if (/roundabout|rotary/.test(ps.tipus) && ps.sortida) return t('rotonda', { n:ps.sortida }) + via(ps);
+  const k = { 'left':'m_left', 'right':'m_right', 'slight left':'m_slightleft', 'slight right':'m_slightright',
+              'sharp left':'m_sharpleft', 'sharp right':'m_sharpright', 'uturn':'m_uturn', 'straight':'m_straight' }[ps.mod];
+  if (!k) return '';
+  return t(k) + via(ps);
+}
+const silencios = ps => !ps || ((ps.tipus === 'continue' || ps.tipus === 'new name') && ps.mod === 'straight');
+const minus = s => s.charAt(0).toLowerCase() + s.slice(1);
+function properPas() {
+  while (ruta && ruta.idx < ruta.passos.length - 1 && silencios(ruta.passos[ruta.idx])) ruta.idx++;
+  return ruta && ruta.passos[ruta.idx];
+}
+function guiaVeu() {
+  const ps = properPas();
+  if (!ps) return;
+  const d = distancia(jo, ps);
+  if (d < 15) {
+    if (!ruta.ara) parla(textPas(ps));
+    ruta.idx++; ruta.lluny = false; ruta.ara = false;
+  } else if (d < 70 && !ruta.lluny && d > 30) {
+    ruta.lluny = true;
+    parla(t('enDist', { d:fmtDist(Math.round(d / 10) * 10) }) + minus(textPas(ps)));
+  } else if (d <= 30 && !ruta.ara) {
+    ruta.ara = true; ruta.lluny = true; parla(textPas(ps));
+  }
+  pintaInstr();
+}
+function pintaInstr() {
+  const el = $('instr');
+  if (!rutaOn || !ruta || !jo) { el.hidden = true; return; }
+  const ps = properPas(), txt = textPas(ps);
+  if (!txt) { el.hidden = true; return; }
+  el.hidden = false;
+  const giro = { 'left':-90, 'right':90, 'slight left':-45, 'slight right':45, 'sharp left':-135, 'sharp right':135, 'uturn':180 }[ps.mod] || 0;
+  $('instrI').innerHTML = ps.tipus === 'arrive' ? ico('pin') : `<svg class="i" style="transform:rotate(${giro}deg)"><use href="#i-up"/></svg>`;
+  $('instrD').textContent = fmtDist(distancia(jo, ps));
+  $('instrT').textContent = txt;
+}
+let veus = [];
+function carregaVeus() { try { veus = speechSynthesis.getVoices(); } catch {} }
+if ('speechSynthesis' in window) { carregaVeus(); speechSynthesis.onvoiceschanged = carregaVeus; }
+function parla(txt) {
+  if (!txt || D.veu === false || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = LOCALE[LANG];
+    const v = veus.find(x => x.lang.replace('_', '-').toLowerCase() === u.lang.toLowerCase()) || veus.find(x => x.lang.toLowerCase().startsWith(LANG));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+// pantalla encesa durant la ruta
+let wl = null;
+async function desperta() { try { if ('wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch {} }
+function allibera() { try { wl && wl.release(); } catch {} wl = null; }
 function obreGMaps() {
   const p = actual().pos;
   if (p) location.href = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`;
@@ -858,6 +984,7 @@ $('nota').oninput = e => { actual().nota = e.target.value; desar(); };
 $('pri').onclick = () => manual ? confirmaManual() : !actual().pos ? guardar() : rutaOn ? aturaRuta() : iniciaRuta();
 $('bShare').onclick = comparteix;
 $('bGmaps').onclick = obreGMaps;
+$('bVeu').onclick = () => { D.veu = D.veu === false; desar(); if (D.veu === false) { try { speechSynthesis.cancel(); } catch {} } else { const ps = properPas(); if (ps) parla(textPas(ps)); } pintar(); };
 
 // ---------- tipus de mapa ----------
 function pintaCapes() {

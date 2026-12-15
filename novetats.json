@@ -1,5 +1,35 @@
 [
   {
+    "id": 7,
+    "v": "2.6",
+    "data": "2026-12-15T20:47:36Z",
+    "ca": [
+      "Instruccions de veu durant la ruta fins al vehicle, en tots els idiomes",
+      "Rètol amb el proper gir i la distància",
+      "La pantalla no s'apaga mentre segueixes la ruta"
+    ],
+    "es": [
+      "Instrucciones de voz durante la ruta hasta el vehículo, en todos los idiomas",
+      "Cartel con el próximo giro y la distancia",
+      "La pantalla no se apaga mientras sigues la ruta"
+    ],
+    "en": [
+      "Voice guidance on the route to the vehicle, in every language",
+      "Banner with the next turn and the distance",
+      "The screen stays on while you follow the route"
+    ],
+    "gl": [
+      "Instrucións de voz durante a ruta ata o vehículo, en todos os idiomas",
+      "Cartel co próximo xiro e a distancia",
+      "A pantalla non se apaga mentres segues a ruta"
+    ],
+    "eu": [
+      "Ahots-jarraibideak ibilgailurako ibilbidean, hizkuntza guztietan",
+      "Hurrengo biraketa eta distantzia erakusten dituen kartela",
+      "Pantaila ez da itzaltzen ibilbidea jarraitzen duzun bitartean"
+    ]
+  },
+  {
     "id": 6,
     "v": "2.5",
     "data": "2026-12-15T20:44:45Z",
