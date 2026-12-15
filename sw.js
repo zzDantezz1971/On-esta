@@ -1,4 +1,4 @@
-const C = 'on-esta-v62';
+const C = 'on-esta-v63';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-192-v2.png', 'icon-512-v2.png', 'sc-guardar.png', 'sc-ver.png', 'leaflet/leaflet.js', 'leaflet/leaflet.css', 'i18n.js', 'veu.js'];
 
 self.addEventListener('install', e => {

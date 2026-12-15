@@ -1,5 +1,30 @@
 [
   {
+    "id": 32,
+    "v": "5.1",
+    "data": "2026-12-15T23:20:33Z",
+    "ca": [
+      "Nom, icona i matrícula sempre en una sola línia",
+      "A Novetats només es mostra l'últim canvi"
+    ],
+    "es": [
+      "Nombre, icono y matrícula siempre en una sola línea",
+      "En Novedades solo se muestra el último cambio"
+    ],
+    "en": [
+      "Name, icon and plate always on one line",
+      "What's new now shows only the latest change"
+    ],
+    "gl": [
+      "Nome, icona e matrícula sempre nunha soa liña",
+      "En Novidades só se mostra o último cambio"
+    ],
+    "eu": [
+      "Izena, ikonoa eta matrikula beti lerro bakarrean",
+      "Berritasunetan azken aldaketa bakarrik agertzen da"
+    ]
+  },
+  {
     "id": 31,
     "v": "5.0",
     "data": "2026-12-15T23:16:59Z",
