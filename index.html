@@ -119,9 +119,10 @@
   .hist .lnk { padding:0 11px; }
   .hist .sub { margin:0; }
   .empty { color:var(--mut); font-size:13.5px; }
-  .tico { display:inline-grid; place-items:center; width:30px; height:30px; border-radius:9px; background:var(--soft); }
+  .tico { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:30px; height:30px; padding:0 6px; border-radius:9px; background:var(--soft); vertical-align:middle; }
+  .tico .sw { width:12px; height:12px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); }
   .tico svg.i { width:19px; height:19px; }
-  .plate { font:700 11.5px/1 ui-monospace,Menlo,monospace; letter-spacing:.06em; border:1.5px solid currentColor; border-radius:4px; padding:3px 5px; opacity:.85; }
+  .plate { font:700 13.5px/1 ui-monospace,Menlo,monospace; letter-spacing:.06em; border:1.5px solid currentColor; border-radius:5px; padding:4px 7px; opacity:.85; vertical-align:middle; }
 
   /* marcadors */
   .pin { width:46px; height:46px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); background:#334155;
@@ -415,7 +416,7 @@
 
 <script>
 {
-const VERSIO = '4.9';
+const VERSIO = '5.0';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -630,7 +631,7 @@ function pintar() {
   $('chips').innerHTML = D.marques.map(x =>
     `<button class="chip${x.id === m.id ? ' on' : ''}" data-id="${esc(x.id)}" aria-label="${esc(etiqueta(x))}">${ico(x.tipus)}${colorOk(x.color) ? `<span class="sw" style="background:${fons(x.color)}"></span>` : ''}${x.id === m.id ? ico('cfg', 'i cfg') : ''}</button>`).join('')
     + `<button class="chip add" id="afegir" aria-label="${esc(t('nouVehicle'))}">${ico('plus')}</button>`;
-  $('nom').innerHTML = esc(etiqueta(m)) + ` <span class="tico">${ico(m.tipus)}</span>` + (teMat(m.tipus) && m.mat ? ` <span class="plate">${esc(m.mat)}</span>` : '')
+  $('nom').innerHTML = esc(etiqueta(m)) + ` <span class="tico">${ico(m.tipus)}${colorOk(m.color) ? `<span class="sw" style="background:${fons(m.color)}"></span>` : ''}</span>` + (teMat(m.tipus) && m.mat ? ` <span class="plate">${esc(m.mat)}</span>` : '')
     ;
   $('adr').textContent = p ? (p.adr || t('buscantAdreca')) : '';
   $('adr').hidden = !p;
