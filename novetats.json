@@ -1,5 +1,25 @@
 [
   {
+    "id": 16,
+    "v": "3.5",
+    "data": "2026-12-15T21:41:10Z",
+    "ca": [
+      "Avís de veu més clar quan no es troba la veu del gallec o el basc"
+    ],
+    "es": [
+      "Aviso de voz más claro cuando no se encuentra la voz de gallego o euskera"
+    ],
+    "en": [
+      "Clearer voice notice when the Galician or Basque voice isn't found"
+    ],
+    "gl": [
+      "Aviso de voz máis claro cando non se atopa a voz de galego ou éuscaro"
+    ],
+    "eu": [
+      "Ahots-ohar argiagoa galiziera edo euskara ahotsa aurkitzen ez denean"
+    ]
+  },
+  {
     "id": 15,
     "v": "3.4",
     "data": "2026-12-15T21:38:39Z",
