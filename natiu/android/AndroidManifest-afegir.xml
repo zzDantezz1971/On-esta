@@ -1,0 +1,14 @@
+<!-- Afegir a android/app/src/main/AndroidManifest.xml -->
+
+<!-- dins de <manifest> -->
+<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+<!-- dins de <application> -->
+<receiver android:name=".CotxeReceiver" android:exported="true">
+  <intent-filter>
+    <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+  </intent-filter>
+</receiver>
+<receiver android:name=".DesfesReceiver" android:exported="false" />

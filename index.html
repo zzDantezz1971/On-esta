@@ -218,6 +218,9 @@
   .li small.ok { color:var(--ok); font-weight:600; }
   .li small.bad { color:var(--bad); }
   .li .ch { width:18px; height:18px; color:var(--mut); }
+  #sAutoL .li { border-top:1px solid var(--line); }
+  .li.off { opacity:.55; }
+  .li .ok2 { width:20px; height:20px; color:var(--ok); stroke-width:2.6; }
   .li.gira > svg:first-child { animation:gira .8s linear infinite; }
 
   /* dialeg de confirmacio */
@@ -240,6 +243,7 @@
 <script src="leaflet/leaflet.js"></script>
 <script src="i18n.js"></script>
 <script src="veu.js"></script>
+<script src="cotxe.js"></script>
 </head>
 <body>
 
@@ -274,6 +278,8 @@
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></symbol>
   <symbol id="i-down2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
 </svg>
 
@@ -300,12 +306,26 @@
       </div>
       <div class="aho" id="sAho" hidden></div>
     </div>
+    <div><div class="lbl" data-i="autoTitol"></div>
+      <div class="list">
+        <button class="li" id="sAuto"><svg class="i"><use href="#i-bt"/></svg><span><b data-i="autoEsb"></b><small id="sAutoE"></small></span><span class="sw2" id="sAutoSw"></span></button>
+        <div id="sAutoL"></div>
+      </div></div>
     <div><div class="lbl" data-i="aplicacio"></div>
       <div class="list">
         <button class="li" id="sAct"><svg class="i"><use href="#i-refresh"/></svg><span><b data-i="actualitza"></b><small id="sVer"></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
         <button class="li" id="sNov"><svg class="i"><use href="#i-star"/></svg><span><b data-i="veureNovetats"></b></span><svg class="i ch"><use href="#i-chev"/></svg></button>
       </div></div>
     <button class="btn light" id="ajustOk" data-i="fet" style="min-height:50px"></button>
+  </div>
+</div>
+
+<div class="modal" id="btM" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="btT">
+    <h2 id="btT"></h2>
+    <p class="empty" data-i="btAjuda" style="margin-top:-6px"></p>
+    <div class="list" id="btL"></div>
+    <button class="btn light" id="btNo" data-i="cancela" style="min-height:50px"></button>
   </div>
 </div>
 
@@ -419,7 +439,7 @@
 
 <script>
 {
-const VERSIO = '5.1';
+const VERSIO = '5.2';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -483,6 +503,7 @@ let D = carregar();
 delete D.accent;
 LANG = IDIOMES.includes(D.idioma) ? D.idioma : usuariAntic ? 'ca' : idiomaInicial();
 function desar() {
+  syncCotxe();
   try { localStorage.setItem(KEY, JSON.stringify(D)); return true; }
   catch { msg(t('noEspai'), 'bad'); return false; }
 }
@@ -1085,6 +1106,7 @@ function pintaAjust() {
   // app: només si falta la veu (AhoTTS es fa servir sol, sense canviar el motor del mòbil)
   $('sAho').hidden = Veu.native ? !Veu.missingOwn : !(altre && Veu.missingOwn);
   if (!$('sAho').hidden) $('sAho').innerHTML = ahoHtml(true);
+  pintaAuto();
 
 }
 $('bCfg').onclick = () => { pintaAjust(); $('ajust').hidden = false; };
@@ -1152,6 +1174,81 @@ async function actualitzaApp() {
   location.reload();
 }
 $('sAct').onclick = actualitzaApp;
+
+// ---------- esborrat automàtic en connectar el cotxe (només a l'app) ----------
+// L'app avisa (encara que estigui tancada) quan el mòbil es connecta al Bluetooth triat per a un vehicle
+// (Android Auto sempre el connecta). Aquí es tria el dispositiu i, en obrir l'app, s'apliquen els canvis.
+let syncT = 0;
+function syncCotxe() {
+  if (!Cotxe.available) return;
+  clearTimeout(syncT);
+  syncT = setTimeout(() => Cotxe.config({
+    enabled: !!D.autoEsb, channel: t('canalAuto'), undo: t('desfes'),
+    devices: D.marques.filter(m => m.bt && m.bt.mac).map(m => ({ mac:m.bt.mac, vehicle:m.id, hasPos:!!m.pos, title:t('notEsbT', { v:etiqueta(m) }), body:t('notEsbP') })),
+  }).catch(() => {}), 300);
+}
+async function aplicaCotxe() {
+  if (!Cotxe.available) return;
+  let evs = [];
+  try { evs = await Cotxe.pending(); } catch { return; }
+  if (!evs.length) return;
+  const fets = D.autoFets = D.autoFets || {};
+  let avis = '';
+  for (const ev of evs) {
+    const m = D.marques.find(x => x.id === ev.vehicle); if (!m) continue;
+    if (ev.type === 'clear' && m.pos && m.pos.t < ev.t) {
+      fets[ev.id] = { pos:m.pos, nota:m.nota, foto:m.foto };
+      m.hist.unshift(m.pos); m.hist = m.hist.slice(0, MAX_HIST);
+      m.pos = null; m.nota = ''; m.foto = null; avis = 'autoFet';
+    } else if (ev.type === 'undo' && fets[ev.ref] && !m.pos) {
+      const f = fets[ev.ref];
+      m.pos = f.pos; m.nota = f.nota || ''; m.foto = f.foto || null;
+      const i = m.hist.findIndex(h => h.t === f.pos.t && h.lat === f.pos.lat); if (i >= 0) m.hist.splice(i, 1);
+      delete fets[ev.ref]; avis = 'posRecuperada';
+    }
+  }
+  const ks = Object.keys(fets); for (const k of ks.slice(0, Math.max(0, ks.length - 10))) delete fets[k];
+  desar();
+  if (!manual) { pintar(); if (avis) msg(t(avis)); }
+}
+function pintaAuto() {
+  const av = Cotxe.available, on = av && !!D.autoEsb;
+  $('sAuto').classList.toggle('off', !av);
+  $('sAutoSw').classList.toggle('on', on);
+  $('sAutoE').textContent = av ? t('autoEsbE') : t('nomesApp');
+  $('sAutoL').innerHTML = on ? D.marques.map(m => `<button class="li" data-bt="${esc(m.id)}">${ico(m.tipus)}<span><b>${esc(etiqueta(m))}</b>
+    <small>${esc(m.bt ? t('btNom', { n:m.bt.nom }) : t('triaBt'))}</small></span><svg class="i ch"><use href="#i-chev"/></svg></button>`).join('') : '';
+}
+let btM = null;
+async function obreBt(m) {
+  btM = m;
+  $('btT').textContent = t('btDe', { v:etiqueta(m) });
+  $('btL').innerHTML = `<p class="empty" style="padding:14px">${esc(t('btCarrega'))}</p>`;
+  $('btM').hidden = false;
+  let ds;
+  try { ds = await Cotxe.devices(); }
+  catch { $('btL').innerHTML = `<p class="empty" style="padding:14px">${esc(t('btPermis'))}</p>`; return; }
+  const fila = (mac, nom) => `<button class="li" data-mac="${esc(mac)}" data-nom="${esc(nom)}">${ico(mac ? 'bt' : 'x')}<span><b>${esc(nom)}</b></span>
+    ${(m.bt ? m.bt.mac : '') === mac ? ico('check', 'i ok2') : ''}</button>`;
+  $('btL').innerHTML = (ds.length ? ds.map(d => fila(d.mac, d.nom || d.mac)).join('') : `<p class="empty" style="padding:14px">${esc(t('btBuit'))}</p>`) + fila('', t('btCap'));
+}
+$('btL').onclick = e => {
+  const b = e.target.closest('[data-mac]'); if (!b || !btM) return;
+  if (b.dataset.mac) btM.bt = { mac:b.dataset.mac, nom:b.dataset.nom }; else delete btM.bt;
+  desar(); $('btM').hidden = true; pintaAuto();
+};
+$('btNo').onclick = () => { $('btM').hidden = true; };
+$('btM').onclick = e => { if (e.target === $('btM')) $('btM').hidden = true; };
+$('sAuto').onclick = () => {
+  if (!Cotxe.available) return;
+  D.autoEsb = !D.autoEsb; desar(); pintaAuto();
+  // primera vegada: tria ja el Bluetooth del cotxe
+  if (D.autoEsb && !D.marques.some(m => m.bt)) obreBt(D.marques.find(m => m.tipus === 'cotxe') || actual());
+};
+$('sAutoL').onclick = e => { const b = e.target.closest('[data-bt]'); if (b) obreBt(D.marques.find(m => m.id === b.dataset.bt)); };
+Cotxe.onEvent(() => aplicaCotxe());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) aplicaCotxe(); });
+aplicaCotxe(); syncCotxe();
 
 // ---------- novetats ----------
 let NOV = [];

@@ -32,6 +32,7 @@ s'ha de tocar.
    (`android/app/src/main/java/cat/exercicisacasa/app/`) al paquet nou i registrar-lo a `MainActivity`.
    `veu.js` fa servir aquests mètodes, amb el mateix nom: `voiceStatus`, `speakLoud`, `stopLoud`,
    `openVoiceInstall`. La resta (música, Bluetooth…) es pot treure.
+   Registrar també `CotxePlugin` (vegeu «Esborrar la posició en connectar el cotxe»).
 5. `AndroidManifest.xml`:
    - Permisos `ACCESS_FINE_LOCATION` i `ACCESS_COARSE_LOCATION`.
    - Per poder veure els motors de veu instal·lats (Android 11+):
@@ -52,24 +53,41 @@ s'ha de tocar.
 - Widget a la pantalla d'inici amb la distància fins al vehicle.
 - Desar la posició sola en desconnectar el Bluetooth del cotxe (opcional: demana ubicació «sempre»).
 
-## Esborrar la posició en agafar el cotxe (petició d'en David, 16/12/2026)
+## Esborrar la posició en connectar el cotxe (fet a la web 5.2 · falta muntar-ho a l'app)
 
-En David desa la posició per si l'endemà no se'n recorda, però si se'n recorda no obre l'app i la posició
-queda guardada. Vol que **s'esborri sola quan el mòbil es connecta a Android Auto, sense obrir l'app**.
+En David desa la posició per si l'endemà no se'n recorda; si se'n recorda no obre l'app i la posició queda
+guardada. Vol que **s'esborri sola en connectar Android Auto, sense obrir l'app**.
 
-- Android Auto sempre connecta el Bluetooth del cotxe (també amb cable), així que la via fiable és
-  un `BroadcastReceiver` declarat al manifest per a `BluetoothDevice.ACTION_ACL_CONNECTED`
-  (és a la llista d'excepcions de difusions implícites: funciona amb l'app tancada).
-- Permís `BLUETOOTH_CONNECT` (Android 12+). A Configuració de cada vehicle: «Bluetooth del cotxe» →
-  triar un dispositiu vinculat (desar l'adreça MAC al vehicle).
-- En rebre la connexió d'aquell dispositiu: passar la posició a l'historial (no perdre-la del tot),
-  deixar el vehicle sense posició i mostrar una notificació «Posició esborrada · Desfés».
-- Les dades viuen al WebView (localStorage): el receptor ha de desar una marca a SharedPreferences
-  (p. ex. `esborrar:<id vehicle>:<hora>`) i l'app l'aplica en obrir-se; o bé moure les dades a Capacitor Preferences
-  perquè el codi natiu les pugui tocar directament (millor, perquè el giny/accés directe ho vegin al moment).
-- `CarConnection` (androidx.car.app) detecta Android Auto, però només amb l'app en marxa: no serveix sol.
-- Honor: si l'usuari força l'aturada de l'app, Android no envia difusions fins que s'obre de nou.
-  Explicar a l'ajuda que cal deixar l'app a «Gestió manual» a Inici d'aplicacions (bateria).
+**Ja fet:**
+- Web: `cotxe.js` + Configuració › «Quan agafes el vehicle» › «Esborra la posició en connectar el cotxe»
+  (interruptor) i, per a cada vehicle, «Tria el Bluetooth». A la web surt desactivat: «Disponible a l'app de Play Store».
+- Natiu: `natiu/android/` → `CotxePlugin.java`, `CotxeReceiver.java`, `DesfesReceiver.java`,
+  `AndroidManifest-afegir.xml`, `ic_stat_onesta.xml`.
+
+**Muntar-ho a l'app:**
+1. Copiar els tres `.java` a `android/app/src/main/java/cat/onesta/app/` (paquet `cat.onesta.app`).
+2. `MainActivity.onCreate`: `registerPlugin(CotxePlugin.class);` abans de `super.onCreate`.
+3. Afegir al manifest el que hi ha a `AndroidManifest-afegir.xml`.
+4. `ic_stat_onesta.xml` a `res/drawable/`.
+5. Dependència `androidx.core` (Capacitor ja la porta).
+
+**Com funciona:**
+- Android Auto (cable o sense fil) sempre connecta el Bluetooth del cotxe → `CotxeReceiver` rep
+  `ACTION_ACL_CONNECTED` (excepció de difusions implícites: arriba amb l'app tancada).
+- Si el dispositiu és el d'un vehicle **amb posició** (`hasPos`, que la web manté al dia): desa un esdeveniment
+  `clear` a SharedPreferences i notificació «Posició esborrada: Hyundai» amb **Desfés**.
+- En obrir l'app (o si ja és oberta, per l'esdeveniment `cotxe`), la web recull els esdeveniments: la posició passa a
+  l'historial. «Desfés» desa un `undo` i la web la torna a posar (fins i tot si ja s'havia aplicat).
+- Textos de la notificació: els envia la web ja traduïts (`setConfig`), en l'idioma de l'app.
+- Permisos: `BLUETOOTH_CONNECT` (en triar el dispositiu) i `POST_NOTIFICATIONS` (en activar l'opció).
+- `CarConnection` (androidx.car.app) no serveix: només funciona amb l'app en marxa.
+- Honor: si l'app es força a aturar o l'estalvi de bateria la bloqueja, Android no envia difusions.
+  Posar-la a **gestió manual** a Bateria › Inici d'aplicacions (explicar-ho a l'ajuda o a la fitxa).
+- Play Console: declarar l'ús de Bluetooth (no cal ubicació en segon pla).
+
+**Provar:** activar l'opció, triar el Bluetooth del cotxe al Hyundai, desar posició, tancar l'app i connectar
+Android Auto → ha de sortir la notificació; en obrir l'app, sense posició i amb l'entrada a l'historial.
+Provar també «Desfés» abans i després d'obrir l'app.
 
 ## Pendent de provar quan sigui app (15/12/2026)
 

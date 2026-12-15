@@ -1,5 +1,25 @@
 [
   {
+    "id": 33,
+    "v": "5.2",
+    "data": "2026-12-15T23:33:24Z",
+    "ca": [
+      "Nova opció a Configuració: esborrar la posició en connectar el cotxe (Android Auto o Bluetooth). Funcionarà a l'app de Play Store"
+    ],
+    "es": [
+      "Nueva opción en Configuración: borrar la posición al conectar el coche (Android Auto o Bluetooth). Funcionará en la app de Play Store"
+    ],
+    "en": [
+      "New setting: clear the location when connecting to the car (Android Auto or Bluetooth). It will work in the Play Store app"
+    ],
+    "gl": [
+      "Nova opción en Configuración: borrar a posición ao conectar o coche (Android Auto ou Bluetooth). Funcionará na app de Play Store"
+    ],
+    "eu": [
+      "Aukera berria: ezabatu kokapena autora konektatzean (Android Auto edo Bluetootha). Play Storeko aplikazioan ibiliko da"
+    ]
+  },
+  {
     "id": 32,
     "v": "5.1",
     "data": "2026-12-15T23:20:33Z",
