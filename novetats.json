@@ -1,5 +1,25 @@
 [
   {
+    "id": 17,
+    "v": "3.6",
+    "data": "2026-12-15T21:49:45Z",
+    "ca": [
+      "La llista de veus del mòbil ja s'obre bé"
+    ],
+    "es": [
+      "La lista de voces del móvil ya se abre bien"
+    ],
+    "en": [
+      "The phone voice list now opens properly"
+    ],
+    "gl": [
+      "A lista de voces do móbil xa se abre ben"
+    ],
+    "eu": [
+      "Mugikorreko ahotsen zerrenda ondo irekitzen da orain"
+    ]
+  },
+  {
     "id": 16,
     "v": "3.5",
     "data": "2026-12-15T21:41:10Z",

@@ -171,7 +171,8 @@
   .aho ol { padding-left:20px; display:flex; flex-direction:column; gap:4px; color:var(--mut); }
   .aho a { align-self:flex-start; text-decoration:none; }
   .veus { margin-top:10px; font-size:14px; }
-  .veus summary { cursor:pointer; color:var(--mut); font-weight:600; padding:6px 0; }
+  .veus > .lnk { width:100%; justify-content:space-between; }
+  .veus ul { margin-top:8px; }
   .veus ul { list-style:none; padding:0; border:1px solid var(--line); border-radius:14px; overflow:hidden; max-height:50vh; overflow-y:auto; }
   .veus li { display:flex; align-items:center; gap:8px; padding:8px 10px; border-top:1px solid var(--line); }
   .veus li:first-child { border-top:0; }
@@ -268,7 +269,7 @@
         <button class="li" id="sProva"><svg class="i"><use href="#i-play"/></svg><span><b data-i="provaVeu"></b></span><svg class="i ch"><use href="#i-chev"/></svg></button>
       </div>
       <div class="aho" id="sAho" hidden></div>
-      <details class="veus" id="sVeusD"><summary id="sVeusS"></summary><ul id="sVeusL"></ul></details>
+      <div class="veus" id="sVeusD"><button class="lnk" id="sVeusS"></button><ul id="sVeusL" hidden></ul></div>
     </div>
     <div><div class="lbl" data-i="aplicacio"></div>
       <div class="list">
@@ -389,7 +390,7 @@
 
 <script>
 {
-const VERSIO = '3.5';
+const VERSIO = '3.6';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -1088,12 +1089,19 @@ function ahoHtml(curt) {
     + (curt ? `<button class="lnk" id="sAhoB">${ico('down')}${esc(t('ahoBtn'))}</button>` : '');
 }
 // Web: totes les veus que dona Chrome, per escoltar-les i triar la bona a mà (i veure què passa)
+let veusObert = false;
+$('sVeusS').onclick = () => { veusObert = !veusObert; pintaVeus(); };
 function pintaVeus() {
   const d = $('sVeusD');
   d.hidden = Veu.native;
   if (Veu.native) return;
   const vs = Veu.totes(), tri = Veu.triades[LANG];
-  $('sVeusS').textContent = t('totesVeus', { n:vs.length });
+  $('sVeusS').innerHTML = `<span>${esc(t('totesVeus', { n:vs.length }))}</span><span>${veusObert ? '▲' : '▼'}</span>`;
+  $('sVeusL').hidden = !veusObert;
+  if (!veusObert) return;
+  // primer les de l'idioma de l'app i les d'AhoTTS
+  const pri = x => (/aho/i.test(x.name + x.voiceURI) ? 0 : x.lang.toLowerCase().startsWith(LANG) ? 1 : 2);
+  vs.sort((a, b) => pri(a) - pri(b));
   $('sVeusL').innerHTML = vs.length ? vs.map(x => `<li class="${x.voiceURI === tri ? 'on' : ''}"><div><b>${esc(x.name)}</b><small>${esc(x.lang)}${x.localService ? '' : ' · online'}</small></div>
       <button class="lnk" data-p="${esc(x.voiceURI)}" aria-label="▶">▶</button>
       <button class="lnk" data-u="${esc(x.voiceURI)}">${esc(x.voiceURI === tri ? t('triada') : t('feServir'))}</button></li>`).join('')
