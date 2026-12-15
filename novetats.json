@@ -1,0 +1,36 @@
+[
+  {
+    "id": 2,
+    "data": "2026-12-15T20:14:22Z",
+    "ca": [
+      "Adreça del lloc on és el vehicle",
+      "Botó per compartir on és el vehicle",
+      "Ruta a peu dibuixada al mapa, amb el temps",
+      "Configuració: idioma (català, castellà, anglès, gallec i basc), mode fosc i novetats"
+    ],
+    "es": [
+      "Dirección del sitio donde está el vehículo",
+      "Botón para compartir dónde está el vehículo",
+      "Ruta a pie dibujada en el mapa, con el tiempo",
+      "Ajustes: idioma (catalán, castellano, inglés, gallego y euskera), modo oscuro y novedades"
+    ],
+    "en": [
+      "Address of where the vehicle is",
+      "Button to share where the vehicle is",
+      "Walking route drawn on the map, with the time",
+      "Settings: language (Catalan, Spanish, English, Galician and Basque), dark mode and what's new"
+    ],
+    "gl": [
+      "Enderezo do lugar onde está o vehículo",
+      "Botón para compartir onde está o vehículo",
+      "Ruta a pé debuxada no mapa, co tempo",
+      "Axustes: idioma (catalán, castelán, inglés, galego e éuscaro), modo escuro e novidades"
+    ],
+    "eu": [
+      "Ibilgailua dagoen lekuaren helbidea",
+      "Ibilgailua non dagoen partekatzeko botoia",
+      "Oinezko ibilbidea mapan marraztuta, denborarekin",
+      "Ezarpenak: hizkuntza (katalana, gaztelania, ingelesa, galiziera eta euskara), modu iluna eta berritasunak"
+    ]
+  }
+]
