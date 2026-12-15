@@ -1,5 +1,25 @@
 [
   {
+    "id": 18,
+    "v": "3.7",
+    "data": "2026-12-15T21:58:32Z",
+    "ca": [
+      "Gallec i basc a la web: avís clar que Chrome no permet fer servir AhoTTS (ho farà l'app de Play Store)"
+    ],
+    "es": [
+      "Gallego y euskera en la web: aviso claro de que Chrome no permite usar AhoTTS (lo hará la app de Play Store)"
+    ],
+    "en": [
+      "Galician and Basque on the web: clear notice that Chrome doesn't allow AhoTTS (the Play Store app will)"
+    ],
+    "gl": [
+      "Galego e éuscaro na web: aviso claro de que Chrome non permite usar AhoTTS (farao a app de Play Store)"
+    ],
+    "eu": [
+      "Galiziera eta euskara webean: Chrome-k AhoTTS erabiltzen uzten ez duela argi esaten du (Play Store-ko aplikazioak egingo du)"
+    ]
+  },
+  {
     "id": 17,
     "v": "3.6",
     "data": "2026-12-15T21:49:45Z",

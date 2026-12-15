@@ -1,6 +1,7 @@
 /* Textos de la interfície. Idiomes: català (per defecte), castellà, anglès, gallec i basc. */
 window.I18N = {
 ca: {
+  webSenseAho:"Chrome només deixa fer servir a les webs les veus de Google, i Google no té aquest idioma. Les instruccions es diran en castellà. A l'app de Play Store es farà servir AhoTTS.",
   ahoNoTrobo:"No trobo cap veu en aquest idioma a Chrome. Una app web no pot veure quines apps tens instal·lades: si ja tens AhoTTS, revisa els passos 2 i 3 o tria la veu a «Veus del mòbil».",
   totesVeus:"Veus del mòbil ({n})", feServir:"Fes-la servir", triada:"Triada", capVeu:"Chrome no dona cap veu.",
   veuUsada:"Veu: {v}", veusTrobades:"{n} veus al navegador", motorVeu:"Motor de veu: {m}", descarregaVeu:"Descarrega la veu", instalaVeu:"Instal·la la veu", ahoJaInstal:"AhoTTS ja està instal·lada: només falta descarregar la veu.", ahoP1app:"Prem «Instal·la AhoTTS» i, a Google Play, «Instal·la».", ahoP2app:"Torna a On està?, prem «Descarrega la veu», tria-la i descarrega-la. En tornar, l'app la farà servir sola.", veuGoogle:"Es pot instal·lar des dels ajustos de veu de Google.",
@@ -52,6 +53,7 @@ ca: {
   novetats:'Novetats', queHiHaNou:'Què hi ha de nou', versio:'Versió {v}', tanca:'Tanca', veureNovetats:'Veure novetats'
 },
 es: {
+  webSenseAho:"Chrome solo deja usar a las webs las voces de Google, y Google no tiene este idioma. Las instrucciones se dirán en castellano. En la app de Play Store se usará AhoTTS.",
   ahoNoTrobo:"No encuentro ninguna voz en este idioma en Chrome. Una app web no puede ver qué apps tienes instaladas: si ya tienes AhoTTS, revisa los pasos 2 y 3 o elige la voz en «Voces del móvil».",
   totesVeus:"Voces del móvil ({n})", feServir:"Usarla", triada:"Elegida", capVeu:"Chrome no da ninguna voz.",
   veuUsada:"Voz: {v}", veusTrobades:"{n} voces en el navegador", motorVeu:"Motor de voz: {m}", descarregaVeu:"Descarga la voz", instalaVeu:"Instalar la voz", ahoJaInstal:"AhoTTS ya está instalada: solo falta descargar la voz.", ahoP1app:"Pulsa «Instala AhoTTS» y, en Google Play, «Instalar».", ahoP2app:"Vuelve a On està?, pulsa «Descarga la voz», elígela y descárgala. Al volver, la app la usará sola.", veuGoogle:"Se puede instalar desde los ajustes de voz de Google.",
@@ -103,6 +105,7 @@ es: {
   novetats:'Novedades', queHiHaNou:'Qué hay de nuevo', versio:'Versión {v}', tanca:'Cerrar', veureNovetats:'Ver novedades'
 },
 en: {
+  webSenseAho:"Chrome only lets websites use Google voices, and Google doesn't have this language. Directions will be spoken in Spanish. The Play Store app will use AhoTTS.",
   ahoNoTrobo:"I can't find a voice in this language in Chrome. A web app can't see which apps you have installed: if you already have AhoTTS, check steps 2 and 3 or choose the voice in «Phone voices».",
   totesVeus:"Phone voices ({n})", feServir:"Use it", triada:"Chosen", capVeu:"Chrome gives no voices.",
   veuUsada:"Voice: {v}", veusTrobades:"{n} voices in the browser", motorVeu:"Voice engine: {m}", descarregaVeu:"Download the voice", instalaVeu:"Install the voice", ahoJaInstal:"AhoTTS is installed: you just need to download the voice.", ahoP1app:"Tap «Install AhoTTS» and then «Install» in Google Play.", ahoP2app:"Come back to On està?, tap «Download the voice», choose it and download it. When you return, the app will use it on its own.", veuGoogle:"You can install it from the Google voice settings.",
@@ -154,6 +157,7 @@ en: {
   novetats:"What's new", queHiHaNou:"What's new", versio:'Version {v}', tanca:'Close', veureNovetats:"See what's new"
 },
 gl: {
+  webSenseAho:"Chrome só deixa usar ás webs as voces de Google, e Google non ten este idioma. As instrucións diranse en castelán. Na app de Play Store usarase AhoTTS.",
   ahoNoTrobo:"Non atopo ningunha voz neste idioma en Chrome. Unha app web non pode ver que apps tes instaladas: se xa tes AhoTTS, revisa os pasos 2 e 3 ou escolle a voz en «Voces do móbil».",
   totesVeus:"Voces do móbil ({n})", feServir:"Usala", triada:"Escollida", capVeu:"Chrome non dá ningunha voz.",
   veuUsada:"Voz: {v}", veusTrobades:"{n} voces no navegador", motorVeu:"Motor de voz: {m}", descarregaVeu:"Descarga a voz", instalaVeu:"Instalar a voz", ahoJaInstal:"AhoTTS xa está instalada: só falta descargar a voz.", ahoP1app:"Preme «Instala AhoTTS» e, en Google Play, «Instalar».", ahoP2app:"Volve a On està?, preme «Descarga a voz», escóllea e descárgaa. Ao volver, a app usaraa soa.", veuGoogle:"Pódese instalar desde os axustes de voz de Google.",
@@ -205,6 +209,7 @@ gl: {
   novetats:'Novidades', queHiHaNou:'Que hai de novo', versio:'Versión {v}', tanca:'Pechar', veureNovetats:'Ver novidades'
 },
 eu: {
+  webSenseAho:"Chrome-k Google-ren ahotsak bakarrik uzten ditu erabiltzen weben, eta Google-k ez du hizkuntza hau. Jarraibideak gaztelaniaz esango dira. Play Store-ko aplikazioak AhoTTS erabiliko du.",
   ahoNoTrobo:"Ez dut hizkuntza honetako ahotsik aurkitzen Chrome-n. Web aplikazio batek ezin du ikusi zer aplikazio dituzun instalatuta: AhoTTS baduzu, berrikusi 2. eta 3. urratsak edo aukeratu ahotsa «Mugikorreko ahotsak» atalean.",
   totesVeus:"Mugikorreko ahotsak ({n})", feServir:"Erabili", triada:"Aukeratua", capVeu:"Chrome-k ez du ahotsik ematen.",
   veuUsada:"Ahotsa: {v}", veusTrobades:"{n} ahots nabigatzailean", motorVeu:"Ahots-motorra: {m}", descarregaVeu:"Deskargatu ahotsa", instalaVeu:"Instalatu ahotsa", ahoJaInstal:"AhoTTS instalatuta dago: ahotsa deskargatzea besterik ez da falta.", ahoP1app:"Sakatu «Instalatu AhoTTS» eta, Google Play-n, «Instalatu».", ahoP2app:"Itzuli On està?-ra, sakatu «Deskargatu ahotsa», aukeratu eta deskargatu. Itzultzean, aplikazioak berak erabiliko du.", veuGoogle:"Google-ren ahots-ezarpenetatik instala daiteke.",

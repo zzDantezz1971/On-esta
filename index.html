@@ -390,7 +390,7 @@
 
 <script>
 {
-const VERSIO = '3.6';
+const VERSIO = '3.7';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -1062,7 +1062,7 @@ $('sLang').onclick = e => {
     if (D.veu === false) return;
     const altre = LANG === 'gl' || LANG === 'eu';
     // app: si de debò falta la veu; web: gallec i basc, una vegada (el navegador no ho pot saber)
-    const cal = Veu.native ? Veu.missingOwn : altre && Veu.missingOwn && !(D.ahoVist || []).includes(LANG);
+    const cal = Veu.native && Veu.missingOwn;
     if (!cal) return;
     if (!Veu.native) { D.ahoVist = [...(D.ahoVist || []), LANG]; desar(); }
     $('ahoL').innerHTML = ahoHtml(false); $('ahoSi').textContent = botoVeu(); $('ahoM').hidden = false;
@@ -1082,11 +1082,9 @@ function ahoHtml(curt) {
       + `<ol>${Veu.ahoInstalled ? '' : `<li>${esc(t('ahoP1app'))}</li>`}<li><b>${esc(t('ahoP2app'))}</b></li></ol>`
       + (curt ? `<button class="lnk" id="sAhoB">${ico('down')}${esc(botoVeu())}</button>` : '');
   }
-  // la web no pot saber quines apps hi ha instal·lades: només veu les veus que li dona Chrome
-  return (curt ? `<b>${esc(t('ahoNoParla'))}</b>` : '') + `<span>${esc(t('ahoNoTrobo'))}</span>`
-    + `<ol><li>${esc(t('ahoP1'))}</li><li><b>${esc(t('ahoP2'))}</b></li><li>${esc(t('ahoP3'))}</li><li>${esc(t('ahoP4'))}</li></ol>`
-    + `<span class="sub">${esc(t('ahoJa'))}</span>`
-    + (curt ? `<button class="lnk" id="sAhoB">${ico('down')}${esc(t('ahoBtn'))}</button>` : '');
+  // Web: Chrome només dona les veus de Google (comprovat al mòbil, amb AhoTTS com a motor preferit), i Google no té
+  // gallec ni basc. Des de la web no es pot fer res: ho farà l'app de Play Store amb AhoTTS.
+  return `<b>${esc(t('ahoNoParla'))}</b><span>${esc(t('webSenseAho'))}</span>`;
 }
 // Web: totes les veus que dona Chrome, per escoltar-les i triar la bona a mà (i veure què passa)
 let veusObert = false;
