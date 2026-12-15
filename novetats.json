@@ -1,5 +1,30 @@
 [
   {
+    "id": 21,
+    "v": "4.0",
+    "data": "2026-12-15T22:13:55Z",
+    "ca": [
+      "Icona del tipus de vehicle al costat del nom",
+      "Colors de dos tons (vermell i blanc, blau i blanc, negre i taronja) i multicolor; fora els colors menys habituals"
+    ],
+    "es": [
+      "Icono del tipo de vehículo junto al nombre",
+      "Colores de dos tonos (rojo y blanco, azul y blanco, negro y naranja) y multicolor; fuera los colores menos habituales"
+    ],
+    "en": [
+      "Vehicle type icon next to the name",
+      "Two-tone colours (red and white, blue and white, black and orange) and multicolour; less common colours removed"
+    ],
+    "gl": [
+      "Icona do tipo de vehículo xunto ao nome",
+      "Cores de dous tons (vermello e branco, azul e branco, negro e laranxa) e multicor; fóra as cores menos habituais"
+    ],
+    "eu": [
+      "Ibilgailu motaren ikonoa izenaren ondoan",
+      "Bi koloreko aukerak (gorria eta zuria, urdina eta zuria, beltza eta laranja) eta koloreanitza; ohikoak ez diren koloreak kenduta"
+    ]
+  },
+  {
     "id": 20,
     "v": "3.9",
     "data": "2026-12-15T22:07:43Z",

@@ -109,6 +109,8 @@
   .hist .lnk { padding:0 11px; }
   .hist .sub { margin:0; }
   .empty { color:var(--mut); font-size:13.5px; }
+  .tico { display:inline-grid; place-items:center; width:30px; height:30px; border-radius:9px; background:var(--soft); }
+  .tico svg.i { width:19px; height:19px; }
   .plate { font:700 11.5px/1 ui-monospace,Menlo,monospace; letter-spacing:.06em; border:1.5px solid currentColor; border-radius:4px; padding:3px 5px; opacity:.85; }
 
   /* marcadors */
@@ -389,7 +391,7 @@
 
 <script>
 {
-const VERSIO = '3.9';
+const VERSIO = '4.0';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -413,11 +415,16 @@ function t(k, v) {
 function net(nom) { return String(nom).replace(/\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*️?/gu, '').trim(); }
 const TIPUS = ['cotxe', 'moto', 'bici', 'altre'];
 const COLORS = [['#f8fafc','c_blanc'],['#111827','c_negre'],['#4b5563','c_gris'],['#c0c4c8','c_plata'],['#c8102e','c_vermell'],['#7f1d2d','c_granat'],
-  ['#1e3a8a','c_blau'],['#3b82f6','c_blauclar'],['#14532d','c_verd'],['#d6c7a1','c_beix'],['#5b3a29','c_marro'],['#ea580c','c_taronja']];
+  ['#1e3a8a','c_blau'],['#14532d','c_verd'],['#ea580c','c_taronja'],
+  ['duo:#c8102e,#f8fafc','c_vermellblanc'],['duo:#1e3a8a,#f8fafc','c_blaublanc'],['duo:#111827,#ea580c','c_negretaronja'],['multi','c_multi']];
+// fons per a un color: llis, duo (dos colors) o multicolor
+const fons = c => c === 'multi' ? 'conic-gradient(#e11d48,#f59e0b,#eab308,#16a34a,#2563eb,#7c3aed,#e11d48)'
+  : String(c).startsWith('duo:') ? (([a, b]) => `linear-gradient(135deg,${a} 50%,${b} 50%)`)(c.slice(4).split(',')) : c;
+const colorBase = c => c === 'multi' ? '#334155' : String(c).startsWith('duo:') ? c.slice(4).split(',')[0] : c;
 const teMat = tp => tp === 'cotxe' || tp === 'moto';
 function clar(hex) { const n = parseInt(hex.slice(1), 16); return (0.299*(n>>16) + 0.587*(n>>8&255) + 0.114*(n&255)) > 170; }
 const etiqueta = m => m.nom || t(m.tipus) || t('vehicle');
-const colorOk = c => /^#[0-9a-f]{6}$/i.test(c || '');
+const colorOk = c => /^#[0-9a-f]{6}$/i.test(c || '') || /^duo:#[0-9a-f]{6},#[0-9a-f]{6}$/i.test(c || '') || c === 'multi';
 const ico = (n, cls = 'i') => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
 
 // ---------- dades ----------
@@ -532,9 +539,9 @@ function desplaca(ll, z) {
 function centra(ll, z) { map.setView(desplaca(ll, z), z); }
 function iconaPin(m) {
   if (teMat(m.tipus) && m.mat)
-    return L.divIcon({ className:'', html:`<div class="tagw"><div class="tag"><i style="background:${colorOk(m.color) ? m.color : '#1d4ed8'}"></i><b>${esc(m.mat)}</b></div><span class="stk"></span><span class="tp"></span></div>`, iconSize:[0,0], iconAnchor:[0,0] });
-  const c = colorOk(m.color) ? m.color : '#334155', lt = clar(c);
-  return L.divIcon({ className:'', html:`<div class="pin" style="background:${c};color:${lt ? '#0f172a' : '#fff'};border-color:${lt ? '#0f172a' : '#fff'}">${ico(m.tipus, '')}</div>`, iconSize:[46,46], iconAnchor:[23,52] });
+    return L.divIcon({ className:'', html:`<div class="tagw"><div class="tag"><i style="background:${colorOk(m.color) ? fons(m.color).replace('135deg', '180deg') : '#1d4ed8'}"></i><b>${esc(m.mat)}</b></div><span class="stk"></span><span class="tp"></span></div>`, iconSize:[0,0], iconAnchor:[0,0] });
+  const c = colorOk(m.color) ? m.color : '#334155', lt = clar(colorBase(c));
+  return L.divIcon({ className:'', html:`<div class="pin" style="background:${fons(c)};color:${lt ? '#0f172a' : '#fff'};border-color:${lt ? '#0f172a' : '#fff'}">${ico(m.tipus, '')}</div>`, iconSize:[46,46], iconAnchor:[23,52] });
 }
 const marques = {};
 function pintaMarca() {
@@ -597,9 +604,9 @@ let obert = false;
 function pintar() {
   const m = actual(), p = m.pos;
   $('chips').innerHTML = D.marques.map(x =>
-    `<button class="chip${x.id === m.id ? ' on' : ''}" data-id="${esc(x.id)}" aria-label="${esc(etiqueta(x))}">${ico(x.tipus)}${colorOk(x.color) ? `<span class="sw" style="background:${x.color}"></span>` : ''}${x.id === m.id ? ico('cfg', 'i cfg') : ''}</button>`).join('')
+    `<button class="chip${x.id === m.id ? ' on' : ''}" data-id="${esc(x.id)}" aria-label="${esc(etiqueta(x))}">${ico(x.tipus)}${colorOk(x.color) ? `<span class="sw" style="background:${fons(x.color)}"></span>` : ''}${x.id === m.id ? ico('cfg', 'i cfg') : ''}</button>`).join('')
     + `<button class="chip add" id="afegir" aria-label="${esc(t('nouVehicle'))}">${ico('plus')}</button>`;
-  $('nom').innerHTML = esc(etiqueta(m)) + (teMat(m.tipus) && m.mat ? ` <span class="plate">${esc(m.mat)}</span>` : '')
+  $('nom').innerHTML = esc(etiqueta(m)) + ` <span class="tico">${ico(m.tipus)}</span>` + (teMat(m.tipus) && m.mat ? ` <span class="plate">${esc(m.mat)}</span>` : '')
     + (p ? (p.manual ? ` <span class="badge b-ok">${esc(t('situadaMa'))}</span>` : ` <span class="badge ${cls(p.acc)}">±${Math.round(p.acc)} m</span>`) : '');
   $('adr').textContent = p ? (p.adr || t('buscantAdreca')) : '';
   $('adr').hidden = !p;
@@ -921,7 +928,7 @@ function pintaCfg() {
   $('cTipus').innerHTML = TIPUS.map(k =>
     `<button data-t="${k}" class="${k === cfgT ? 'on' : ''}">${ico(k)}${esc(t(k))}</button>`).join('');
   $('cColor').innerHTML = `<button data-c="" class="none${!cfgC ? ' on' : ''}" aria-label="${esc(t('senseColor'))}" title="${esc(t('senseColor'))}"></button>` + COLORS.map(([c, n]) =>
-    `<button data-c="${c}" class="${c === cfgC ? 'on' : ''}" style="background:${c}" aria-label="${esc(t(n))}" title="${esc(t(n))}"></button>`).join('');
+    `<button data-c="${c}" class="${c === cfgC ? 'on' : ''}" style="background:${fons(c)}" aria-label="${esc(t(n))}" title="${esc(t(n))}"></button>`).join('');
   $('cMatBox').hidden = !teMat(cfgT);
   const cn = COLORS.find(([c]) => c === cfgC);
   $('cColorN').textContent = '· ' + (cn ? t(cn[1]) : cfgC ? t('personalitzat') : t('senseColor'));
