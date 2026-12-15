@@ -1,5 +1,30 @@
 [
   {
+    "id": 3,
+    "v": "2.2",
+    "data": "2026-12-15T20:34:32Z",
+    "ca": [
+      "Configuració més endreçada",
+      "Actualitza l'app comprova si hi ha una versió nova i mostra les novetats"
+    ],
+    "es": [
+      "Ajustes mejor organizados",
+      "Actualizar la app comprueba si hay una versión nueva y muestra las novedades"
+    ],
+    "en": [
+      "Tidier settings",
+      "Update the app now checks for a new version and shows what's new"
+    ],
+    "gl": [
+      "Axustes mellor organizados",
+      "Actualizar a app comproba se hai unha versión nova e mostra as novidades"
+    ],
+    "eu": [
+      "Ezarpenak hobeto antolatuta",
+      "Eguneratu aplikazioak bertsio berririk dagoen egiaztatzen du eta berritasunak erakusten ditu"
+    ]
+  },
+  {
     "id": 2,
     "data": "2026-12-15T20:14:22Z",
     "ca": [
@@ -31,6 +56,7 @@
       "Ibilgailua non dagoen partekatzeko botoia",
       "Oinezko ibilbidea mapan marraztuta, denborarekin",
       "Ezarpenak: hizkuntza (katalana, gaztelania, ingelesa, galiziera eta euskara), modu iluna eta berritasunak"
-    ]
+    ],
+    "v": "2.0"
   }
 ]

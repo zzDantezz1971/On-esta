@@ -1,6 +1,7 @@
 /* Textos de la interfície. Idiomes: català (per defecte), castellà, anglès, gallec i basc. */
 window.I18N = {
 ca: {
+  comprovant:"Comprovant actualitzacions…", alDia:"Ja tens la versió més recent", noComprova:"No s'ha pogut comprovar. Revisa la connexió.",
   aplicacio:'Aplicació', nomIdioma:'Català',
   cotxe:'Cotxe', moto:'Moto', bici:'Bici', altre:'Altre', vehicle:'Vehicle',
   c_blanc:'Blanc', c_negre:'Negre', c_gris:'Gris', c_plata:'Plata', c_vermell:'Vermell', c_granat:'Granat',
@@ -44,6 +45,7 @@ ca: {
   novetats:'Novetats', queHiHaNou:'Què hi ha de nou', versio:'Versió {v}', tanca:'Tanca', veureNovetats:'Veure novetats'
 },
 es: {
+  comprovant:"Buscando actualizaciones…", alDia:"Ya tienes la versión más reciente", noComprova:"No se ha podido comprobar. Revisa la conexión.",
   aplicacio:'Aplicación', nomIdioma:'Castellano',
   cotxe:'Coche', moto:'Moto', bici:'Bici', altre:'Otro', vehicle:'Vehículo',
   c_blanc:'Blanco', c_negre:'Negro', c_gris:'Gris', c_plata:'Plata', c_vermell:'Rojo', c_granat:'Granate',
@@ -87,6 +89,7 @@ es: {
   novetats:'Novedades', queHiHaNou:'Qué hay de nuevo', versio:'Versión {v}', tanca:'Cerrar', veureNovetats:'Ver novedades'
 },
 en: {
+  comprovant:"Checking for updates…", alDia:"You have the latest version", noComprova:"Couldn't check. Check your connection.",
   aplicacio:'App', nomIdioma:'English',
   cotxe:'Car', moto:'Motorbike', bici:'Bike', altre:'Other', vehicle:'Vehicle',
   c_blanc:'White', c_negre:'Black', c_gris:'Grey', c_plata:'Silver', c_vermell:'Red', c_granat:'Maroon',
@@ -130,6 +133,7 @@ en: {
   novetats:"What's new", queHiHaNou:"What's new", versio:'Version {v}', tanca:'Close', veureNovetats:"See what's new"
 },
 gl: {
+  comprovant:"Buscando actualizacións…", alDia:"Xa tes a versión máis recente", noComprova:"Non se puido comprobar. Revisa a conexión.",
   aplicacio:'Aplicación', nomIdioma:'Galego',
   cotxe:'Coche', moto:'Moto', bici:'Bici', altre:'Outro', vehicle:'Vehículo',
   c_blanc:'Branco', c_negre:'Negro', c_gris:'Gris', c_plata:'Prata', c_vermell:'Vermello', c_granat:'Granate',
@@ -173,6 +177,7 @@ gl: {
   novetats:'Novidades', queHiHaNou:'Que hai de novo', versio:'Versión {v}', tanca:'Pechar', veureNovetats:'Ver novidades'
 },
 eu: {
+  comprovant:"Eguneraketak bilatzen…", alDia:"Azken bertsioa duzu", noComprova:"Ezin izan da egiaztatu. Begiratu konexioa.",
   aplicacio:'Aplikazioa', nomIdioma:'Euskara',
   cotxe:'Autoa', moto:'Motoa', bici:'Bizikleta', altre:'Beste bat', vehicle:'Ibilgailua',
   c_blanc:'Zuria', c_negre:'Beltza', c_gris:'Grisa', c_plata:'Zilarra', c_vermell:'Gorria', c_granat:'Granatea',
