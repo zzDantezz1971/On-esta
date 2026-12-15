@@ -1,0 +1,153 @@
+/*
+ * Veu: instruccions de veu d'On està?, preparada per a la web i per a l'app d'Android.
+ *
+ * - Web (navegador): fa servir speechSynthesis. El navegador només veu el motor de veu preferit del mòbil i no sap
+ *   si una veu està instal·lada de debò; si no hi ha cap veu de l'idioma de l'app, es parla en castellà.
+ * - App d'Android (Capacitor, com Kasa Fit): pregunta a TOTS els motors de veu instal·lats (Google, AhoTTS…) si
+ *   tenen l'idioma amb una veu descarregada, sense canviar el motor del mòbil. Si el del mòbil no el té i un altre sí
+ *   (p. ex. AhoTTS per a gallec o basc), parla amb aquest altre només dins de l'app.
+ *   Fa servir el mateix complement natiu que Kasa Fit («KasaNative»: voiceStatus, speakLoud, stopLoud,
+ *   openVoiceInstall) i @capacitor-community/text-to-speech. Vegeu ANDROID.md.
+ */
+(function () {
+  const CAP = window.Capacitor;
+  const IS_NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+  const P = (CAP && CAP.Plugins) || {};
+  const KN = P.KasaNative;           // complement propi (Java), el mateix de Kasa Fit
+  const TTS = P.TextToSpeech;        // @capacitor-community/text-to-speech
+  const VOICE_CODE = { ca:'ca-ES', es:'es-ES', en:'en-GB', gl:'gl-ES', eu:'eu-ES' };
+  const AHO_PKG = 'com.aholab.ahottsandroid';
+  const AHO_PLAY = 'https://play.google.com/store/apps/details?id=' + AHO_PKG;
+
+  // Mateixes regles que Kasa Fit (src/services/Voice.ts)
+  function engineHas(e) {
+    if (e.avail < 0) return false;
+    const v = e.voices || [];
+    return v.length === 0 || v.some(x => x.installed);
+  }
+  function chooseEngine(engines, defEngine) {
+    const def = engines.find(e => e.engine === defEngine);
+    if (def && engineHas(def)) return 'default';
+    return engines.find(e => e.engine !== defEngine && engineHas(e)) || (def ? null : 'default');
+  }
+  // AhoTTS deixa de llegir en arribar a «:»; amb una coma la pausa sona igual
+  const speakable = t => String(t).replace(/\s*:(?=\s|$)/g, ',');
+  const forLang = (voiceLang, l) => {
+    const v = String(voiceLang).replace('_', '-').toLowerCase();
+    if (l === 'es') return v === 'es-es' || v === 'es';
+    return v === l || v.startsWith(l + '-');
+  };
+
+  const Veu = {
+    native: IS_NATIVE,
+    ahoPlay: AHO_PLAY,
+    /** Idioma de l'app (el que es vol). */
+    want: 'ca',
+    /** Idioma en què es parla de debò (el de l'app o, si no hi ha veu, castellà). */
+    lang: 'ca',
+    /** App: motor alternatiu que es fa servir per a l'idioma (p. ex. AhoTTS), o null si es fa servir el del mòbil. */
+    engine: null,
+    /** App: AhoTTS està instal·lat? */
+    ahoInstalled: false,
+    /** Es compleix quan ja se sap quines veus hi ha. */
+    checked: Promise.resolve(),
+    nativeLang: '',
+    webVoices: [],
+    voice: null,
+    onChange: null,
+
+    get missingOwn() { return this.lang !== this.want; },
+    get available() { return IS_NATIVE || 'speechSynthesis' in window; },
+
+    /** Torna a mirar les veus per a l'idioma de l'app (en obrir, en canviar d'idioma i en tornar a l'app). */
+    setLang(l) {
+      // mentre es mira, es parla en l'idioma de l'app
+      if (this.want !== l) { this.lang = l; this.voice = null; this.engine = null; this.nativeLang = VOICE_CODE[l]; }
+      this.want = l;
+      this.checked = IS_NATIVE ? this.pickNative() : this.pickWeb();
+      this.checked.then(() => { if (this.onChange) this.onChange(); });
+      return this.checked;
+    },
+
+    pickWeb() {
+      if (!('speechSynthesis' in window)) { this.lang = this.want; return Promise.resolve(); }
+      return new Promise(res => {
+        let fet = false;
+        const pick = () => {
+          const voices = speechSynthesis.getVoices();
+          if (!voices.length && !fet) return false;
+          const own = voices.filter(v => forLang(v.lang, this.want));
+          const es = voices.filter(v => forLang(v.lang, 'es'));
+          this.lang = own.length || !voices.length ? this.want : es.length ? 'es' : this.want;
+          this.webVoices = this.lang === this.want ? own : es;
+          this.voice = this.webVoices[0] || null;
+          return true;
+        };
+        if (pick()) return res();
+        // Chrome per a Android dona la llista tard
+        const f = () => { if (pick()) { speechSynthesis.removeEventListener && speechSynthesis.removeEventListener('voiceschanged', f); res(); } };
+        speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', f);
+        setTimeout(() => { fet = true; pick(); res(); }, 3000);
+      });
+    },
+
+    async pickNative() {
+      const want = VOICE_CODE[this.want];
+      const st = KN ? await KN.voiceStatus({ lang: want }).catch(() => null) : null;
+      if (st && st.engines && st.engines.length) {
+        this.ahoInstalled = st.engines.some(e => e.engine === AHO_PKG);
+        const def = st.engines.find(e => e.isDefault) || st.engines.find(e => e.engine === st.default);
+        const pick = chooseEngine(st.engines, def && def.engine);
+        if (pick === 'default') { this.engine = null; this.nativeLang = want; this.lang = this.want; }
+        else if (pick) { this.engine = { id: pick.engine, label: pick.label }; this.nativeLang = pick.locale || want; this.lang = this.want; }
+        else { this.engine = null; this.nativeLang = 'es-ES'; this.lang = 'es'; }
+        return;
+      }
+      // sense el complement: com abans, amb la llista d'idiomes del motor del mòbil
+      try {
+        const { languages } = await TTS.getSupportedLanguages();
+        const has = code => languages.some(l => l.replace('_', '-').toLowerCase() === code.toLowerCase());
+        this.engine = null;
+        this.nativeLang = !languages.length || has(want) ? want : 'es-ES';
+        this.lang = this.nativeLang === want ? this.want : 'es';
+      } catch { this.nativeLang = want; this.lang = this.want; }
+    },
+
+    /** Diu el text (amb queue, el posa a la cua en lloc de tallar el que diu). */
+    say(text, queue = true) {
+      if (!text) return;
+      text = speakable(text);
+      if (IS_NATIVE) {
+        const lang = this.nativeLang || 'es-ES';
+        if (this.engine && KN) { KN.speakLoud({ text, lang, rate: 1.0, queue, engine: this.engine.id }).catch(() => {}); return; }
+        if (TTS) TTS.speak({ text, lang, rate: 1.0, queueStrategy: queue ? 1 : 0 }).catch(() => {});
+        return;
+      }
+      if (!('speechSynthesis' in window)) return;
+      try {
+        if (!queue) speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = (this.voice && this.voice.lang) || VOICE_CODE[this.lang];
+        if (this.voice) u.voice = this.voice;
+        speechSynthesis.speak(u);
+      } catch {}
+    },
+
+    stop() {
+      if (IS_NATIVE) { if (TTS) TTS.stop().catch(() => {}); if (KN) KN.stopLoud().catch(() => {}); return; }
+      try { speechSynthesis.cancel(); } catch {}
+    },
+
+    /** Instal·lar AhoTTS o, si ja hi és (app), obrir-lo per descarregar la veu. */
+    openAho() {
+      if (IS_NATIVE && KN) { KN.openVoiceInstall({ pkg: AHO_PKG }).catch(() => {}); return; }
+      window.open(AHO_PLAY, '_blank', 'noopener');
+    },
+    /** App: obrir la pantalla del mòbil per instal·lar veus de Google. */
+    openGoogleVoices() { if (IS_NATIVE && KN) KN.openVoiceInstall().catch(() => {}); }
+  };
+
+  // en tornar a l'app (de Google Play o d'AhoTTS), es torna a mirar
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Veu.setLang(Veu.want); });
+  window.Veu = Veu;
+})();

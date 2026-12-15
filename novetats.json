@@ -1,5 +1,25 @@
 [
   {
+    "id": 12,
+    "v": "3.1",
+    "data": "2026-12-15T21:23:26Z",
+    "ca": [
+      "La veu ja està preparada per a l'app d'Android: hi farà servir AhoTTS o la veu que tinguis per a cada idioma sense canviar el motor del mòbil"
+    ],
+    "es": [
+      "La voz ya está preparada para la app de Android: allí usará AhoTTS o la voz que tengas para cada idioma sin cambiar el motor del móvil"
+    ],
+    "en": [
+      "Voice is now ready for the Android app: there it will use AhoTTS or whatever voice you have for each language without changing the phone's engine"
+    ],
+    "gl": [
+      "A voz xa está preparada para a app de Android: alí usará AhoTTS ou a voz que teñas para cada idioma sen cambiar o motor do móbil"
+    ],
+    "eu": [
+      "Ahotsa Android aplikaziorako prest dago: bertan AhoTTS edo hizkuntza bakoitzerako duzun ahotsa erabiliko du mugikorraren motorra aldatu gabe"
+    ]
+  },
+  {
     "id": 11,
     "v": "3.0",
     "data": "2026-12-15T21:10:33Z",

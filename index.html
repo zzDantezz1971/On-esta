@@ -200,6 +200,7 @@
 </style>
 <script src="leaflet/leaflet.js"></script>
 <script src="i18n.js"></script>
+<script src="veu.js"></script>
 </head>
 <body>
 
@@ -378,7 +379,7 @@
 
 <script>
 {
-const VERSIO = '3.0';
+const VERSIO = '3.1';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -725,7 +726,7 @@ async function iniciaRuta() {
 }
 function aturaRuta() {
   rutaOn = false; ruta = null;
-  try { speechSynthesis.cancel(); } catch {}
+  Veu.stop();
   allibera();
   if (capaRuta) { map.removeLayer(capaRuta); capaRuta = null; }
   pintar();
@@ -814,34 +815,16 @@ function pintaInstr() {
   $('instrD').textContent = fmtDist(distancia(jo, ps));
   $('instrT').textContent = txt;
 }
-let veus = [];
-function carregaVeus() { try { veus = speechSynthesis.getVoices(); } catch {} }
-if ('speechSynthesis' in window) { carregaVeus(); speechSynthesis.onvoiceschanged = carregaVeus; }
 // distància per dir en veu alta: amb les unitats en paraules
 function dVeu(m) {
   if (m < 1000) return t('u_m', { n:Math.round(m) });
   const km = (m / 1000).toFixed(1).replace('.0', '').replace('.', LANG === 'en' ? '.' : ',');
   return t('u_km', { n:km });
 }
-// idioma en què es parla: el de l'app si el navegador en té veu; si no, castellà (com a Kasa Fit)
-function veuLang() {
-  if (!veus.length) return LANG;
-  const te = l => veus.some(x => x.lang.replace('_', '-').toLowerCase().startsWith(l));
-  return te(LANG) ? LANG : te('es') ? 'es' : LANG;
-}
+// La veu la porta veu.js (web i app d'Android). Es parla en l'idioma que Veu ha trobat (el de l'app o castellà).
+function veuLang() { return Veu.want === LANG ? Veu.lang : LANG; }
 function enVeu(fn) { const keep = LANG; LANG = veuLang(); try { return fn(); } finally { LANG = keep; } }
-function parlaV(fn) { if (D.veu === false) return; const vl = veuLang(); parla(enVeu(fn), vl); }
-function parla(txt, vl) {
-  if (!txt || D.veu === false || !('speechSynthesis' in window)) return;
-  try {
-    const u = new SpeechSynthesisUtterance(txt);
-    const L2 = vl || LANG;
-    u.lang = LOCALE[L2];
-    const v = veus.find(x => x.lang.replace('_', '-').toLowerCase() === u.lang.toLowerCase()) || veus.find(x => x.lang.toLowerCase().startsWith(L2));
-    if (v) u.voice = v;
-    speechSynthesis.speak(u);
-  } catch {}
-}
+function parlaV(fn) { if (D.veu === false) return; Veu.say(enVeu(fn)); }
 // pantalla encesa durant la ruta
 let wl = null;
 async function desperta() { try { if ('wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch {} }
@@ -1024,7 +1007,7 @@ $('nota').oninput = e => { actual().nota = e.target.value; desar(); };
 $('pri').onclick = () => manual ? confirmaManual() : !actual().pos ? guardar() : rutaOn ? aturaRuta() : iniciaRuta();
 $('bShare').onclick = comparteix;
 $('bGmaps').onclick = obreGMaps;
-$('bVeu').onclick = () => { D.veu = D.veu === false; desar(); if (D.veu === false) { try { speechSynthesis.cancel(); } catch {} } else { const ps = properPas(); if (ps) parlaV(() => textPas(ps)); } pintar(); };
+$('bVeu').onclick = () => { D.veu = D.veu === false; desar(); if (D.veu === false) Veu.stop(); else { const ps = properPas(); if (ps) parlaV(() => textPas(ps)); } pintar(); };
 
 // ---------- tipus de mapa ----------
 function pintaCapes() {
@@ -1045,9 +1028,11 @@ function pintaAjust() {
   const on = D.veu !== false;
   $('sVeuSw').classList.toggle('on', on);
   $('sVeuI').setAttribute('href', on ? '#i-vol' : '#i-mute');
-  const vl = veuLang();
-  $('sVeuE').textContent = vl !== LANG ? t('noVeuIdioma') : '';
-  $('sAho').hidden = !(LANG === 'gl' || LANG === 'eu');
+  const altre = LANG === 'gl' || LANG === 'eu';
+  $('sVeuE').textContent = Veu.missingOwn ? t('noVeuIdioma') : Veu.engine ? t('motorVeu', { m:Veu.engine.label }) : '';
+  // web: el navegador no sap si la veu gallega o basca és de debò → els passos sempre, per si de cas
+  // app: només si falta la veu (AhoTTS es fa servir sol, sense canviar el motor del mòbil)
+  $('sAho').hidden = Veu.native ? !Veu.missingOwn : !altre;
   if (!$('sAho').hidden) $('sAho').innerHTML = ahoHtml(true);
 
 }
@@ -1058,23 +1043,40 @@ $('sLang').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const abans = LANG;
   D.idioma = LANG = b.dataset.l; desar(); aplicaIdioma(); pintaAjust();
-  // gallec i basc: Google no té la veu; s'explica una vegada com tenir-la amb AhoTTS
-  if (abans !== LANG && (LANG === 'gl' || LANG === 'eu') && D.veu !== false && !(D.ahoVist || []).includes(LANG)) {
-    D.ahoVist = [...(D.ahoVist || []), LANG]; desar();
-    $('ahoL').innerHTML = ahoHtml(false); $('ahoM').hidden = false;
-  }
+  if (abans === LANG) return;
+  Veu.setLang(LANG).then(() => {
+    pintaAjust();
+    if (D.veu === false) return;
+    const altre = LANG === 'gl' || LANG === 'eu';
+    // app: si de debò falta la veu; web: gallec i basc, una vegada (el navegador no ho pot saber)
+    const cal = Veu.native ? Veu.missingOwn : altre && !(D.ahoVist || []).includes(LANG);
+    if (!cal) return;
+    if (!Veu.native) { D.ahoVist = [...(D.ahoVist || []), LANG]; desar(); }
+    $('ahoL').innerHTML = ahoHtml(false); $('ahoSi').textContent = botoVeu(); $('ahoM').hidden = false;
+  });
 };
-$('sVeu').onclick = () => { D.veu = D.veu === false; desar(); if (D.veu === false) { try { speechSynthesis.cancel(); } catch {} } pintaAjust(); pintar(); };
+$('sVeu').onclick = () => { D.veu = D.veu === false; desar(); if (D.veu === false) Veu.stop(); pintaAjust(); pintar(); };
 $('sProva').onclick = () => { const keep = D.veu; D.veu = true; parlaV(() => t('mostraVeu')); D.veu = keep; };
-const AHO = 'https://play.google.com/store/apps/details?id=com.aholab.ahottsandroid';
+const altreIdioma = () => LANG === 'gl' || LANG === 'eu';
+// text del botó: app amb AhoTTS ja instal·lada → descarregar la veu; gallec/basc → AhoTTS; altres → veus de Google
+function botoVeu() { return !altreIdioma() ? t('instalaVeu') : Veu.native && Veu.ahoInstalled ? t('descarregaVeu') : t('ahoBtn'); }
+function accioVeu() { if (altreIdioma()) Veu.openAho(); else Veu.openGoogleVoices(); }
 function ahoHtml(curt) {
+  if (Veu.native) {
+    // app d'Android: dos passos (no cal canviar el motor del mòbil)
+    if (!altreIdioma()) return `<span>${esc(t('noVeuIdioma'))}</span><span class="sub">${esc(t('veuGoogle'))}</span>` + (curt ? `<button class="lnk" id="sAhoB">${ico('down')}${esc(botoVeu())}</button>` : '');
+    return `<span>${esc(Veu.ahoInstalled ? t('ahoJaInstal') : t('ahoIntro'))}</span>`
+      + `<ol>${Veu.ahoInstalled ? '' : `<li>${esc(t('ahoP1app'))}</li>`}<li><b>${esc(t('ahoP2app'))}</b></li></ol>`
+      + (curt ? `<button class="lnk" id="sAhoB">${ico('down')}${esc(botoVeu())}</button>` : '');
+  }
   return (curt ? `<b>${esc(t('ahoNoParla'))}</b>` : '') + `<span>${esc(t('ahoIntro'))}</span>`
     + `<ol><li>${esc(t('ahoP1'))}</li><li><b>${esc(t('ahoP2'))}</b></li><li>${esc(t('ahoP3'))}</li><li>${esc(t('ahoP4'))}</li></ol>`
     + `<span class="sub">${esc(t('ahoJa'))}</span>`
-    + (curt ? `<a class="lnk" href="${AHO}" target="_blank" rel="noopener">${ico('down')}${esc(t('ahoBtn'))}</a>` : '');
+    + (curt ? `<button class="lnk" id="sAhoB">${ico('down')}${esc(t('ahoBtn'))}</button>` : '');
 }
+$('sAho').onclick = e => { if (e.target.closest('#sAhoB')) accioVeu(); };
 $('ahoNo').onclick = () => { $('ahoM').hidden = true; };
-$('ahoSi').onclick = () => { $('ahoM').hidden = true; window.open(AHO, '_blank', 'noopener'); };
+$('ahoSi').onclick = () => { $('ahoM').hidden = true; accioVeu(); };
 $('ahoM').onclick = e => { if (e.target === $('ahoM')) $('ahoM').hidden = true; };
 $('sTema').onclick = e => { const b = e.target.closest('button'); if (!b) return; D.tema = b.dataset.tm; desar(); aplicaTema(); pintaAjust(); };
 let comprovant = false;
@@ -1161,6 +1163,8 @@ $('hist').onclick = e => {
 setInterval(() => { if (!manual) $('sub').textContent = subtext(actual().pos); }, 30000);
 
 aplicaIdioma();
+Veu.onChange = () => { if (!$('ajust').hidden) pintaAjust(); };
+Veu.setLang(LANG);
 enquadra();
 iniciarNav();
 
