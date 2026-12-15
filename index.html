@@ -227,7 +227,7 @@
     <div><div class="lbl">Tipus</div><div class="seg" id="cTipus"></div></div>
     <div><div class="lbl">Nom (opcional)</div><input class="txt" id="cNom" placeholder="Ex.: Seat Ibiza" maxlength="30"></div>
     <div id="cMatBox"><div class="lbl">Matrícula</div><input class="txt mat" id="cMat" placeholder="1234 ABC" maxlength="12" autocomplete="off"></div>
-    <div><div class="lbl">Color</div><div class="sws" id="cColor"></div></div>
+    <div><div class="lbl">Color <span id="cColorN" style="color:var(--ink)"></span></div><div class="sws" id="cColor"></div></div>
     <div class="actions">
       <button class="btn ter" id="cCancel" style="grid-column:auto">Cancel·la</button>
       <button class="btn pri" id="cOk">Desa</button>
@@ -301,8 +301,9 @@ const $ = id => document.getElementById(id);
 // ---------- tipus i colors ----------
 function net(nom) { return String(nom).replace(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*\uFE0F?/gu, '').trim(); }
 const TIPUS = { cotxe:'Cotxe', moto:'Moto', bici:'Bici', altre:'Altre' };
-const COLORS = [['#f8fafc','Blanc'],['#0f172a','Negre'],['#64748b','Gris'],['#cbd5e1','Plata'],['#dc2626','Vermell'],
-  ['#1d4ed8','Blau'],['#0ea5e9','Blau cel'],['#15803d','Verd'],['#eab308','Groc'],['#ea580c','Taronja'],['#7c2d12','Marró'],['#7e22ce','Lila']];
+const COLORS = [['#f8fafc','Blanc'],['#111827','Negre'],['#4b5563','Gris'],['#c0c4c8','Plata'],['#c8102e','Vermell'],['#7f1d2d','Granat'],
+  ['#1e3a8a','Blau'],['#3b82f6','Blau clar'],['#14532d','Verd'],['#d6c7a1','Beix'],['#5b3a29','Marró'],['#ea580c','Taronja']];
+const teMat = t => t === 'cotxe' || t === 'moto';
 function clar(hex) { const n = parseInt(hex.slice(1), 16); return (0.299*(n>>16) + 0.587*(n>>8&255) + 0.114*(n&255)) > 170; }
 const etiqueta = m => m.nom || TIPUS[m.tipus] || 'Vehicle';
 const colorOk = c => /^#[0-9a-f]{6}$/i.test(c || '');
@@ -406,7 +407,7 @@ function centra(ll, z) {
   map.setView(map.unproject(pt, z), z);
 }
 function iconaPin(m) {
-  if (m.tipus === 'cotxe' && m.mat)
+  if (teMat(m.tipus) && m.mat)
     return L.divIcon({ className:'', html:`<div class="tagw"><div class="tag"><i style="background:${colorOk(m.color) ? m.color : '#1d4ed8'}"></i><b>${esc(m.mat)}</b></div><span class="stk"></span><span class="tp"></span></div>`, iconSize:[0,0], iconAnchor:[0,0] });
   const c = colorOk(m.color) ? m.color : '#334155', lt = clar(c);
   return L.divIcon({ className:'', html:`<div class="pin" style="background:${c};color:${lt ? '#0f172a' : '#fff'};border-color:${lt ? '#0f172a' : '#fff'}">${ico(m.tipus, '')}</div>`, iconSize:[46,46], iconAnchor:[23,52] });
@@ -459,7 +460,7 @@ function pintar() {
   $('chips').innerHTML = D.marques.map(x =>
     `<button class="chip${x.id === m.id ? ' on' : ''}" data-id="${esc(x.id)}">${ico(x.tipus)}${colorOk(x.color) ? `<span class="sw" style="background:${x.color}"></span>` : ''}${x.id === m.id ? ico('cfg', 'i cfg') : ''}</button>`).join('')
     + `<button class="chip add" id="afegir" aria-label="Nova pestanya"><svg class="i"><use href="#i-plus"/></svg></button>`;
-  $('nom').innerHTML = esc(etiqueta(m)) + (m.tipus === 'cotxe' && m.mat ? ` <span class="plate">${esc(m.mat)}</span>` : '')
+  $('nom').innerHTML = esc(etiqueta(m)) + (teMat(m.tipus) && m.mat ? ` <span class="plate">${esc(m.mat)}</span>` : '')
     + (p ? (p.manual ? ` <span class="badge b-ok">Situada a mà</span>` : ` <span class="badge ${cls(p.acc)}">±${Math.round(p.acc)} m</span>`) : '');
   $('sub').textContent = subtext(p);
   $('bMarcaI').setAttribute('href', '#i-' + m.tipus);
@@ -601,7 +602,8 @@ function pintaCfg() {
     `<button data-t="${k}" class="${k === cfgT ? 'on' : ''}" ${cfgM && cfgM.fixa && k !== 'cotxe' ? 'disabled' : ''}>${ico(k)}${l}</button>`).join('');
   $('cColor').innerHTML = `<button data-c="" class="none${!cfgC ? ' on' : ''}" aria-label="Sense color" title="Sense color"></button>` + COLORS.map(([c, n]) =>
     `<button data-c="${c}" class="${c === cfgC ? 'on' : ''}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
-  $('cMatBox').hidden = cfgT !== 'cotxe';
+  $('cMatBox').hidden = !teMat(cfgT);
+  $('cColorN').textContent = '· ' + ((COLORS.find(([c]) => c === cfgC) || [, cfgC ? 'Personalitzat' : 'Sense color'])[1]);
   $('cNom').placeholder = { cotxe:'Ex.: Seat Ibiza', moto:'Ex.: Vespa', bici:'Ex.: Bici de muntanya', altre:'Ex.: Platja' }[cfgT];
 }
 function obreCfg(m) {
@@ -620,7 +622,7 @@ $('cOk').onclick = () => {
   if (!m) { m = nova(''); D.marques.push(m); D.sel = m.id; }
   m.tipus = m.fixa ? 'cotxe' : cfgT; m.color = cfgC;
   m.nom = $('cNom').value.trim();
-  m.mat = m.tipus === 'cotxe' ? $('cMat').value.trim().toUpperCase() : '';
+  m.mat = teMat(m.tipus) ? $('cMat').value.trim().toUpperCase() : '';
   desar(); $('cfg').hidden = true; pintar(); if (!cfgM) enquadra();
 };
 
