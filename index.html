@@ -97,8 +97,15 @@
   .chip .cfg { width:15px; height:15px; opacity:.7; }
   .chip .plate { font-size:13px; padding:4px 6px; opacity:1; }
   .plate { font:700 11.5px/1 ui-monospace,Menlo,monospace; letter-spacing:.06em; border:1.5px solid currentColor; border-radius:4px; padding:3px 5px; opacity:.85; }
-  .row2 { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; }
-  .btn.ter.del { color:var(--bad); padding:0 16px; }
+  .btn.big { width:100%; margin-top:14px; min-height:56px; font-size:16px; }
+  .btn.light { background:var(--soft); color:var(--ink); }
+  .tools { display:flex; gap:8px; margin-top:10px; }
+  .tool { flex:1; border:1px solid var(--line); background:var(--card); border-radius:14px; min-height:66px; padding:8px 4px;
+          display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; font-size:12.5px; font-weight:600; color:var(--ink); }
+  .tool svg.i { width:21px; height:21px; }
+  .tool:active { background:var(--soft); }
+  .tool.del { color:var(--bad); }
+  .tool:disabled { opacity:.5; }
   .btn.ter { background:var(--soft); color:var(--ink); min-height:46px; font-size:14.5px; }
 
   /* configuracio */
@@ -137,7 +144,7 @@
   #mira { position:fixed; left:50%; z-index:15; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 6px 8px rgba(15,23,42,.35)); }
   body.manual .top, body.manual .fabs { opacity:0; pointer-events:none; }
   body.manual .vmark { opacity:.25; }
-  body.manual #guardar { background:var(--soft); color:var(--ink); }
+  body.manual .tools { display:none; }
   .me { width:20px; height:20px; border-radius:50%; background:var(--acc); border:3px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.3); }
 </style>
 <script src="leaflet/leaflet.js"></script>
@@ -195,7 +202,6 @@
 </div>
 
 <div class="top">
-  <div class="brand"><b><svg class="i"><use href="#i-pin"/></svg></b>On està?</div>
   <div class="chips" id="chips"></div>
 </div>
 
@@ -217,14 +223,13 @@
     </div>
   </div>
   <div id="warn"></div>
-  <div class="actions">
-    <button class="btn sec" id="guardar"><svg class="i"><use href="#i-pinplus"/></svg>Desa aquí</button>
-    <button class="btn pri" id="anar"><svg class="i"><use href="#i-walk"/></svg>Com hi arribo</button>
-    <div class="row2">
-      <button class="btn ter" id="situa"><svg class="i"><use href="#i-move"/></svg>Situa-la tu al mapa</button>
-      <button class="btn ter del" id="netejaR" aria-label="Esborra la posició"><svg class="i"><use href="#i-erase"/></svg>Esborra</button>
-    </div>
+  <button class="btn pri big" id="pri"></button>
+  <div class="tools" id="tools">
+    <button class="tool" id="guardar"><svg class="i"><use href="#i-pinplus"/></svg><span>Desa aquí</span></button>
+    <button class="tool" id="situa"><svg class="i"><use href="#i-move"/></svg><span>Situa al mapa</span></button>
+    <button class="tool del" id="netejaR"><svg class="i"><use href="#i-erase"/></svg><span>Esborra</span></button>
   </div>
+  <button class="btn light big" id="cancelM" hidden>Cancel·la</button>
   <div id="msg"></div>
 
   <div class="more" id="more" hidden>
@@ -385,7 +390,8 @@ function pintar() {
   $('warn').innerHTML = p && !p.manual && p.acc > LIMIT_ACC
     ? `<div class="warn"><svg class="i" style="width:18px;height:18px"><use href="#i-alert"/></svg><div>Precisió baixa (±${Math.round(p.acc)} m). El punt pot no ser exacte; si pots, torna a desar-la a cel obert.</div></div>` : '';
   $('distBox').hidden = !p;
-  $('anar').disabled = !p;
+  $('pri').innerHTML = p ? ico('walk') + 'Com hi arribo' : ico('pinplus') + 'Desa la posició aquí';
+  $('guardar').hidden = !p;
   $('netejaR').hidden = !p;
   $('bMarca').hidden = !p;
   $('nota').value = m.nota || '';
@@ -402,7 +408,7 @@ function pintar() {
   actualitzarNav();
   requestAnimationFrame(posaFabs);
 }
-function subtext(p) { return p ? `${p.manual ? 'Situada' : 'Desada'} ${fa(p.t)} · ${hora(p.t)}` : 'Cap posició desada. Prem «Desa aquí» quan aparquis.'; }
+function subtext(p) { return p ? `${p.manual ? 'Situada' : 'Desada'} ${fa(p.t)} · ${hora(p.t)}` : 'Cap posició desada. Desa-la quan aparquis.'; }
 function posaFabs() { $('fabs').style.bottom = ($('sheet').offsetHeight + 12) + 'px'; }
 window.addEventListener('resize', posaFabs);
 
@@ -450,12 +456,12 @@ let desant = false;
 function guardar() {
   if (desant) return;
   if (!navigator.geolocation) { msg('Aquest mòbil no permet obtenir la ubicació.', 'bad'); return; }
-  desant = true; $('guardar').disabled = true;
+  desant = true; $('guardar').disabled = $('pri').disabled = true;
   let millor = null, fi, w;
   msg('Obtenint la posició…');
   const acabar = (denegat) => {
     navigator.geolocation.clearWatch(w); clearTimeout(fi);
-    desant = false; $('guardar').disabled = false;
+    desant = false; $('guardar').disabled = $('pri').disabled = false;
     if (denegat) { msg('Permís d\'ubicació denegat. Activa\'l als ajustos del navegador.', 'bad'); return; }
     if (!millor) { msg('No s\'ha pogut obtenir la ubicació. Torna-ho a provar.', 'bad'); return; }
     const m = actual();
@@ -548,8 +554,8 @@ function entraManual() {
   const m = actual();
   $('nom').textContent = `Situa ${etiqueta(m)} al mapa`;
   $('sub').textContent = 'Mou el mapa fins que la marca quedi on és el vehicle.';
-  $('warn').innerHTML = ''; $('distBox').hidden = true; $('situa').parentNode.hidden = true;
-  $('guardar').innerHTML = 'Cancel·la'; $('anar').innerHTML = ico('pinplus') + 'Desa aquí'; $('anar').disabled = false;
+  $('warn').innerHTML = ''; $('distBox').hidden = true; $('cancelM').hidden = false;
+  $('pri').innerHTML = ico('pinplus') + 'Desa aquesta ubicació';
   const mira = $('mira'); mira.innerHTML = iconaPin(m).options.html; mira.hidden = false;
   requestAnimationFrame(() => {
     mira.style.top = puntMira() + 'px';
@@ -563,8 +569,7 @@ function entraManual() {
   msg('');
 }
 function surtManual() {
-  manual = false; document.body.classList.remove('manual'); $('mira').hidden = true; $('situa').parentNode.hidden = false;
-  $('guardar').innerHTML = ico('pinplus') + 'Desa aquí'; $('anar').innerHTML = ico('walk') + 'Com hi arribo';
+  manual = false; document.body.classList.remove('manual'); $('mira').hidden = true; $('cancelM').hidden = true;
   pintar();
 }
 function confirmaManual() {
@@ -602,8 +607,9 @@ $('esborra').onclick = async () => {
   D.marques = D.marques.filter(x => x !== m); D.sel = D.marques[0].id; desar(); $('cfg').hidden = true; pintar(); enquadra();
 };
 $('nota').oninput = e => { actual().nota = e.target.value; desar(); };
-$('guardar').onclick = () => manual ? surtManual() : guardar();
-$('anar').onclick = () => manual ? confirmaManual() : anar();
+$('guardar').onclick = guardar;
+$('pri').onclick = () => manual ? confirmaManual() : actual().pos ? anar() : guardar();
+$('cancelM').onclick = surtManual;
 $('bJo').onclick = () => { if (!jo) { msg('Encara no tenim la teva posició.'); return; } seguir = true; $('bJo').classList.add('on'); centra([jo.lat, jo.lng], Math.max(map.getZoom(), 17)); };
 $('bMarca').onclick = () => { const p = actual().pos; if (p) centra([p.lat, p.lng], 18); };
 $('hist').onclick = e => {
