@@ -1,5 +1,35 @@
 [
   {
+    "id": 10,
+    "v": "2.9",
+    "data": "2026-12-15T21:00:20Z",
+    "ca": [
+      "La veu diu «metres» i «quilòmetres» en lloc de «m»",
+      "En començar la ruta diu la distància i el temps fins al vehicle",
+      "Els avisos de veu ja no es tallen"
+    ],
+    "es": [
+      "La voz dice «metros» y «kilómetros» en vez de «m»",
+      "Al empezar la ruta dice la distancia y el tiempo hasta el vehículo",
+      "Los avisos de voz ya no se cortan"
+    ],
+    "en": [
+      "The voice says «metres» and «kilometres» instead of «m»",
+      "When the route starts it says the distance and time to the vehicle",
+      "Voice prompts no longer get cut off"
+    ],
+    "gl": [
+      "A voz di «metros» e «quilómetros» en vez de «m»",
+      "Ao comezar a ruta di a distancia e o tempo ata o vehículo",
+      "Os avisos de voz xa non se cortan"
+    ],
+    "eu": [
+      "Ahotsak «metro» eta «kilometro» esaten ditu «m»-ren ordez",
+      "Ibilbidea hastean ibilgailurainoko distantzia eta denbora esaten ditu",
+      "Ahots-oharrak ez dira gehiago mozten"
+    ]
+  },
+  {
     "id": 9,
     "v": "2.8",
     "data": "2026-12-15T20:55:23Z",

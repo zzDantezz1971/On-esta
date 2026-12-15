@@ -349,7 +349,7 @@
 
 <script>
 {
-const VERSIO = '2.8';
+const VERSIO = '2.9';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -678,9 +678,7 @@ async function calculaRuta(primer) {
     ruta = { d:rt.distance, des:{ lat:jo.lat, lng:jo.lng }, t:Date.now(), punts, passos, idx:1, lluny:false };
     if (primer) {
       msg(''); map.fitBounds(punts, { ...padding(), maxZoom:18 });
-      const p0 = passos[0];
-      const inici = p0 && p0.dir != null ? t('surt', { p:t('dirs').split(',')[Math.round(p0.dir / 45) % 8] }) + via(p0) : '';
-      parla([inici, t('minAPeu', { n:Math.max(1, Math.round(rt.distance / 80)) })].filter(Boolean).join('. '));
+      parla(t('inici', { d:dVeu(rt.distance), n:Math.max(1, Math.round(rt.distance / 80)) }));
     }
     pintaInstr();
     return true;
@@ -765,7 +763,7 @@ function guiaVeu() {
   const ps = properPas();
   if (!ps) return;
   const d = distancia(jo, ps);
-  const ambDist = () => t('enDist', { d:fmtDist(Math.max(5, Math.round(d / 5) * 5)) }) + minus(textPas(ps));
+  const ambDist = () => t('enDist', { d:dVeu(Math.max(5, Math.round(d / 5) * 5)) }) + minus(textPas(ps));
   if (d < 12) {
     if (!ruta.ara) parla(t('ara') + minus(textPas(ps)));
     ruta.idx++; ruta.lluny = false; ruta.ara = false;
@@ -790,10 +788,15 @@ function pintaInstr() {
 let veus = [];
 function carregaVeus() { try { veus = speechSynthesis.getVoices(); } catch {} }
 if ('speechSynthesis' in window) { carregaVeus(); speechSynthesis.onvoiceschanged = carregaVeus; }
+// distància per dir en veu alta: amb les unitats en paraules
+function dVeu(m) {
+  if (m < 1000) return t('u_m', { n:Math.round(m) });
+  const km = (m / 1000).toFixed(1).replace('.0', '').replace('.', LANG === 'en' ? '.' : ',');
+  return t('u_km', { n:km });
+}
 function parla(txt) {
   if (!txt || D.veu === false || !('speechSynthesis' in window)) return;
   try {
-    speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(txt);
     u.lang = LOCALE[LANG];
     const v = veus.find(x => x.lang.replace('_', '-').toLowerCase() === u.lang.toLowerCase()) || veus.find(x => x.lang.toLowerCase().startsWith(LANG));
