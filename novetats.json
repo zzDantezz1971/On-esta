@@ -1,5 +1,25 @@
 [
   {
+    "id": 30,
+    "v": "4.9",
+    "data": "2026-12-15T23:09:15Z",
+    "ca": [
+      "La veu ja no diu la distància ni el temps total en començar la ruta"
+    ],
+    "es": [
+      "La voz ya no dice la distancia ni el tiempo total al empezar la ruta"
+    ],
+    "en": [
+      "Voice no longer announces total distance and time when the route starts"
+    ],
+    "gl": [
+      "A voz xa non di a distancia nin o tempo total ao comezar a ruta"
+    ],
+    "eu": [
+      "Ahotsak ez du distantzia eta denbora osoa esaten ibilbidea hastean"
+    ]
+  },
+  {
     "id": 29,
     "v": "4.8",
     "data": "2026-12-15T23:05:24Z",

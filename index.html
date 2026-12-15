@@ -415,7 +415,7 @@
 
 <script>
 {
-const VERSIO = '4.8';
+const VERSIO = '4.9';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -754,7 +754,7 @@ async function calculaRuta(primer) {
     ruta = { d:rt.distance, des:{ lat:jo.lat, lng:jo.lng }, t:Date.now(), punts, passos, idx:1, lluny:false };
     if (primer) {
       msg(''); map.fitBounds(punts, { ...padding(), maxZoom:18 });
-      parlaV(() => t('inici', { d:dVeu(rt.distance), n:Math.max(1, Math.round(rt.distance / 80)) }));
+      parlaV(() => t('inici'));
     }
     pintaInstr();
     return true;
