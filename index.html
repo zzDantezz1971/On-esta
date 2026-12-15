@@ -349,7 +349,7 @@
 
 <script>
 {
-const VERSIO = '2.7';
+const VERSIO = '2.8';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -765,14 +765,14 @@ function guiaVeu() {
   const ps = properPas();
   if (!ps) return;
   const d = distancia(jo, ps);
-  if (d < 15) {
-    if (!ruta.ara) parla(textPas(ps));
+  const ambDist = () => t('enDist', { d:fmtDist(Math.max(5, Math.round(d / 5) * 5)) }) + minus(textPas(ps));
+  if (d < 12) {
+    if (!ruta.ara) parla(t('ara') + minus(textPas(ps)));
     ruta.idx++; ruta.lluny = false; ruta.ara = false;
   } else if (d < 70 && !ruta.lluny && d > 30) {
-    ruta.lluny = true;
-    parla(t('enDist', { d:fmtDist(Math.round(d / 10) * 10) }) + minus(textPas(ps)));
+    ruta.lluny = true; parla(ambDist());
   } else if (d <= 30 && !ruta.ara) {
-    ruta.ara = true; ruta.lluny = true; parla(textPas(ps));
+    ruta.ara = true; ruta.lluny = true; parla(ambDist());
   }
   pintaInstr();
 }

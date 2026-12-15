@@ -1,5 +1,25 @@
 [
   {
+    "id": 9,
+    "v": "2.8",
+    "data": "2026-12-15T20:55:23Z",
+    "ca": [
+      "La veu diu sempre la distància fins al gir, igual que la pantalla"
+    ],
+    "es": [
+      "La voz dice siempre la distancia hasta el giro, igual que la pantalla"
+    ],
+    "en": [
+      "The voice always says the distance to the turn, just like the screen"
+    ],
+    "gl": [
+      "A voz di sempre a distancia ata o xiro, igual que a pantalla"
+    ],
+    "eu": [
+      "Ahotsak beti esaten du biraketarainoko distantzia, pantailak bezala"
+    ]
+  },
+  {
     "id": 8,
     "v": "2.7",
     "data": "2026-12-15T20:52:37Z",
