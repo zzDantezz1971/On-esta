@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <style>
   :root { --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --soft:#f1f5f9; --card:#fff;
-          --acc:#2563eb; --acc2:#1d4ed8; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+          --acc:#6366f1; --acc2:#4f46e5; --accs:#eef2ff; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
           --sh:0 8px 28px rgba(15,23,42,.16); --r:18px; }
   * { box-sizing:border-box; margin:0; min-width:0; -webkit-tap-highlight-color:transparent; }
   html,body { height:100%; }
@@ -36,7 +36,8 @@
   .chips::-webkit-scrollbar { display:none; }
   .chip { flex:none; border:0; background:var(--card); border-radius:999px; padding:9px 15px; box-shadow:0 2px 10px rgba(15,23,42,.12);
           font-weight:600; font-size:14px; min-height:40px; display:flex; align-items:center; gap:6px; }
-  .chip.on { background:var(--ink); color:#fff; }
+  .chip.on { background:var(--card); color:var(--ink); box-shadow:inset 0 0 0 2px var(--acc), 0 2px 10px rgba(99,102,241,.25); }
+  .chip.on .cfg { color:var(--acc); opacity:1; }
   .chip .dot { width:7px; height:7px; border-radius:50%; background:var(--ok); }
   .chip.add { width:40px; justify-content:center; padding:0; }
 
@@ -64,8 +65,8 @@
           border-radius:12px; padding:9px 11px; font-size:13px; margin-top:10px; }
   .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
   .btn { border:0; border-radius:14px; min-height:54px; font-weight:700; font-size:15.5px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 12px; }
-  .btn.pri { background:var(--acc); color:#fff; }
-  .btn.pri:active { background:var(--acc2); }
+  .btn.pri { background:linear-gradient(135deg,#6366f1,#8b5cf6); color:#fff; box-shadow:0 6px 16px rgba(99,102,241,.3); }
+  .btn.pri:active { filter:brightness(.93); }
   .btn.sec { background:var(--ink); color:#fff; }
   .btn:disabled { opacity:.5; }
   #msg { font-size:13px; color:var(--mut); text-align:center; min-height:18px; margin-top:8px; }
@@ -93,19 +94,17 @@
   .pin svg { transform:rotate(45deg); width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
   .chip svg.i { width:17px; height:17px; }
   .chip .sw { width:12px; height:12px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); }
-  .chip.on .sw { box-shadow:inset 0 0 0 1px rgba(255,255,255,.5); }
+  
   .chip .cfg { width:15px; height:15px; opacity:.7; }
   .chip .plate { font-size:13px; padding:4px 6px; opacity:1; }
   .plate { font:700 11.5px/1 ui-monospace,Menlo,monospace; letter-spacing:.06em; border:1.5px solid currentColor; border-radius:4px; padding:3px 5px; opacity:.85; }
   .btn.big { width:100%; margin-top:14px; min-height:56px; font-size:16px; }
   .btn.light { background:var(--soft); color:var(--ink); }
-  .tools { display:flex; gap:8px; margin-top:10px; }
-  .tool { flex:1; border:1px solid var(--line); background:var(--card); border-radius:14px; min-height:66px; padding:8px 4px;
-          display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; font-size:12.5px; font-weight:600; color:var(--ink); }
-  .tool svg.i { width:21px; height:21px; }
-  .tool:active { background:var(--soft); }
-  .tool.del { color:var(--bad); }
-  .tool:disabled { opacity:.5; }
+  .acts { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .acts #pri { flex:1 1 0; min-height:56px; font-size:16px; }
+  .btn.sq { width:56px; min-height:56px; padding:0; background:#fef2f2; color:var(--bad); flex:none; }
+  .btn.sq svg.i { width:22px; height:22px; }
+  .btn.wide { flex:1 1 100%; min-height:48px; font-size:15px; }
   .btn.ter { background:var(--soft); color:var(--ink); min-height:46px; font-size:14.5px; }
 
   /* configuracio */
@@ -115,7 +114,7 @@
   .dlg h2 { font-size:18px; letter-spacing:-.01em; }
   .seg { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
   .seg button { border:1.5px solid var(--line); background:var(--card); border-radius:12px; padding:10px 4px; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:13px; font-weight:600; }
-  .seg button.on { border-color:var(--acc); color:var(--acc); background:#eff6ff; }
+  .seg button.on { border-color:var(--acc); color:var(--acc); background:var(--accs); }
   .seg button:disabled { opacity:.4; }
   input.txt { width:100%; border:1px solid var(--line); border-radius:12px; padding:12px; font:inherit; font-size:16px; background:var(--soft); color:var(--ink); }
   input.txt:focus { outline:2px solid var(--acc); outline-offset:1px; }
@@ -144,7 +143,7 @@
   #mira { position:fixed; left:50%; z-index:15; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 6px 8px rgba(15,23,42,.35)); }
   body.manual .top, body.manual .fabs { opacity:0; pointer-events:none; }
   body.manual .vmark { opacity:.25; }
-  body.manual .tools { display:none; }
+  body.manual #netejaR, body.manual #situa { display:none; }
   .me { width:20px; height:20px; border-radius:50%; background:var(--acc); border:3px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.3); }
 </style>
 <script src="leaflet/leaflet.js"></script>
@@ -223,13 +222,12 @@
     </div>
   </div>
   <div id="warn"></div>
-  <button class="btn pri big" id="pri"></button>
-  <div class="tools" id="tools">
-    <button class="tool" id="guardar"><svg class="i"><use href="#i-pinplus"/></svg><span>Desa aquí</span></button>
-    <button class="tool" id="situa"><svg class="i"><use href="#i-move"/></svg><span>Situa al mapa</span></button>
-    <button class="tool del" id="netejaR"><svg class="i"><use href="#i-erase"/></svg><span>Esborra</span></button>
+  <div class="acts">
+    <button class="btn pri" id="pri"></button>
+    <button class="btn sq" id="netejaR" aria-label="Esborra la posició" title="Esborra la posició"><svg class="i"><use href="#i-erase"/></svg></button>
+    <button class="btn light wide" id="situa"><svg class="i"><use href="#i-move"/></svg>Situa-la tu al mapa</button>
+    <button class="btn light wide" id="cancelM" hidden>Cancel·la</button>
   </div>
-  <button class="btn light big" id="cancelM" hidden>Cancel·la</button>
   <div id="msg"></div>
 
   <div class="more" id="more" hidden>
@@ -371,7 +369,7 @@ function pintaJo() {
   if (!jo) return;
   const ll = [jo.lat, jo.lng];
   if (!mJo) {
-    mJoCercle = L.circle(ll, { radius:jo.acc, color:'#2563eb', weight:0, fillOpacity:.12, interactive:false }).addTo(map);
+    mJoCercle = L.circle(ll, { radius:jo.acc, color:'#6366f1', weight:0, fillOpacity:.12, interactive:false }).addTo(map);
     mJo = L.marker(ll, { icon:L.divIcon({ className:'', html:'<div class="me"></div>', iconSize:[20,20], iconAnchor:[10,10] }) }).addTo(map);
   } else { mJo.setLatLng(ll); mJoCercle.setLatLng(ll).setRadius(jo.acc); }
 }
@@ -391,7 +389,7 @@ function pintar() {
     ? `<div class="warn"><svg class="i" style="width:18px;height:18px"><use href="#i-alert"/></svg><div>Precisió baixa (±${Math.round(p.acc)} m). El punt pot no ser exacte; si pots, torna a desar-la a cel obert.</div></div>` : '';
   $('distBox').hidden = !p;
   $('pri').innerHTML = p ? ico('walk') + 'Com hi arribo' : ico('pinplus') + 'Desa la posició aquí';
-  $('guardar').hidden = !p;
+  $('situa').hidden = !!p;
   $('netejaR').hidden = !p;
   $('bMarca').hidden = !p;
   $('nota').value = m.nota || '';
@@ -456,12 +454,12 @@ let desant = false;
 function guardar() {
   if (desant) return;
   if (!navigator.geolocation) { msg('Aquest mòbil no permet obtenir la ubicació.', 'bad'); return; }
-  desant = true; $('guardar').disabled = $('pri').disabled = true;
+  desant = true; $('pri').disabled = true;
   let millor = null, fi, w;
   msg('Obtenint la posició…');
   const acabar = (denegat) => {
     navigator.geolocation.clearWatch(w); clearTimeout(fi);
-    desant = false; $('guardar').disabled = $('pri').disabled = false;
+    desant = false; $('pri').disabled = false;
     if (denegat) { msg('Permís d\'ubicació denegat. Activa\'l als ajustos del navegador.', 'bad'); return; }
     if (!millor) { msg('No s\'ha pogut obtenir la ubicació. Torna-ho a provar.', 'bad'); return; }
     const m = actual();
@@ -607,7 +605,6 @@ $('esborra').onclick = async () => {
   D.marques = D.marques.filter(x => x !== m); D.sel = D.marques[0].id; desar(); $('cfg').hidden = true; pintar(); enquadra();
 };
 $('nota').oninput = e => { actual().nota = e.target.value; desar(); };
-$('guardar').onclick = guardar;
 $('pri').onclick = () => manual ? confirmaManual() : actual().pos ? anar() : guardar();
 $('cancelM').onclick = surtManual;
 $('bJo').onclick = () => { if (!jo) { msg('Encara no tenim la teva posició.'); return; } seguir = true; $('bJo').classList.add('on'); centra([jo.lat, jo.lng], Math.max(map.getZoom(), 17)); };
