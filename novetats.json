@@ -1,5 +1,25 @@
 [
   {
+    "id": 26,
+    "v": "4.5",
+    "data": "2026-12-15T22:55:15Z",
+    "ca": [
+      "Esborrar entrades de l'historial ja no mostra cap avís"
+    ],
+    "es": [
+      "Borrar entradas del historial ya no muestra ningún aviso"
+    ],
+    "en": [
+      "Deleting history entries no longer shows a notice"
+    ],
+    "gl": [
+      "Borrar entradas do historial xa non mostra ningún aviso"
+    ],
+    "eu": [
+      "Historiako sarrerak ezabatzean ez da oharrik agertzen"
+    ]
+  },
+  {
     "id": 25,
     "v": "4.4",
     "data": "2026-12-15T22:49:05Z",

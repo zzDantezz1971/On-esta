@@ -396,7 +396,7 @@
 
 <script>
 {
-const VERSIO = '4.4';
+const VERSIO = '4.5';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -1178,7 +1178,7 @@ $('hist').onclick = e => {
     const tmp = L.circleMarker([h.lat, h.lng], { radius:9, color:'#fff', weight:3, fillColor:'#64748b', fillOpacity:1 }).addTo(map);
     setTimeout(() => map.removeLayer(tmp), 6000);
   } else if (b.dataset.del !== undefined) {
-    m.hist.splice(+b.dataset.del, 1); desar(); pintar(); msg(t('histEliminada'));
+    m.hist.splice(+b.dataset.del, 1); desar(); pintar(); msg('');
   } else if (b.dataset.rest !== undefined) {
     if (rutaOn) aturaRuta();
     const i = +b.dataset.rest, h = m.hist[i];
