@@ -159,6 +159,9 @@
   .nov { display:flex; flex-direction:column; gap:14px; }
   .nov h3 { font-size:13px; color:var(--mut); font-weight:700; margin-bottom:6px; }
   .nov ul { padding-left:20px; display:flex; flex-direction:column; gap:4px; font-size:14.5px; }
+  #ajust .dlg { gap:20px; }
+  #ajust h2 { font-size:23px; }
+  #ajust .lbl { font-size:16px; font-weight:700; color:var(--ink); margin-bottom:10px; }
   .list { border:1px solid var(--line); border-radius:14px; overflow:hidden; }
   .li { width:100%; display:flex; align-items:center; gap:12px; padding:13px 14px; border:0; background:var(--card); color:var(--ink); text-align:left; min-height:56px; }
   .li + .li { border-top:1px solid var(--line); }
@@ -239,7 +242,6 @@
     <h2 id="ajustT" data-i="ajustaments"></h2>
     <div><div class="lbl" data-i="idioma"></div><div class="langs" id="sLang"></div></div>
     <div><div class="lbl" data-i="aparenca"></div><div class="seg s3" id="sTema"></div></div>
-    <div><div class="lbl"><span data-i="colorApp"></span> <span id="sAccN" style="color:var(--ink)"></span></div><div class="sws" id="sAcc"></div></div>
     <div><div class="lbl" data-i="aplicacio"></div>
       <div class="list">
         <button class="li" id="sAct"><svg class="i"><use href="#i-refresh"/></svg><span><b data-i="actualitza"></b><small id="sVer"></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
@@ -347,7 +349,7 @@
 
 <script>
 {
-const VERSIO = '2.6';
+const VERSIO = '2.7';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -404,6 +406,7 @@ function carregar() {
   return d;
 }
 let D = carregar();
+delete D.accent;
 LANG = IDIOMES.includes(D.idioma) ? D.idioma : usuariAntic ? 'ca' : idiomaInicial();
 function desar() {
   try { localStorage.setItem(KEY, JSON.stringify(D)); return true; }
@@ -443,13 +446,9 @@ const fmtDist = m => m < 1000 ? Math.round(m) + ' m' : (m/1000).toFixed(m < 1000
 let mapaLlest = false;
 const mqFosc = matchMedia('(prefers-color-scheme: dark)');
 const esFosc = () => D.tema === 'fosc' || ((D.tema || 'auto') === 'auto' && mqFosc.matches);
-const ACCENTS = [['grafit','#334155'],['blau','#2563eb'],['turquesa','#0d9488'],['verd','#059669'],['taronja','#ea580c'],['granat','#9f1239'],['lila','#7c3aed'],['rosa','#db2777']];
 function aplicaTema() {
   const f = esFosc();
-  const ac = ACCENTS.find(([k]) => k === D.accent);
-  const st = document.documentElement.style;
-  if (ac && ac[0] !== 'grafit') { st.setProperty('--acc', ac[1]); st.setProperty('--ring', ac[1]); }
-  else { st.removeProperty('--acc'); st.removeProperty('--ring'); }
+
   document.documentElement.dataset.theme = f ? 'dark' : 'light';
   document.querySelector('meta[name=theme-color]').content = f ? '#111827' : '#ffffff';
   if (mapaLlest) posaMapa(D.mapa);
@@ -1002,15 +1001,12 @@ function pintaAjust() {
   const tm = D.tema || 'auto';
   $('sTema').innerHTML = [['auto','automatic'],['clar','clar'],['fosc','fosc']].map(([k, n]) => `<button data-tm="${k}" class="${k === tm ? 'on' : ''}">${esc(t(n))}</button>`).join('');
   if (!comprovant) estatVer(t('versio', { v:VERSIO }));
-  const acc = D.accent || 'grafit';
-  $('sAcc').innerHTML = ACCENTS.map(([k, c]) => `<button data-ac="${k}" class="${k === acc ? 'on' : ''}" style="background:${c}" aria-label="${esc(t('a_' + k))}" title="${esc(t('a_' + k))}"></button>`).join('');
-  $('sAccN').textContent = '· ' + t('a_' + acc);
+
 }
 $('bCfg').onclick = () => { pintaAjust(); $('ajust').hidden = false; };
 $('ajustOk').onclick = () => { $('ajust').hidden = true; };
 $('ajust').onclick = e => { if (e.target === $('ajust')) $('ajust').hidden = true; };
 $('sLang').onclick = e => { const b = e.target.closest('button'); if (!b) return; D.idioma = LANG = b.dataset.l; desar(); aplicaIdioma(); pintaAjust(); };
-$('sAcc').onclick = e => { const b = e.target.closest('button'); if (!b) return; D.accent = b.dataset.ac; desar(); aplicaTema(); pintaAjust(); };
 $('sTema').onclick = e => { const b = e.target.closest('button'); if (!b) return; D.tema = b.dataset.tm; desar(); aplicaTema(); pintaAjust(); };
 let comprovant = false;
 function estatVer(txt, c = '') { $('sVer').textContent = txt; $('sVer').className = c; }

@@ -1,5 +1,25 @@
 [
   {
+    "id": 8,
+    "v": "2.7",
+    "data": "2026-12-15T20:52:37Z",
+    "ca": [
+      "Configuració més senzilla i amb títols més grans"
+    ],
+    "es": [
+      "Ajustes más sencillos y con títulos más grandes"
+    ],
+    "en": [
+      "Simpler settings with larger headings"
+    ],
+    "gl": [
+      "Axustes máis sinxelos e con títulos máis grandes"
+    ],
+    "eu": [
+      "Ezarpen sinpleagoak eta izenburu handiagoak"
+    ]
+  },
+  {
     "id": 7,
     "v": "2.6",
     "data": "2026-12-15T20:47:36Z",
