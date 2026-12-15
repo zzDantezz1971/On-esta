@@ -379,7 +379,7 @@
 
 <script>
 {
-const VERSIO = '3.1';
+const VERSIO = '3.2';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -1029,10 +1029,11 @@ function pintaAjust() {
   $('sVeuSw').classList.toggle('on', on);
   $('sVeuI').setAttribute('href', on ? '#i-vol' : '#i-mute');
   const altre = LANG === 'gl' || LANG === 'eu';
-  $('sVeuE').textContent = Veu.missingOwn ? t('noVeuIdioma') : Veu.engine ? t('motorVeu', { m:Veu.engine.label }) : '';
+  $('sVeuE').textContent = Veu.missingOwn ? t('noVeuIdioma') + (Veu.native ? '' : ' (' + t('veusTrobades', { n:Veu.totalVeus }) + ')')
+    : Veu.voiceName ? (Veu.native ? t('motorVeu', { m:Veu.voiceName }) : t('veuUsada', { v:Veu.voiceName })) : '';
   // web: el navegador no sap si la veu gallega o basca és de debò → els passos sempre, per si de cas
   // app: només si falta la veu (AhoTTS es fa servir sol, sense canviar el motor del mòbil)
-  $('sAho').hidden = Veu.native ? !Veu.missingOwn : !altre;
+  $('sAho').hidden = Veu.native ? !Veu.missingOwn : !(altre && Veu.missingOwn);
   if (!$('sAho').hidden) $('sAho').innerHTML = ahoHtml(true);
 
 }
@@ -1049,7 +1050,7 @@ $('sLang').onclick = e => {
     if (D.veu === false) return;
     const altre = LANG === 'gl' || LANG === 'eu';
     // app: si de debò falta la veu; web: gallec i basc, una vegada (el navegador no ho pot saber)
-    const cal = Veu.native ? Veu.missingOwn : altre && !(D.ahoVist || []).includes(LANG);
+    const cal = Veu.native ? Veu.missingOwn : altre && Veu.missingOwn && !(D.ahoVist || []).includes(LANG);
     if (!cal) return;
     if (!Veu.native) { D.ahoVist = [...(D.ahoVist || []), LANG]; desar(); }
     $('ahoL').innerHTML = ahoHtml(false); $('ahoSi').textContent = botoVeu(); $('ahoM').hidden = false;

@@ -1,5 +1,30 @@
 [
   {
+    "id": 13,
+    "v": "3.2",
+    "data": "2026-12-15T21:30:38Z",
+    "ca": [
+      "Reconeix les veus d'AhoTTS en gallec i basc",
+      "Configuració › Veu mostra quina veu es fa servir"
+    ],
+    "es": [
+      "Reconoce las voces de AhoTTS en gallego y euskera",
+      "Ajustes › Voz muestra qué voz se usa"
+    ],
+    "en": [
+      "Recognises AhoTTS voices in Galician and Basque",
+      "Settings › Voice shows which voice is used"
+    ],
+    "gl": [
+      "Recoñece as voces de AhoTTS en galego e éuscaro",
+      "Axustes › Voz mostra que voz se usa"
+    ],
+    "eu": [
+      "AhoTTS-ren galiziera eta euskara ahotsak ezagutzen ditu",
+      "Ezarpenak › Ahotsa: zein ahots erabiltzen den erakusten du"
+    ]
+  },
+  {
     "id": 12,
     "v": "3.1",
     "data": "2026-12-15T21:23:26Z",

@@ -32,10 +32,14 @@
   }
   // AhoTTS deixa de llegir en arribar a «:»; amb una coma la pausa sona igual
   const speakable = t => String(t).replace(/\s*:(?=\s|$)/g, ',');
-  const forLang = (voiceLang, l) => {
-    const v = String(voiceLang).replace('_', '-').toLowerCase();
-    if (l === 'es') return v === 'es-es' || v === 'es';
-    return v === l || v.startsWith(l + '-');
+  // Codis i noms amb què els motors anomenen cada idioma (alguns, com AhoTTS, fan servir codis de 3 lletres)
+  const ALIES = { ca:['ca','cat'], es:['es','spa'], en:['en','eng'], gl:['gl','glg'], eu:['eu','eus','baq'] };
+  const NOMS = { ca:/catal/i, es:/espa|spanish|castell/i, en:/english|ingl/i, gl:/galeg|galic|galleg|gallec/i, eu:/euskar|basque|vasco|basc/i };
+  const forLang = (voiceLang, l, name) => {
+    const v = String(voiceLang || '').replace('_', '-').toLowerCase();
+    const codi = v.split('-')[0];
+    if (l === 'es') return (v === 'es-es' || v === 'es' || v === 'spa' || v.startsWith('spa-')) || (!v && NOMS.es.test(name || ''));
+    return ALIES[l].includes(codi) || NOMS[l].test(name || '');
   };
 
   const Veu = {
@@ -76,8 +80,9 @@
         const pick = () => {
           const voices = speechSynthesis.getVoices();
           if (!voices.length && !fet) return false;
-          const own = voices.filter(v => forLang(v.lang, this.want));
-          const es = voices.filter(v => forLang(v.lang, 'es'));
+          this.totalVeus = voices.length;
+          const own = voices.filter(v => forLang(v.lang, this.want, v.name));
+          const es = voices.filter(v => forLang(v.lang, 'es', v.name));
           this.lang = own.length || !voices.length ? this.want : es.length ? 'es' : this.want;
           this.webVoices = this.lang === this.want ? own : es;
           this.voice = this.webVoices[0] || null;
@@ -143,6 +148,12 @@
       if (IS_NATIVE && KN) { KN.openVoiceInstall({ pkg: AHO_PKG }).catch(() => {}); return; }
       window.open(AHO_PLAY, '_blank', 'noopener');
     },
+    /** Nom de la veu que es farà servir (per veure-ho a Configuració). */
+    get voiceName() {
+      if (IS_NATIVE) return this.engine ? this.engine.label : '';
+      return this.voice ? this.voice.name + ' (' + this.voice.lang + ')' : '';
+    },
+    totalVeus: 0,
     /** App: obrir la pantalla del mòbil per instal·lar veus de Google. */
     openGoogleVoices() { if (IS_NATIVE && KN) KN.openVoiceInstall().catch(() => {}); }
   };
