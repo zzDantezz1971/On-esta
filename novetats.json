@@ -1,5 +1,25 @@
 [
   {
+    "id": 23,
+    "v": "4.2",
+    "data": "2026-12-15T22:42:49Z",
+    "ca": [
+      "Fletxa a dalt del panell per obrir la nota, la foto i l'historial (i per tancar-los)"
+    ],
+    "es": [
+      "Flecha arriba del panel para abrir la nota, la foto y el historial (y para cerrarlos)"
+    ],
+    "en": [
+      "Arrow at the top of the panel to open the note, photo and history (and close them)"
+    ],
+    "gl": [
+      "Frecha arriba do panel para abrir a nota, a foto e o historial (e para pechalos)"
+    ],
+    "eu": [
+      "Panelaren goiko gezia oharra, argazkia eta historia irekitzeko (eta ixteko)"
+    ]
+  },
+  {
     "id": 22,
     "v": "4.1",
     "data": "2026-12-15T22:21:48Z",
