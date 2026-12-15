@@ -75,24 +75,30 @@
 
     pickWeb() {
       if (!('speechSynthesis' in window)) { this.lang = this.want; return Promise.resolve(); }
+      const pick = () => {
+        const voices = speechSynthesis.getVoices();
+        this.totalVeus = voices.length;
+        const own = voices.filter(v => forLang(v.lang, this.want, v.name));
+        const es = voices.filter(v => forLang(v.lang, 'es', v.name));
+        // com Kasa Fit: si el navegador encara no ha donat la llista, l'idioma de l'app
+        this.lang = own.length || !voices.length ? this.want : es.length ? 'es' : this.want;
+        this.webVoices = this.lang === this.want ? own : es;
+        this.voice = this.webVoices[0] || null;
+        return voices.length > 0;
+      };
+      // Com Kasa Fit: s'escolta SEMPRE «voiceschanged». Chrome per a Android dona la llista tard i a trossos
+      // (i més després de canviar el motor de veu del mòbil); cada vegada es torna a triar.
+      if (!this.escoltant) {
+        this.escoltant = true;
+        const f = () => { pick(); if (this.onChange) this.onChange(); };
+        if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', f);
+        else speechSynthesis.onvoiceschanged = f;
+      }
+      if (pick()) return Promise.resolve();
       return new Promise(res => {
-        let fet = false;
-        const pick = () => {
-          const voices = speechSynthesis.getVoices();
-          if (!voices.length && !fet) return false;
-          this.totalVeus = voices.length;
-          const own = voices.filter(v => forLang(v.lang, this.want, v.name));
-          const es = voices.filter(v => forLang(v.lang, 'es', v.name));
-          this.lang = own.length || !voices.length ? this.want : es.length ? 'es' : this.want;
-          this.webVoices = this.lang === this.want ? own : es;
-          this.voice = this.webVoices[0] || null;
-          return true;
-        };
-        if (pick()) return res();
-        // Chrome per a Android dona la llista tard
-        const f = () => { if (pick()) { speechSynthesis.removeEventListener && speechSynthesis.removeEventListener('voiceschanged', f); res(); } };
-        speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', f);
-        setTimeout(() => { fet = true; pick(); res(); }, 3000);
+        const f = () => { if (pick()) { res(); } };
+        if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', f, { once:true });
+        setTimeout(() => { pick(); res(); }, 3000);
       });
     },
 

@@ -1,5 +1,25 @@
 [
   {
+    "id": 14,
+    "v": "3.3",
+    "data": "2026-12-15T21:34:06Z",
+    "ca": [
+      "La veu es torna a triar cada vegada que Chrome actualitza la llista de veus, com a Kasa Fit"
+    ],
+    "es": [
+      "La voz se vuelve a elegir cada vez que Chrome actualiza la lista de voces, como en Kasa Fit"
+    ],
+    "en": [
+      "The voice is chosen again every time Chrome updates its voice list, as in Kasa Fit"
+    ],
+    "gl": [
+      "A voz vólvese escoller cada vez que Chrome actualiza a lista de voces, como en Kasa Fit"
+    ],
+    "eu": [
+      "Ahotsa berriro aukeratzen da Chrome-k ahots-zerrenda eguneratzen duen bakoitzean, Kasa Fit-en bezala"
+    ]
+  },
+  {
     "id": 13,
     "v": "3.2",
     "data": "2026-12-15T21:30:38Z",
