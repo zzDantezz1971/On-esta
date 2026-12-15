@@ -32,7 +32,7 @@
   /* barra superior */
   .top { position:fixed; top:0; left:0; right:0; z-index:10; padding:calc(10px + env(safe-area-inset-top)) 12px 0; pointer-events:none; }
   .top > * { pointer-events:auto; }
-  .chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:4px 116px 14px 12px; margin:-4px -12px -14px; }
+  .chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:4px 64px 14px 12px; margin:-4px -12px -14px; }
   .chips::-webkit-scrollbar { display:none; }
   .chip { flex:none; border:0; background:var(--card); color:var(--ink); border-radius:999px; padding:9px 15px; box-shadow:0 2px 10px rgba(15,23,42,.12);
           font-weight:600; font-size:14px; min-height:40px; display:flex; align-items:center; gap:7px; }
@@ -150,7 +150,14 @@
   .nov { display:flex; flex-direction:column; gap:14px; }
   .nov h3 { font-size:13px; color:var(--mut); font-weight:700; margin-bottom:6px; }
   .nov ul { padding-left:20px; display:flex; flex-direction:column; gap:4px; font-size:14.5px; }
-  .ver { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .list { border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .li { width:100%; display:flex; align-items:center; gap:12px; padding:13px 14px; border:0; background:var(--card); color:var(--ink); text-align:left; min-height:56px; }
+  .li + .li { border-top:1px solid var(--line); }
+  .li span { flex:1; display:flex; flex-direction:column; }
+  .li b { font-size:15px; font-weight:600; }
+  .li small { font-size:12.5px; color:var(--mut); }
+  .li .ch { width:18px; height:18px; color:var(--mut); }
+  .li.gira > svg:first-child { animation:gira .8s linear infinite; }
 
   /* dialeg de confirmacio */
   .ask { position:fixed; inset:0; z-index:70; background:rgba(15,23,42,.5); display:flex; align-items:center; justify-content:center; padding:24px; animation:fade .15s ease-out; }
@@ -197,6 +204,7 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
 </svg>
 
@@ -216,10 +224,11 @@
     <h2 id="ajustT" data-i="ajustaments"></h2>
     <div><div class="lbl" data-i="idioma"></div><div class="langs" id="sLang"></div></div>
     <div><div class="lbl" data-i="aparenca"></div><div class="seg s3" id="sTema"></div></div>
-    <div><div class="lbl" data-i="novetats"></div>
-      <button class="lnk" id="sNov"><svg class="i"><use href="#i-star"/></svg><span data-i="veureNovetats"></span></button></div>
-    <div class="ver"><span class="sub" id="sVer"></span>
-      <button class="lnk" id="sAct"><svg class="i"><use href="#i-refresh"/></svg><span data-i="actualitza"></span></button></div>
+    <div><div class="lbl" data-i="aplicacio"></div>
+      <div class="list">
+        <button class="li" id="sAct"><svg class="i"><use href="#i-refresh"/></svg><span><b data-i="actualitza"></b><small id="sVer"></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
+        <button class="li" id="sNov"><svg class="i"><use href="#i-star"/></svg><span><b data-i="veureNovetats"></b></span><svg class="i ch"><use href="#i-chev"/></svg></button>
+      </div></div>
     <button class="btn light" id="ajustOk" data-i="fet" style="min-height:50px"></button>
   </div>
 </div>
@@ -262,7 +271,6 @@
 <div class="top"><div class="chips" id="chips"></div></div>
 
 <div class="tr">
-  <button class="fab" id="bAct" data-ia="actualitza"><svg class="i"><use href="#i-refresh"/></svg></button>
   <button class="fab" id="bCfg" data-ia="ajustaments"><svg class="i"><use href="#i-gear"/></svg></button>
 </div>
 <div class="fabs" id="fabs">
@@ -871,7 +879,6 @@ async function actualitzaApp(boto) {
   } catch {}
   location.reload();
 }
-$('bAct').onclick = () => actualitzaApp($('bAct'));
 $('sAct').onclick = () => actualitzaApp($('sAct'));
 
 // ---------- novetats ----------

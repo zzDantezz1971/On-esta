@@ -1,7 +1,7 @@
 /* Textos de la interfície. Idiomes: català (per defecte), castellà, anglès, gallec i basc. */
 window.I18N = {
 ca: {
-  nomIdioma:'Català',
+  aplicacio:'Aplicació', nomIdioma:'Català',
   cotxe:'Cotxe', moto:'Moto', bici:'Bici', altre:'Altre', vehicle:'Vehicle',
   c_blanc:'Blanc', c_negre:'Negre', c_gris:'Gris', c_plata:'Plata', c_vermell:'Vermell', c_granat:'Granat',
   c_blau:'Blau', c_blauclar:'Blau clar', c_verd:'Verd', c_beix:'Beix', c_marro:'Marró', c_taronja:'Taronja',
@@ -44,7 +44,7 @@ ca: {
   novetats:'Novetats', queHiHaNou:'Què hi ha de nou', versio:'Versió {v}', tanca:'Tanca', veureNovetats:'Veure novetats'
 },
 es: {
-  nomIdioma:'Castellano',
+  aplicacio:'Aplicación', nomIdioma:'Castellano',
   cotxe:'Coche', moto:'Moto', bici:'Bici', altre:'Otro', vehicle:'Vehículo',
   c_blanc:'Blanco', c_negre:'Negro', c_gris:'Gris', c_plata:'Plata', c_vermell:'Rojo', c_granat:'Granate',
   c_blau:'Azul', c_blauclar:'Azul claro', c_verd:'Verde', c_beix:'Beige', c_marro:'Marrón', c_taronja:'Naranja',
@@ -87,7 +87,7 @@ es: {
   novetats:'Novedades', queHiHaNou:'Qué hay de nuevo', versio:'Versión {v}', tanca:'Cerrar', veureNovetats:'Ver novedades'
 },
 en: {
-  nomIdioma:'English',
+  aplicacio:'App', nomIdioma:'English',
   cotxe:'Car', moto:'Motorbike', bici:'Bike', altre:'Other', vehicle:'Vehicle',
   c_blanc:'White', c_negre:'Black', c_gris:'Grey', c_plata:'Silver', c_vermell:'Red', c_granat:'Maroon',
   c_blau:'Blue', c_blauclar:'Light blue', c_verd:'Green', c_beix:'Beige', c_marro:'Brown', c_taronja:'Orange',
@@ -130,7 +130,7 @@ en: {
   novetats:"What's new", queHiHaNou:"What's new", versio:'Version {v}', tanca:'Close', veureNovetats:"See what's new"
 },
 gl: {
-  nomIdioma:'Galego',
+  aplicacio:'Aplicación', nomIdioma:'Galego',
   cotxe:'Coche', moto:'Moto', bici:'Bici', altre:'Outro', vehicle:'Vehículo',
   c_blanc:'Branco', c_negre:'Negro', c_gris:'Gris', c_plata:'Prata', c_vermell:'Vermello', c_granat:'Granate',
   c_blau:'Azul', c_blauclar:'Azul claro', c_verd:'Verde', c_beix:'Beixe', c_marro:'Marrón', c_taronja:'Laranxa',
@@ -173,7 +173,7 @@ gl: {
   novetats:'Novidades', queHiHaNou:'Que hai de novo', versio:'Versión {v}', tanca:'Pechar', veureNovetats:'Ver novidades'
 },
 eu: {
-  nomIdioma:'Euskara',
+  aplicacio:'Aplikazioa', nomIdioma:'Euskara',
   cotxe:'Autoa', moto:'Motoa', bici:'Bizikleta', altre:'Beste bat', vehicle:'Ibilgailua',
   c_blanc:'Zuria', c_negre:'Beltza', c_gris:'Grisa', c_plata:'Zilarra', c_vermell:'Gorria', c_granat:'Granatea',
   c_blau:'Urdina', c_blauclar:'Urdin argia', c_verd:'Berdea', c_beix:'Beixa', c_marro:'Marroia', c_taronja:'Laranja',
