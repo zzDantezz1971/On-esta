@@ -632,7 +632,14 @@ history.replaceState(null, '', location.pathname);
 if (a === 'guardar') guardar();
 if (a === 'veure') anar();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const teniaSW = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).then(r => r.update()).catch(() => {});
+  let recarregat = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (teniaSW && !recarregat && !manual && $('cfg').hidden && $('ask').hidden) { recarregat = true; location.reload(); }
+  });
+}
 }
 </script>
 </body>
