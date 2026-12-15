@@ -1,6 +1,7 @@
 /* Textos de la interfície. Idiomes: català (per defecte), castellà, anglès, gallec i basc. */
 window.I18N = {
 ca: {
+  colorApp:"Color de l'app", a_grafit:"Grafit", a_blau:"Blau", a_turquesa:"Turquesa", a_verd:"Verd", a_taronja:"Taronja", a_granat:"Granat", a_lila:"Lila", a_rosa:"Rosa",
   comprovant:"Comprovant actualitzacions…", alDia:"Ja tens la versió més recent", noComprova:"No s'ha pogut comprovar. Revisa la connexió.",
   aplicacio:'Aplicació', nomIdioma:'Català',
   cotxe:'Cotxe', moto:'Moto', bici:'Bici', altre:'Altre', vehicle:'Vehicle',
@@ -45,6 +46,7 @@ ca: {
   novetats:'Novetats', queHiHaNou:'Què hi ha de nou', versio:'Versió {v}', tanca:'Tanca', veureNovetats:'Veure novetats'
 },
 es: {
+  colorApp:"Color de la app", a_grafit:"Grafito", a_blau:"Azul", a_turquesa:"Turquesa", a_verd:"Verde", a_taronja:"Naranja", a_granat:"Granate", a_lila:"Lila", a_rosa:"Rosa",
   comprovant:"Buscando actualizaciones…", alDia:"Ya tienes la versión más reciente", noComprova:"No se ha podido comprobar. Revisa la conexión.",
   aplicacio:'Aplicación', nomIdioma:'Castellano',
   cotxe:'Coche', moto:'Moto', bici:'Bici', altre:'Otro', vehicle:'Vehículo',
@@ -89,6 +91,7 @@ es: {
   novetats:'Novedades', queHiHaNou:'Qué hay de nuevo', versio:'Versión {v}', tanca:'Cerrar', veureNovetats:'Ver novedades'
 },
 en: {
+  colorApp:"App colour", a_grafit:"Graphite", a_blau:"Blue", a_turquesa:"Teal", a_verd:"Green", a_taronja:"Orange", a_granat:"Burgundy", a_lila:"Purple", a_rosa:"Pink",
   comprovant:"Checking for updates…", alDia:"You have the latest version", noComprova:"Couldn't check. Check your connection.",
   aplicacio:'App', nomIdioma:'English',
   cotxe:'Car', moto:'Motorbike', bici:'Bike', altre:'Other', vehicle:'Vehicle',
@@ -133,6 +136,7 @@ en: {
   novetats:"What's new", queHiHaNou:"What's new", versio:'Version {v}', tanca:'Close', veureNovetats:"See what's new"
 },
 gl: {
+  colorApp:"Cor da app", a_grafit:"Grafito", a_blau:"Azul", a_turquesa:"Turquesa", a_verd:"Verde", a_taronja:"Laranxa", a_granat:"Granate", a_lila:"Lila", a_rosa:"Rosa",
   comprovant:"Buscando actualizacións…", alDia:"Xa tes a versión máis recente", noComprova:"Non se puido comprobar. Revisa a conexión.",
   aplicacio:'Aplicación', nomIdioma:'Galego',
   cotxe:'Coche', moto:'Moto', bici:'Bici', altre:'Outro', vehicle:'Vehículo',
@@ -177,6 +181,7 @@ gl: {
   novetats:'Novidades', queHiHaNou:'Que hai de novo', versio:'Versión {v}', tanca:'Pechar', veureNovetats:'Ver novidades'
 },
 eu: {
+  colorApp:"Aplikazioaren kolorea", a_grafit:"Grafitoa", a_blau:"Urdina", a_turquesa:"Turkesa", a_verd:"Berdea", a_taronja:"Laranja", a_granat:"Granatea", a_lila:"Morea", a_rosa:"Arrosa",
   comprovant:"Eguneraketak bilatzen…", alDia:"Azken bertsioa duzu", noComprova:"Ezin izan da egiaztatu. Begiratu konexioa.",
   aplicacio:'Aplikazioa', nomIdioma:'Euskara',
   cotxe:'Autoa', moto:'Motoa', bici:'Bizikleta', altre:'Beste bat', vehicle:'Ibilgailua',

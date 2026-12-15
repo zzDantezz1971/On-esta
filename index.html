@@ -36,7 +36,8 @@
   .chips::-webkit-scrollbar { display:none; }
   .chip { flex:none; border:0; background:var(--card); color:var(--ink); border-radius:999px; padding:9px 15px; box-shadow:0 2px 10px rgba(15,23,42,.12);
           font-weight:600; font-size:14px; min-height:40px; display:flex; align-items:center; gap:7px; }
-  .chip.on { box-shadow:inset 0 0 0 2px var(--ink), 0 2px 10px rgba(15,23,42,.15); }
+  .chip.on { box-shadow:inset 0 0 0 2px var(--ring, var(--ink)), 0 2px 10px rgba(15,23,42,.15); }
+  .chip.on .cfg { color:var(--ring, var(--ink)); }
   .chip.add { width:40px; justify-content:center; padding:0; }
   .chip svg.i { width:17px; height:17px; }
   .chip .sw { width:12px; height:12px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); }
@@ -70,7 +71,7 @@
   .warn { display:flex; gap:8px; align-items:flex-start; background:#fffbeb; color:#92400e; border:1px solid #fde68a;
           border-radius:12px; padding:9px 11px; font-size:13px; margin-top:10px; }
   .btn { border:0; border-radius:14px; min-height:54px; font-weight:700; font-size:15.5px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 12px; }
-  .btn.pri { background:var(--acc); color:#fff; box-shadow:0 6px 16px rgba(51,65,85,.3); }
+  .btn.pri { background:var(--acc); color:#fff; box-shadow:0 6px 16px color-mix(in srgb, var(--acc) 35%, transparent); }
   .btn.pri:active { filter:brightness(.93); }
   .btn:disabled { opacity:.5; }
   .btn.light { background:var(--soft); color:var(--ink); }
@@ -82,7 +83,7 @@
   .btn.sq svg.i { width:22px; height:22px; }
   .btn.wide { flex:1 1 100%; min-height:48px; font-size:15px; }
   body.ruta #pri { background:#3b82f6; color:#fff; box-shadow:0 6px 16px rgba(59,130,246,.35); }
-  .btn.gm { flex:1 1 0; min-height:56px; background:var(--acc); color:#fff; box-shadow:0 6px 16px rgba(51,65,85,.3); }
+  .btn.gm { flex:1 1 0; min-height:56px; background:var(--card); color:var(--ink); border:1.5px solid var(--line); }
   #msg { font-size:13px; color:var(--mut); text-align:center; min-height:18px; margin-top:8px; }
   #msg.bad { color:var(--bad); }
 
@@ -228,6 +229,7 @@
     <h2 id="ajustT" data-i="ajustaments"></h2>
     <div><div class="lbl" data-i="idioma"></div><div class="langs" id="sLang"></div></div>
     <div><div class="lbl" data-i="aparenca"></div><div class="seg s3" id="sTema"></div></div>
+    <div><div class="lbl"><span data-i="colorApp"></span> <span id="sAccN" style="color:var(--ink)"></span></div><div class="sws" id="sAcc"></div></div>
     <div><div class="lbl" data-i="aplicacio"></div>
       <div class="list">
         <button class="li" id="sAct"><svg class="i"><use href="#i-refresh"/></svg><span><b data-i="actualitza"></b><small id="sVer"></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
@@ -333,7 +335,7 @@
 
 <script>
 {
-const VERSIO = '2.4';
+const VERSIO = '2.5';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -429,8 +431,13 @@ const fmtDist = m => m < 1000 ? Math.round(m) + ' m' : (m/1000).toFixed(m < 1000
 let mapaLlest = false;
 const mqFosc = matchMedia('(prefers-color-scheme: dark)');
 const esFosc = () => D.tema === 'fosc' || ((D.tema || 'auto') === 'auto' && mqFosc.matches);
+const ACCENTS = [['grafit','#334155'],['blau','#2563eb'],['turquesa','#0d9488'],['verd','#059669'],['taronja','#ea580c'],['granat','#9f1239'],['lila','#7c3aed'],['rosa','#db2777']];
 function aplicaTema() {
   const f = esFosc();
+  const ac = ACCENTS.find(([k]) => k === D.accent);
+  const st = document.documentElement.style;
+  if (ac && ac[0] !== 'grafit') { st.setProperty('--acc', ac[1]); st.setProperty('--ring', ac[1]); }
+  else { st.removeProperty('--acc'); st.removeProperty('--ring'); }
   document.documentElement.dataset.theme = f ? 'dark' : 'light';
   document.querySelector('meta[name=theme-color]').content = f ? '#111827' : '#ffffff';
   if (mapaLlest) posaMapa(D.mapa);
@@ -868,11 +875,15 @@ function pintaAjust() {
   const tm = D.tema || 'auto';
   $('sTema').innerHTML = [['auto','automatic'],['clar','clar'],['fosc','fosc']].map(([k, n]) => `<button data-tm="${k}" class="${k === tm ? 'on' : ''}">${esc(t(n))}</button>`).join('');
   if (!comprovant) estatVer(t('versio', { v:VERSIO }));
+  const acc = D.accent || 'grafit';
+  $('sAcc').innerHTML = ACCENTS.map(([k, c]) => `<button data-ac="${k}" class="${k === acc ? 'on' : ''}" style="background:${c}" aria-label="${esc(t('a_' + k))}" title="${esc(t('a_' + k))}"></button>`).join('');
+  $('sAccN').textContent = '· ' + t('a_' + acc);
 }
 $('bCfg').onclick = () => { pintaAjust(); $('ajust').hidden = false; };
 $('ajustOk').onclick = () => { $('ajust').hidden = true; };
 $('ajust').onclick = e => { if (e.target === $('ajust')) $('ajust').hidden = true; };
 $('sLang').onclick = e => { const b = e.target.closest('button'); if (!b) return; D.idioma = LANG = b.dataset.l; desar(); aplicaIdioma(); pintaAjust(); };
+$('sAcc').onclick = e => { const b = e.target.closest('button'); if (!b) return; D.accent = b.dataset.ac; desar(); aplicaTema(); pintaAjust(); };
 $('sTema').onclick = e => { const b = e.target.closest('button'); if (!b) return; D.tema = b.dataset.tm; desar(); aplicaTema(); pintaAjust(); };
 let comprovant = false;
 function estatVer(txt, c = '') { $('sVer').textContent = txt; $('sVer').className = c; }

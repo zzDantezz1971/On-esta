@@ -1,5 +1,30 @@
 [
   {
+    "id": 6,
+    "v": "2.5",
+    "data": "2026-12-15T20:44:45Z",
+    "ca": [
+      "Nova opció a Configuració per triar el color de l'app",
+      "Botó de Google Maps sense fons"
+    ],
+    "es": [
+      "Nueva opción en Ajustes para elegir el color de la app",
+      "Botón de Google Maps sin fondo"
+    ],
+    "en": [
+      "New option in Settings to choose the app colour",
+      "Google Maps button without background"
+    ],
+    "gl": [
+      "Nova opción en Axustes para escoller a cor da app",
+      "Botón de Google Maps sen fondo"
+    ],
+    "eu": [
+      "Aukera berria Ezarpenetan aplikazioaren kolorea aukeratzeko",
+      "Google Maps botoia hondorik gabe"
+    ]
+  },
+  {
     "id": 5,
     "v": "2.4",
     "data": "2026-12-15T20:39:56Z",
