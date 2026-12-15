@@ -64,9 +64,9 @@
     get available() { return IS_NATIVE || 'speechSynthesis' in window; },
 
     /** Torna a mirar les veus per a l'idioma de l'app (en obrir, en canviar d'idioma i en tornar a l'app). */
-    setLang(l) {
+    setLang(l, forca) {
       // mentre es mira, es parla en l'idioma de l'app
-      if (this.want !== l) { this.lang = l; this.voice = null; this.engine = null; this.nativeLang = VOICE_CODE[l]; }
+      if (this.want !== l || forca) { this.lang = l; this.voice = null; this.engine = null; this.nativeLang = VOICE_CODE[l]; }
       this.want = l;
       this.checked = IS_NATIVE ? this.pickNative() : this.pickWeb();
       this.checked.then(() => { if (this.onChange) this.onChange(); });
@@ -78,7 +78,9 @@
       const pick = () => {
         const voices = speechSynthesis.getVoices();
         this.totalVeus = voices.length;
-        const own = voices.filter(v => forLang(v.lang, this.want, v.name));
+        // veu triada a mà a Configuració per a aquest idioma (p. ex. una d'AhoTTS amb un codi estrany)
+        const tria = voices.find(v => v.voiceURI === this.triades[this.want]);
+        const own = tria ? [tria] : voices.filter(v => forLang(v.lang, this.want, v.name));
         const es = voices.filter(v => forLang(v.lang, 'es', v.name));
         // com Kasa Fit: si el navegador encara no ha donat la llista, l'idioma de l'app
         this.lang = own.length || !voices.length ? this.want : es.length ? 'es' : this.want;
@@ -160,6 +162,19 @@
       return this.voice ? this.voice.name + ' (' + this.voice.lang + ')' : '';
     },
     totalVeus: 0,
+    /** Veus triades a mà per idioma: { gl: voiceURI, … } */
+    triades: {},
+    /** Web: totes les veus del navegador (per veure-les i triar-ne una a Configuració). */
+    totes() { try { return 'speechSynthesis' in window ? speechSynthesis.getVoices() : []; } catch { return []; } },
+    tria(uri) { if (uri) this.triades[this.want] = uri; else delete this.triades[this.want]; return this.setLang(this.want, true); },
+    /** Diu un text amb una veu concreta (per escoltar-la abans de triar-la). */
+    prova(uri, text) {
+      try {
+        const vv = this.totes().find(x => x.voiceURI === uri); if (!vv) return;
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text); u.voice = vv; u.lang = vv.lang; speechSynthesis.speak(u);
+      } catch {}
+    },
     /** App: obrir la pantalla del mòbil per instal·lar veus de Google. */
     openGoogleVoices() { if (IS_NATIVE && KN) KN.openVoiceInstall().catch(() => {}); }
   };

@@ -1,5 +1,25 @@
 [
   {
+    "id": 15,
+    "v": "3.4",
+    "data": "2026-12-15T21:38:39Z",
+    "ca": [
+      "Configuració › Veu: llista de totes les veus del mòbil per escoltar-les i triar la de cada idioma"
+    ],
+    "es": [
+      "Ajustes › Voz: lista de todas las voces del móvil para escucharlas y elegir la de cada idioma"
+    ],
+    "en": [
+      "Settings › Voice: list of all phone voices to listen to them and choose one for each language"
+    ],
+    "gl": [
+      "Axustes › Voz: lista de todas as voces do móbil para escoitalas e escoller a de cada idioma"
+    ],
+    "eu": [
+      "Ezarpenak › Ahotsa: mugikorreko ahots guztien zerrenda, entzuteko eta hizkuntza bakoitzarena aukeratzeko"
+    ]
+  },
+  {
     "id": 14,
     "v": "3.3",
     "data": "2026-12-15T21:34:06Z",
