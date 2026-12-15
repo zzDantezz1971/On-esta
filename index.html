@@ -114,13 +114,23 @@ const $ = id => document.getElementById(id);
 function nova(nom) { return { id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), nom, pos:null, nota:'', foto:null, hist:[] }; }
 
 function carregar() {
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.marques && d.marques.length) return d; } catch {}
-  const d = { marques:[nova('🚗 Cotxe'), nova('🏍️ Moto'), nova('🚲 Bici')], sel:null };
-  d.sel = d.marques[0].id;
-  try { // migra la versió anterior
-    const v = JSON.parse(localStorage.getItem(OLD));
-    if (v && v.lat) d.marques[0].pos = v;
-  } catch {}
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (!d || !d.marques || !d.marques.length) {
+    d = { marques:[], sel:null };
+    try { // migra la primera versió
+      const v = JSON.parse(localStorage.getItem(OLD));
+      if (v && v.lat) d.pos0 = v;
+    } catch {}
+  }
+  // Treu les pestanyes Moto i Bici que venien per defecte si no s'han fet servir
+  d.marques = d.marques.filter(m => !(['🏍️ Moto','🚲 Bici'].includes(m.nom) && !m.pos && !m.hist.length && !m.nota && !m.foto));
+  // La pestanya del cotxe sempre existeix
+  let cotxe = d.marques.find(m => m.fixa) || d.marques.find(m => m.nom === '🚗 Cotxe');
+  if (!cotxe) { cotxe = nova('🚗 Cotxe'); d.marques.unshift(cotxe); }
+  cotxe.fixa = true;
+  if (d.pos0) { cotxe.pos = d.pos0; delete d.pos0; }
+  if (!d.marques.some(m => m.id === d.sel)) d.sel = cotxe.id;
   return d;
 }
 let D = carregar();
@@ -177,7 +187,7 @@ function pintar() {
       <button class="sm" data-veure="${i}">🗺️</button>
       <button class="sm" data-rest="${i}">Recupera</button></li>`).join('')
     : '<li class="mut">Encara no hi ha posicions anteriors.</li>';
-  $('esborra').disabled = D.marques.length <= 1;
+  $('esborra').hidden = !!m.fixa;
   actualitzarNav();
 }
 
@@ -290,7 +300,7 @@ $('neteja').onclick = () => {
 };
 $('esborra').onclick = () => {
   const m = actual();
-  if (D.marques.length <= 1 || !confirm(`Eliminar la pestanya «${m.nom}» i tot el seu historial?`)) return;
+  if (m.fixa || !confirm(`Eliminar la pestanya «${m.nom}» i tot el seu historial?`)) return;
   D.marques = D.marques.filter(x => x !== m); D.sel = D.marques[0].id; desar(); pintar();
 };
 $('nota').oninput = e => { actual().nota = e.target.value; desar(); };
