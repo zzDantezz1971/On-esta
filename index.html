@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>On està?</title>
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --txt:#f1f5f9; --mut:#94a3b8; --a:#22c55e; --b:#3b82f6; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt);
+         min-height:100dvh; display:flex; flex-direction:column; padding:24px 20px calc(24px + env(safe-area-inset-bottom)); gap:18px; }
+  h1 { font-size:1.5rem; font-weight:700; }
+  .info { background:var(--card); border-radius:16px; padding:16px; font-size:.95rem; line-height:1.5; }
+  .info .mut { color:var(--mut); font-size:.85rem; }
+  .btns { flex:1; display:flex; flex-direction:column; gap:16px; justify-content:center; }
+  button { border:0; border-radius:22px; color:#fff; font-size:1.35rem; font-weight:700; padding:34px 16px;
+           display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; }
+  button span { font-size:2.4rem; }
+  button:active { transform:scale(.98); }
+  button:disabled { opacity:.5; }
+  #guardar { background:var(--a); }
+  #ver { background:var(--b); }
+  #msg { text-align:center; min-height:1.4em; color:var(--mut); }
+</style>
+</head>
+<body>
+  <h1>📍 On està?</h1>
+  <div class="info" id="info">Todavía no hay ninguna posición guardada.</div>
+  <div class="btns">
+    <button id="guardar"><span>📌</span>Guardar mi posición</button>
+    <button id="ver"><span>🗺️</span>Ver en Maps</button>
+  </div>
+  <div id="msg"></div>
+
+<script>
+const KEY = 'mi-marca-pos';
+const $ = id => document.getElementById(id);
+
+function leer() {
+  try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
+}
+
+function pintar() {
+  const p = leer();
+  if (!p) { $('info').textContent = 'Todavía no hay ninguna posición guardada.'; return; }
+  const f = new Date(p.t).toLocaleString('es-ES', { dateStyle:'medium', timeStyle:'short' });
+  $('info').innerHTML = `<b>Marca guardada</b><br>${f}<br>
+    <span class="mut">${p.lat.toFixed(6)}, ${p.lng.toFixed(6)} · precisión ±${Math.round(p.acc)} m</span>`;
+}
+
+function guardar() {
+  if (!navigator.geolocation) { $('msg').textContent = 'Este móvil no permite obtener la ubicación.'; return; }
+  $('guardar').disabled = true;
+  $('msg').textContent = 'Buscando tu posición…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const p = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy, t:Date.now() };
+    localStorage.setItem(KEY, JSON.stringify(p));
+    pintar();
+    $('msg').textContent = '✅ Posición guardada';
+    if (navigator.vibrate) navigator.vibrate(80);
+    $('guardar').disabled = false;
+  }, err => {
+    $('msg').textContent = err.code === 1
+      ? '⚠️ Permiso de ubicación denegado. Actívalo en los ajustes del navegador.'
+      : '⚠️ No se ha podido obtener la ubicación. Prueba otra vez.';
+    $('guardar').disabled = false;
+  }, { enableHighAccuracy:true, timeout:20000, maximumAge:0 });
+}
+
+function ver() {
+  const p = leer();
+  if (!p) { $('msg').textContent = 'Primero guarda una posición.'; return; }
+  location.href = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+}
+
+$('guardar').onclick = guardar;
+$('ver').onclick = ver;
+pintar();
+
+// Accesos directos: ?a=guardar o ?a=ver
+const a = new URLSearchParams(location.search).get('a');
+history.replaceState(null, '', location.pathname);
+if (a === 'guardar') guardar();
+if (a === 'ver') ver();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
