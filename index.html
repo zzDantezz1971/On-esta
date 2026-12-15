@@ -56,7 +56,7 @@
   .sheet { position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--card); border-radius:22px 22px 0 0;
            box-shadow:0 -6px 30px rgba(15,23,42,.14); padding:8px 16px calc(14px + env(safe-area-inset-bottom));
            max-height:82dvh; overflow-y:auto; max-width:560px; margin:0 auto; }
-  .grab { display:block; margin:2px auto 16px; padding:4px 14px; border:0; background:none; line-height:0; }
+  .grab { display:block; margin:0 auto 8px; padding:2px 14px; border:0; background:none; line-height:0; }
   .grab svg { display:block; fill:#94a3b8; stroke:#94a3b8; stroke-width:2.4; stroke-linejoin:round; transition:transform .2s; }
   .grab.obert svg { transform:scaleY(-1); }
   body.manual .grab, body.ruta .grab { visibility:hidden; }
@@ -79,9 +79,9 @@
   .btn:disabled { opacity:.5; }
   .btn.light { background:var(--soft); color:var(--ink); }
   .btn.red { background:var(--bad); color:#fff; }
-  .acts { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
-  .acts #pri { flex:1 1 0; min-height:56px; font-size:16px; }
-  .btn.sq { width:56px; min-height:56px; padding:0; background:var(--soft); color:var(--ink); flex:none; }
+  .acts { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .acts #pri { flex:1 1 0; min-height:52px; font-size:16px; }
+  .btn.sq { width:52px; min-height:52px; padding:0; background:var(--soft); color:var(--ink); flex:none; }
   .btn.sq.del { background:var(--badS); color:var(--bad); }
   .btn.sq svg.i { width:22px; height:22px; }
   .btn.wide { flex:1 1 100%; min-height:48px; font-size:15px; }
@@ -94,7 +94,8 @@
   .instr span { font-size:14.5px; font-weight:600; opacity:.95; }
   body.ruta .acts .btn { white-space:nowrap; font-size:15px; padding:0 10px; gap:6px; }
   .btn.gm { flex:1 1 0; min-height:56px; background:var(--card); color:var(--ink); border:1.5px solid var(--line); }
-  #msg { font-size:13px; color:var(--mut); text-align:center; min-height:18px; margin-top:8px; }
+  #msg { font-size:13px; color:var(--mut); text-align:center; margin-top:8px; }
+  #msg:empty { display:none; }
   #msg.bad { color:var(--bad); }
 
   .more { border-top:1px solid var(--line); margin-top:8px; padding-top:12px; display:flex; flex-direction:column; gap:14px; }
@@ -395,7 +396,7 @@
 
 <script>
 {
-const VERSIO = '4.2';
+const VERSIO = '4.3';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -611,7 +612,7 @@ function pintar() {
     `<button class="chip${x.id === m.id ? ' on' : ''}" data-id="${esc(x.id)}" aria-label="${esc(etiqueta(x))}">${ico(x.tipus)}${colorOk(x.color) ? `<span class="sw" style="background:${fons(x.color)}"></span>` : ''}${x.id === m.id ? ico('cfg', 'i cfg') : ''}</button>`).join('')
     + `<button class="chip add" id="afegir" aria-label="${esc(t('nouVehicle'))}">${ico('plus')}</button>`;
   $('nom').innerHTML = esc(etiqueta(m)) + ` <span class="tico">${ico(m.tipus)}</span>` + (teMat(m.tipus) && m.mat ? ` <span class="plate">${esc(m.mat)}</span>` : '')
-    + (p ? (p.manual ? ` <span class="badge b-ok">${esc(t('situadaMa'))}</span>` : ` <span class="badge ${cls(p.acc)}">±${Math.round(p.acc)} m</span>`) : '');
+    ;
   $('adr').textContent = p ? (p.adr || t('buscantAdreca')) : '';
   $('adr').hidden = !p;
   $('sub').textContent = subtext(p);
@@ -648,7 +649,7 @@ function pintar() {
   if (p && !p.adr) adreca(p);
   requestAnimationFrame(posaFabs);
 }
-function subtext(p) { return p ? t(p.manual ? 'situada' : 'desada', { fa:fa(p.t), h:hora(p.t) }) : t('capPosicio'); }
+function subtext(p) { return p ? t(p.manual ? 'situada' : 'desada', { fa:fa(p.t), h:hora(p.t) }) + (p.manual ? ' · ' + t('aMa') : ' · ±' + Math.round(p.acc) + ' m') : t('capPosicio'); }
 function posaFabs() { $('fabs').style.bottom = ($('sheet').offsetHeight + 12) + 'px'; }
 window.addEventListener('resize', posaFabs);
 

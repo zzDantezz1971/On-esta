@@ -1,5 +1,25 @@
 [
   {
+    "id": 24,
+    "v": "4.3",
+    "data": "2026-12-15T22:45:12Z",
+    "ca": [
+      "Panell inferior més baix: es veu més mapa"
+    ],
+    "es": [
+      "Panel inferior más bajo: se ve más mapa"
+    ],
+    "en": [
+      "Shorter bottom panel: more map visible"
+    ],
+    "gl": [
+      "Panel inferior máis baixo: vese máis mapa"
+    ],
+    "eu": [
+      "Beheko panel baxuagoa: mapa gehiago ikusten da"
+    ]
+  },
+  {
     "id": 23,
     "v": "4.2",
     "data": "2026-12-15T22:42:49Z",
