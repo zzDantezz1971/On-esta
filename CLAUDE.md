@@ -15,7 +15,7 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
 
 ## Cada versión publicada
 
-1. Subir `VERSIO` en `index.html` (ahora 5.8). Es también la versión de la app de Android.
+1. Subir `VERSIO` en `index.html` (ahora 5.9). Es también la versión de la app de Android.
 2. Añadir una entrada **al principio** de `novetats.json`: `id` +1, `v`, `data` con la hora real en UTC
    (`date -u +%Y-%m-%dT%H:%M:%SZ`) y el texto en `ca`, `es`, `en`, `gl`, `eu` (traducido a mano).
    La pantalla «Novetats» solo enseña la última entrada.

@@ -65,7 +65,11 @@
   .grab { display:block; margin:0 auto 12px; padding:4px 14px; border:0; background:none; line-height:0; }
   .grab svg { display:block; fill:#94a3b8; stroke:#94a3b8; stroke-width:2.4; stroke-linejoin:round; transition:transform .2s; }
   .grab.obert svg { transform:scaleY(-1); }
-  body.manual .grab, body.ruta .grab { visibility:hidden; }
+  body.manual .grab, body.ruta .grab, body.reduit .grab { visibility:hidden; }
+  /* botó per reduir el panell a la capçalera (nom, adreça i distància) i tornar-lo a obrir */
+  .bmini { position:absolute; top:6px; right:12px; width:34px; height:34px; border:0; border-radius:50%; background:var(--soft); color:var(--mut); display:grid; place-items:center; padding:0; }
+  .bmini svg.i { width:20px; height:20px; }
+  body.reduit .sheet .acts, body.reduit #msg, body.reduit #more, body.reduit #warn { display:none; }
   .head { display:flex; align-items:flex-start; gap:12px; }
   .head .t { flex:1; min-width:0; }
   .name { font-size:18px; font-weight:700; letter-spacing:-.01em; display:flex; align-items:center; gap:8px; flex-wrap:nowrap; }
@@ -281,6 +285,7 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></symbol>
   <symbol id="i-down2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-up2" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-bt" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
@@ -394,6 +399,7 @@
 
 <section class="sheet" id="sheet">
   <button class="grab" id="grab" data-ia="mesOpcions"><svg viewBox="0 0 68 16" width="68" height="16"><path d="M4 11.5 L34 3.5 L64 11.5 L64 13 L34 7.5 L4 13 Z"/></svg></button>
+  <button class="bmini" id="bMini" hidden><svg class="i"><use id="bMiniI" href="#i-down2"/></svg></button>
   <div class="instr" id="instr" hidden><span class="ii" id="instrI"></span><div><b id="instrD"></b><span id="instrT"></span></div></div>
   <div class="head">
     <div class="t">
@@ -444,7 +450,7 @@
 
 <script>
 {
-const VERSIO = '5.8';
+const VERSIO = '5.9';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -700,6 +706,12 @@ function pintar() {
       <button class="lnk danger" data-del="${i}" aria-label="${esc(t('eliminaHist'))}">${ico('erase')}</button></li>`; }).join('')
     : `<li class="empty">${esc(t('historialBuit'))}</li>`;
   if (escrit !== null && $('hin')) $('hin').focus();
+  const potMini = !!p && !document.body.classList.contains('manual'), mini = potMini && !!D.mini;
+  if (mini) obert = false;
+  document.body.classList.toggle('reduit', mini);
+  $('bMini').hidden = !potMini;
+  $('bMiniI').setAttribute('href', mini ? '#i-up2' : '#i-down2');
+  $('bMini').setAttribute('aria-label', t(mini ? 'maximitza' : 'minimitza')); $('bMini').title = t(mini ? 'maximitza' : 'minimitza');
   $('more').hidden = !obert;
   $('grab').classList.toggle('obert', obert);
   document.body.classList.toggle('ruta', rutaOn);
@@ -999,6 +1011,7 @@ $('chips').onclick = e => {
 };
 $('grab').onclick = () => { obert = !obert; pintar(); if (obert) setTimeout(() => $('more').scrollIntoView({ behavior:'smooth', block:'start' }), 50); };
 $('reanom').onclick = () => obreCfg(actual());
+$('bMini').onclick = () => { D.mini = !D.mini; desar(); pintar(); };
 
 // ---------- configuració del vehicle ----------
 let cfgM = null, cfgT = 'cotxe', cfgC = '';

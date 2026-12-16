@@ -1,5 +1,25 @@
 [
   {
+    "id": 40,
+    "v": "5.9",
+    "data": "2026-12-16T22:15:43Z",
+    "ca": [
+      "Botó ⌄ per reduir el panell i veure més mapa (⌃ el torna a obrir)"
+    ],
+    "es": [
+      "Botón ⌄ para reducir el panel y ver más mapa (⌃ lo vuelve a abrir)"
+    ],
+    "en": [
+      "⌄ button to shrink the panel and see more map (⌃ opens it again)"
+    ],
+    "gl": [
+      "Botón ⌄ para reducir o panel e ver máis mapa (⌃ ábreo de novo)"
+    ],
+    "eu": [
+      "⌄ botoia panela txikitu eta mapa gehiago ikusteko (⌃ berriro irekitzen du)"
+    ]
+  },
+  {
     "id": 39,
     "v": "5.8",
     "data": "2026-12-16T22:00:38Z",
