@@ -123,9 +123,15 @@
   .hist li { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
   .hist li:last-child { border-bottom:0; }
   .hist li div { flex:1; min-width:0; }
-  .hist .hnom { border:0; background:none; padding:0; text-align:left; font:inherit; color:inherit; display:flex; align-items:center; gap:6px; flex:1 1 100%; min-width:0; font-weight:600; }
+  .hist .hnom { border:0; background:none; padding:0; text-align:left; font:inherit; color:inherit; display:flex; align-items:center; gap:6px; min-width:0; font-weight:600; }
   .hist .hnom b, .hist .hnom span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .hist .hnom svg.i { width:15px; height:15px; color:var(--mut); flex:none; }
+  .hist .hcap { flex:1 1 100%; display:flex; align-items:center; gap:8px; min-width:0; }
+  .hist .hcap .hnom { flex:1; }
+  .hist .hbloq { border:0; background:none; padding:4px; color:var(--mut); line-height:0; flex:none; }
+  .hist .hbloq.on { color:var(--ink); }
+  .hist .hbloq svg.i { width:18px; height:18px; }
+  .hist li.bloq { background:var(--soft); border-radius:12px; padding:9px 10px; margin-bottom:6px; border-bottom:0; }
   .hist .hin { flex:1 1 100%; min-width:0; font:inherit; font-weight:600; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
   .hist .lnk { padding:0 11px; }
   .hist .sub { margin:0; }
@@ -285,6 +291,8 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></symbol>
   <symbol id="i-down2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.2"/></symbol>
   <symbol id="i-up2" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-bt" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></symbol>
@@ -450,9 +458,11 @@
 
 <script>
 {
-const VERSIO = '5.9';
+const VERSIO = '5.10';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
+// Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
+function retalla(hist) { let n = 0; return hist.filter(h => h.bloq || ++n <= MAX_HIST); }
 const $ = id => document.getElementById(id);
 const usuariAntic = !!localStorage.getItem(KEY);
 
@@ -505,7 +515,7 @@ function carregar() {
     m.nom = net(n); if (['Cotxe','Moto','Bici','Altre'].includes(m.nom)) m.nom = '';
     m.color = ''; m.mat = '';
   }
-  for (const m of d.marques) { delete m.fixa; m.hist = (m.hist || []).slice(0, MAX_HIST); }
+  for (const m of d.marques) { delete m.fixa; m.hist = retalla(m.hist || []); }
   if (d.pos0) { d.marques[0].pos = d.pos0; delete d.pos0; }
   if (!d.marques.some(m => m.id === d.sel)) d.sel = d.marques[0].id;
   return d;
@@ -694,16 +704,23 @@ function pintar() {
   $('trFoto').hidden = !m.foto;
   $('fotoTxt').textContent = m.foto ? t('canviaFoto') : t('afegeixFoto');
   const escrit = $('hin') ? $('hin').value : null;
-  $('hist').innerHTML = m.hist.length ? m.hist.map((h, i) => {
+  // les bloquejades primer; data-* porta la posició real dins de m.hist
+  const ordre = m.hist.map((h, i) => i).sort((a, b) => !!m.hist[b].bloq - !!m.hist[a].bloq || a - b);
+  $('hist').innerHTML = m.hist.length ? ordre.map(i => {
+    const h = m.hist[i];
     const lloc = h.adr || (h.manual ? t('situadaMa') : '±' + Math.round(h.acc) + ' m');
-    const cap = i === editHist
+    // les bloquejades no tenen data (ni les que ho han estat): el títol és el nom o, si no en tenen, l'adreça
+    const titol = h.nom || (h.t ? data(h.t) : lloc);
+    const sub = [h.nom && h.t ? data(h.t) : '', titol !== lloc ? lloc : ''].filter(Boolean).join(' · ');
+    const nom = i === editHist
       ? `<input class="hin" id="hin" maxlength="40" value="${esc(escrit ?? h.nom ?? '')}" placeholder="${esc(t('nomLlocEx'))}" aria-label="${esc(t('nomLloc'))}" enterkeyhint="done">`
-      : `<button class="hnom" data-nom="${i}" aria-label="${esc(t('nomLloc'))}">${h.nom ? `<b>${esc(h.nom)}</b>` : `<span>${esc(data(h.t))}</span>`}${ico('edit')}</button>`;
+      : `<button class="hnom" data-nom="${i}" aria-label="${esc(t('nomLloc'))}">${h.nom || !h.t ? `<b>${esc(titol)}</b>` : `<span>${esc(titol)}</span>`}${ico('edit')}</button>`;
+    const bloq = `<button class="hbloq${h.bloq ? ' on' : ''}" data-bloq="${i}" aria-pressed="${!!h.bloq}" aria-label="${esc(t(h.bloq ? 'desbloqueja' : 'bloqueja'))}" title="${esc(t(h.bloq ? 'desbloqueja' : 'bloqueja'))}">${ico(h.bloq ? 'lock' : 'unlock')}</button>`;
     return `
-    <li>${cap}<div><p class="sub">${esc(h.nom ? data(h.t) + ' · ' + lloc : lloc)}</p></div>
+    <li${h.bloq ? ' class="bloq"' : ''}><div class="hcap">${nom}${bloq}</div><div>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}</div>
       <button class="lnk" data-veure="${i}" aria-label="${esc(t('mostraMapa'))}">${ico('pin')}</button>
       <button class="lnk" data-rest="${i}">${ico('undo')}${esc(t('recupera'))}</button>
-      <button class="lnk danger" data-del="${i}" aria-label="${esc(t('eliminaHist'))}">${ico('erase')}</button></li>`; }).join('')
+      ${h.bloq ? '' : `<button class="lnk danger" data-del="${i}" aria-label="${esc(t('eliminaHist'))}">${ico('erase')}</button>`}</li>`; }).join('')
     : `<li class="empty">${esc(t('historialBuit'))}</li>`;
   if (escrit !== null && $('hin')) $('hin').focus();
   const potMini = !!p && !document.body.classList.contains('manual'), mini = potMini && !!D.mini;
@@ -968,7 +985,7 @@ function guardar() {
     if (denegat) { msg(t('denegat'), 'bad'); return; }
     if (!millor) { msg(t('noUbicacio'), 'bad'); return; }
     const m = actual();
-    if (m.pos) { m.hist.unshift(m.pos); m.hist = m.hist.slice(0, MAX_HIST); }
+    if (m.pos) { m.hist.unshift(m.pos); m.hist = retalla(m.hist); }
     m.pos = millor; desar(); pintar();
     centra([millor.lat, millor.lng], 18);
     if (navigator.vibrate) navigator.vibrate(millor.acc > LIMIT_ACC ? [80,80,80] : 60);
@@ -1076,7 +1093,7 @@ function surtManual() {
 function confirmaManual() {
   const ll = map.containerPointToLatLng([map.getSize().x / 2, puntMira()]);
   const m = actual();
-  if (m.pos) { m.hist.unshift(m.pos); m.hist = m.hist.slice(0, MAX_HIST); }
+  if (m.pos) { m.hist.unshift(m.pos); m.hist = retalla(m.hist); }
   m.pos = { lat:ll.lat, lng:ll.lng, acc:0, t:Date.now(), manual:true };
   desar(); surtManual(); msg(t('posDesada'));
   if (navigator.vibrate) navigator.vibrate(60);
@@ -1099,7 +1116,7 @@ $('netejaR').onclick = async () => {
   const m = actual();
   if (!m.pos) { msg(t('resEsborrar')); return; }
   if (!await pregunta(t('esborrarT'), t('esborrarP', { v:etiqueta(m) }), t('esborra'))) return;
-  m.hist.unshift(m.pos); m.hist = m.hist.slice(0, MAX_HIST);
+  m.hist.unshift(m.pos); m.hist = retalla(m.hist);
   m.pos = null; m.nota = ''; m.foto = null;
   desar(); pintar(); msg(t('posEsborrada'));
 };
@@ -1235,7 +1252,7 @@ async function aplicaCotxe() {
     const m = D.marques.find(x => x.id === ev.vehicle); if (!m) continue;
     if (ev.type === 'clear' && m.pos && m.pos.t < ev.t) {
       fets[ev.id] = { pos:m.pos, nota:m.nota, foto:m.foto };
-      m.hist.unshift(m.pos); m.hist = m.hist.slice(0, MAX_HIST);
+      m.hist.unshift(m.pos); m.hist = retalla(m.hist);
       m.pos = null; m.nota = ''; m.foto = null; avis = 'autoFet';
     } else if (ev.type === 'undo' && fets[ev.ref] && !m.pos) {
       const f = fets[ev.ref];
@@ -1332,6 +1349,11 @@ $('hist').onclick = e => {
   if (b.dataset.nom !== undefined) {
     editHist = +b.dataset.nom; pintar();
     const inp = $('hin'); inp.focus(); inp.select();
+  } else if (b.dataset.bloq !== undefined) {
+    // bloquejar treu la data i l'hora (no es desa quan es va guardar); desbloquejar la deixa sense data
+    const h = m.hist[+b.dataset.bloq];
+    if (h.bloq) { delete h.bloq; msg(t('desbloquejada')); } else { h.bloq = true; delete h.t; msg(t('bloquejada')); }
+    desar(); pintar();
   } else if (b.dataset.veure !== undefined) {
     const h = m.hist[+b.dataset.veure];
     obert = false; pintar(); centra([h.lat, h.lng], 18);
@@ -1342,9 +1364,14 @@ $('hist').onclick = e => {
   } else if (b.dataset.rest !== undefined) {
     if (rutaOn) aturaRuta();
     const i = +b.dataset.rest, h = m.hist[i];
-    m.hist.splice(i, 1);
+    // una bloquejada es queda a l'historial: se'n fa una còpia amb l'hora d'ara
+    const nova = h.bloq ? { ...h, t:Date.now() } : h;
+    if (!nova.t) nova.t = Date.now();
+    delete nova.bloq;
+    if (!h.bloq) m.hist.splice(i, 1);
     if (m.pos) m.hist.unshift(m.pos);
-    m.pos = h; desar(); obert = false; pintar(); centra([h.lat, h.lng], 18); msg(t('posRecuperada'));
+    m.hist = retalla(m.hist);
+    m.pos = nova; desar(); obert = false; pintar(); centra([h.lat, h.lng], 18); msg(t('posRecuperada'));
   }
 };
 // Nom d'una posició de l'historial: Intro o sortir del camp el desa; Esc el deixa com estava

@@ -1,5 +1,25 @@
 [
   {
+    "id": 41,
+    "v": "5.10",
+    "data": "2026-12-16T22:23:52Z",
+    "ca": [
+      "Bloqueja posicions de l'historial amb el cadenat: no s'esborren mai i no guarden la data"
+    ],
+    "es": [
+      "Bloquea posiciones del historial con el candado: no se borran nunca y no guardan la fecha"
+    ],
+    "en": [
+      "Lock history locations with the padlock: they are never deleted and keep no date"
+    ],
+    "gl": [
+      "Bloquea posicións do historial co cadeado: non se borran nunca e non gardan a data"
+    ],
+    "eu": [
+      "Blokeatu historiako kokapenak giltzarrapoarekin: ez dira inoiz ezabatzen eta ez dute data gordetzen"
+    ]
+  },
+  {
     "id": 40,
     "v": "5.9",
     "data": "2026-12-16T22:15:43Z",
