@@ -1,5 +1,25 @@
 [
   {
+    "id": 36,
+    "v": "5.5",
+    "data": "2026-12-16T11:51:22Z",
+    "ca": [
+      "Icona de l'app més gran: el pin i les lletres es veuen millor"
+    ],
+    "es": [
+      "Icono de la app más grande: el pin y las letras se ven mejor"
+    ],
+    "en": [
+      "Bigger app icon: the pin and the letters are easier to see"
+    ],
+    "gl": [
+      "Icona da app máis grande: o pin e as letras vense mellor"
+    ],
+    "eu": [
+      "Aplikazioaren ikono handiagoa: pina eta letrak hobeto ikusten dira"
+    ]
+  },
+  {
     "id": 35,
     "v": "5.4",
     "data": "2026-12-16T00:04:26Z",
