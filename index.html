@@ -293,7 +293,9 @@ window.natiu = (() => {
       const callbackId = CAP.nativeCallback(nom, 'addListener', { eventName }, cb);
       return Promise.resolve({ remove: () => CAP.nativePromise(nom, 'removeListener', { eventName, callbackId }) });
     };
-    return p;
+    // un mètode que l'app no té falla només ell (promesa rebutjada), sense aturar la resta de la pàgina
+    return new Proxy(p, { get: (o, k) => k in o || typeof k !== 'string' || k === 'then' ? o[k]
+      : () => Promise.reject(new Error(nom + '.' + k + ' no existeix a l\'app')) });
   };
   return nom => {
     if (!nat) return null;
@@ -506,7 +508,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.16';
+const VERSIO = '5.17';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles

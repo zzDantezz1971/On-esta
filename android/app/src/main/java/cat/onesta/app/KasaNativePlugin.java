@@ -113,10 +113,7 @@ public class KasaNativePlugin extends Plugin {
         call.resolve();
     }
 
-    /**
-     * Identificador del móvil para los códigos de acceso (ANDROID_ID: es propio de esta app y de este móvil, y se
-
-
+    /** Color de las barras del sistema (arriba y abajo) y si sus iconos van oscuros (tema claro) o claros. */
     @PluginMethod
     public void setBars(PluginCall call) {
         final boolean light = Boolean.TRUE.equals(call.getBoolean("light", false));

@@ -24,6 +24,9 @@ Els canvis del dia a dia es fan a la web; per treure una versió nova a Google P
   `Capacitor.registerPlugin` (és de `@capacitor/core`, que la web no porta). Els complements s'obtenen amb
   `natiu('Nom')` (a `index.html`): fa els mètodes a partir de `Capacitor.PluginHeaders` amb `nativePromise` i
   `nativeCallback`, com `@capacitor/core`; a la web torna `null`.
+  Si un mètode no existeix a l'app, només falla aquella crida (no s'atura la pàgina).
+- A `KasaNativePlugin.java` hi havia un comentari `/**` sense tancar que s'empassava `setBars` (compilava igual,
+  però el mètode no existia). Vigilar els comentaris en copiar codi de Kasa Fit.
 - Dins de l'app, si alguna cosa falla en carregar, surt un requadre vermell amb l'error i la versió del WebView
   (només a `https://localhost`, és a dir, a l'app).
 
