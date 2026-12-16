@@ -253,6 +253,29 @@
   body.manual .vmark, body.manual .vother { opacity:.25; }
   body.manual #netejaR, body.manual #situa, body.manual #bShare { display:none; }
 </style>
+<script>
+// App d'Android (es serveix des de https://localhost): si alguna cosa falla en carregar, l'error surt a la pantalla
+// per poder-ne fer una captura. A la web no es mostra.
+(function () {
+  if (location.hostname !== 'localhost') return;
+  const errs = [];
+  const mostra = txt => {
+    errs.push(txt);
+    let box = document.getElementById('errApp');
+    if (!box) {
+      box = document.createElement('pre'); box.id = 'errApp';
+      box.style.cssText = 'position:fixed;left:8px;right:8px;top:40px;z-index:9999;margin:0;padding:10px;background:#7f1d1d;color:#fff;font:12px/1.35 monospace;white-space:pre-wrap;border-radius:10px;max-height:60vh;overflow:auto';
+      (document.body || document.documentElement).appendChild(box);
+    }
+    box.textContent = 'Error (envia una captura):\n' + errs.join('\n') + '\n\n' + navigator.userAgent;
+  };
+  window.addEventListener('error', e => {
+    if (e.target && e.target !== window) { if (/^(SCRIPT|LINK)$/.test(e.target.tagName)) mostra('No carrega: ' + (e.target.src || e.target.href)); }
+    else mostra((e.message || 'error') + ' @ ' + (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno);
+  }, true);
+  window.addEventListener('unhandledrejection', e => mostra('Promesa: ' + (e.reason && (e.reason.message || e.reason))));
+})();
+</script>
 <script src="leaflet/leaflet.js"></script>
 <script src="i18n.js"></script>
 <script src="veu.js"></script>
