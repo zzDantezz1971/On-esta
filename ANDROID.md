@@ -27,8 +27,12 @@ Els canvis del dia a dia es fan a la web; per treure una versió nova a Google P
   Si un mètode no existeix a l'app, només falla aquella crida (no s'atura la pàgina).
 - A `KasaNativePlugin.java` hi havia un comentari `/**` sense tancar que s'empassava `setBars` (compilava igual,
   però el mètode no existia). Vigilar els comentaris en copiar codi de Kasa Fit.
-- Dins de l'app, si alguna cosa falla en carregar, surt un requadre vermell amb l'error i la versió del WebView
-  (només a `https://localhost`, és a dir, a l'app).
+- Per trobar un error que deixa l'app en blanc, es pot tornar a posar un requadre vermell a `index.html` que mostri
+  `window.onerror` (només a `https://localhost`, és a dir, a l'app); es va fer servir a la 5.17 i es va treure a la 5.18.
+- Teclat: el `MainActivity` NO ha de sumar l'alçada del teclat (`ime`) al marge de baix: Capacitor 8 (SystemBars) ja
+  ho fa a la vista de sobre, i sumar-ho dues vegades deixa un espai buit i els diàlegs tallats.
+- Veu amb un altre motor (AhoTTS): `voiceStatus` pregunta al motor amb què ja es parla sense obrir-ne una altra
+  connexió, cada frase que falla es torna a provar una vegada, i `veu.js` no parla fins que no sap quin motor fer servir.
 
 ## Com treure una versió
 

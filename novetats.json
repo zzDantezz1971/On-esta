@@ -1,5 +1,30 @@
 [
   {
+    "id": 49,
+    "v": "5.18",
+    "data": "2026-12-16T23:48:19Z",
+    "ca": [
+      "App d'Android: el teclat ja no tapa els diàlegs (abans quedava un espai buit)",
+      "App d'Android: la veu en basc i gallec (AhoTTS) diu totes les frases, també la primera"
+    ],
+    "es": [
+      "App de Android: el teclado ya no tapa los diálogos (antes quedaba un espacio vacío)",
+      "App de Android: la voz en euskera y gallego (AhoTTS) dice todas las frases, también la primera"
+    ],
+    "en": [
+      "Android app: the keyboard no longer covers dialogs (it used to leave an empty gap)",
+      "Android app: the Basque and Galician voice (AhoTTS) says every sentence, the first one too"
+    ],
+    "gl": [
+      "App de Android: o teclado xa non tapa os diálogos (antes quedaba un espazo baleiro)",
+      "App de Android: a voz en galego e éuscaro (AhoTTS) di todas as frases, tamén a primeira"
+    ],
+    "eu": [
+      "Android aplikazioa: teklatuak ez ditu elkarrizketa-koadroak estaltzen (lehen hutsune bat geratzen zen)",
+      "Android aplikazioa: euskarazko eta galegozko ahotsak (AhoTTS) esaldi guztiak esaten ditu, lehena ere bai"
+    ]
+  },
+  {
     "id": 48,
     "v": "5.17",
     "data": "2026-12-16T23:33:20Z",

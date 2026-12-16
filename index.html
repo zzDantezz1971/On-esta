@@ -254,29 +254,6 @@
   body.manual #netejaR, body.manual #situa, body.manual #bShare { display:none; }
 </style>
 <script>
-// App d'Android (es serveix des de https://localhost): si alguna cosa falla en carregar, l'error surt a la pantalla
-// per poder-ne fer una captura. A la web no es mostra.
-(function () {
-  if (location.hostname !== 'localhost') return;
-  const errs = [];
-  const mostra = txt => {
-    errs.push(txt);
-    let box = document.getElementById('errApp');
-    if (!box) {
-      box = document.createElement('pre'); box.id = 'errApp';
-      box.style.cssText = 'position:fixed;left:8px;right:8px;top:40px;z-index:9999;margin:0;padding:10px;background:#7f1d1d;color:#fff;font:12px/1.35 monospace;white-space:pre-wrap;border-radius:10px;max-height:60vh;overflow:auto';
-      (document.body || document.documentElement).appendChild(box);
-    }
-    box.textContent = 'Error (envia una captura):\n' + errs.join('\n') + '\n\n' + navigator.userAgent;
-  };
-  window.addEventListener('error', e => {
-    if (e.target && e.target !== window) { if (/^(SCRIPT|LINK)$/.test(e.target.tagName)) mostra('No carrega: ' + (e.target.src || e.target.href)); }
-    else mostra((e.message || 'error') + ' @ ' + (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno);
-  }, true);
-  window.addEventListener('unhandledrejection', e => mostra('Promesa: ' + (e.reason && (e.reason.message || e.reason))));
-})();
-</script>
-<script>
 // App d'Android (Capacitor 8 sense empaquetador): la web no porta @capacitor/core, així que no hi ha
 // Capacitor.registerPlugin i Capacitor.Plugins.X és buit. Cada complement es fa a partir de la llista de mètodes
 // que dona l'app (Capacitor.PluginHeaders), com fa @capacitor/core. A la web (o si no hi és) torna null.
@@ -508,7 +485,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.17';
+const VERSIO = '5.18';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1445,6 +1422,12 @@ setInterval(() => { if (!manual) $('sub').textContent = subtext(actual().pos); }
 aplicaIdioma();
 Veu.onChange = () => { if (!$('ajust').hidden) pintaAjust(); };
 Veu.setLang(LANG);
+// en obrir el teclat, el camp que s'escriu queda a la vista dins del diàleg
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (!el.matches || !el.matches('.dlg input, .dlg textarea')) return;
+  setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch {} }, 350);
+});
 enquadra();
 iniciarNav();
 

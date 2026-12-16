@@ -46,8 +46,9 @@ public class MainActivity extends BridgeActivity {
         View content = findViewById(android.R.id.content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            v.setPadding(sys.left, sys.top, sys.right, Math.max(sys.bottom, ime.bottom));
+            // el teclat NO: ja ho fa Capacitor (SystemBars, a la vista de sobre); sumar-lo aquí també deixava un
+            // espai buit del doble d'alt i el diàleg tallat
+            v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
             return WindowInsetsCompat.CONSUMED;
         });
 

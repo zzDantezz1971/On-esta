@@ -241,8 +241,11 @@ public class KasaNativePlugin extends Plugin {
             out.put(e);
             probe(engines, i + 1, loc, defEngine, out, call);
         };
-        main.postDelayed(timeout, 5000);
-        holder[0] = new TextToSpeech(getContext(), (status) -> main.post(() -> {
+        // el motor con que ya se habla (p. ej. AhoTTS) se pregunta a él mismo: arrancar y apagar otra conexión al
+        // mismo motor mientras habla lo deja mal (frases que no salen o que salen con otro idioma)
+        final boolean reuse = tts != null && ttsState == 1 && pkg.equals(ttsEngine);
+        if (!reuse) main.postDelayed(timeout, 5000);
+        TextToSpeech.OnInitListener onProbe = (status) -> main.post(() -> {
             if (done[0]) return;
             done[0] = true;
             main.removeCallbacks(timeout);
@@ -275,13 +278,15 @@ public class KasaNativePlugin extends Plugin {
                     } catch (RuntimeException ignored) { }
                 }
             } catch (RuntimeException ignored) { }
-            try { if (t != null) t.shutdown(); } catch (RuntimeException ignored) { }
+            if (!reuse) try { if (t != null) t.shutdown(); } catch (RuntimeException ignored) { }
             e.put("avail", avail);
             e.put("locale", useTag);
             e.put("voices", voices);
             out.put(e);
             probe(engines, i + 1, loc, defEngine, out, call);
-        }), pkg);
+        });
+        if (reuse) { holder[0] = tts; onProbe.onInit(TextToSpeech.SUCCESS); }
+        else holder[0] = new TextToSpeech(getContext(), onProbe, pkg);
     }
 
     /** ¿Mismo idioma? (gl = glg, eu = eus: algunos motores usan el código de tres letras) */
@@ -301,6 +306,7 @@ public class KasaNativePlugin extends Plugin {
         final boolean loud;
         final PluginCall call;
         File file;
+        int tries = 0;
         Phrase(String text, String lang, String voice, float rate, boolean loud, PluginCall call) {
             this.text = text; this.lang = lang; this.voice = voice; this.rate = rate; this.loud = loud; this.call = call;
         }
@@ -388,8 +394,11 @@ public class KasaNativePlugin extends Plugin {
             }
             tts.setSpeechRate(p.rate);
             p.file = new File(getContext().getCacheDir(), "voz-" + (++utterances) + ".wav");
-            int r = tts.synthesizeToFile(p.text, new Bundle(), p.file, "k" + utterances);
-            if (r != TextToSpeech.SUCCESS) finish(false);
+            final int id = utterances;
+            int r = tts.synthesizeToFile(p.text, new Bundle(), p.file, "k" + id);
+            if (r != TextToSpeech.SUCCESS) { finish(false); return; }
+            // si el motor no avisa (algunos, como AhoTTS, a veces no lo hacen), no se queda la cola parada
+            main.postDelayed(() -> { if (current == p && player == null && utterances == id) finish(false); }, 12000);
         } catch (Exception e) {
             finish(false);
         }
@@ -435,6 +444,13 @@ public class KasaNativePlugin extends Plugin {
         releasePlayer();
         Phrase p = current;
         current = null;
+        // la primera frase después de arrancar el motor a veces falla (AhoTTS): se prueba otra vez
+        if (!ok && p != null && p.tries++ < 1 && ttsState == 1) {
+            if (p.file != null) { p.file.delete(); p.file = null; }
+            phrases.addFirst(p);
+            main.postDelayed(this::next, 400);
+            return;
+        }
         if (p != null) {
             if (p.file != null) p.file.delete();
             if (ok) p.call.resolve(); else p.call.reject("No se ha podido decir la frase");

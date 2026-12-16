@@ -54,6 +54,8 @@
     ahoInstalled: false,
     /** Es compleix quan ja se sap quines veus hi ha. */
     checked: Promise.resolve(),
+    /** Promesa de la comprovació en curs (null si ja ha acabat). */
+    mirant: null,
     nativeLang: '',
     webVoices: [],
     voice: null,
@@ -67,8 +69,9 @@
       // mentre es mira, es parla en l'idioma de l'app
       if (this.want !== l || forca) { this.lang = l; this.voice = null; this.engine = null; this.nativeLang = VOICE_CODE[l]; }
       this.want = l;
-      this.checked = IS_NATIVE ? this.pickNative() : this.pickWeb();
-      this.checked.then(() => { if (this.onChange) this.onChange(); });
+      const c = this.checked = IS_NATIVE ? this.pickNative() : this.pickWeb();
+      this.mirant = c;
+      c.then(() => { if (this.mirant === c) this.mirant = null; if (this.onChange) this.onChange(); });
       return this.checked;
     },
 
@@ -129,6 +132,9 @@
     say(text, queue = true) {
       if (!text) return;
       text = speakable(text);
+      // app: mentre encara es mira quin motor té la veu (en obrir l'app), s'espera; si no, la primera frase anava
+      // al motor del mòbil, que no té el basc o el gallec, i no se sentia
+      if (IS_NATIVE && this.mirant) { const c = this.mirant, g = this.gen; c.then(() => { if (g === this.gen) this.say(text, queue); }); return; }
       if (IS_NATIVE) {
         const lang = this.nativeLang || 'es-ES';
         if (this.engine && KN) { KN.speakLoud({ text, lang, rate: 1.0, queue, engine: this.engine.id }).catch(() => {}); return; }
@@ -145,7 +151,9 @@
       } catch {}
     },
 
+    gen: 0,
     stop() {
+      this.gen++;
       if (IS_NATIVE) { if (TTS) TTS.stop().catch(() => {}); if (KN) KN.stopLoud().catch(() => {}); return; }
       try { speechSynthesis.cancel(); } catch {}
     },
