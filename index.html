@@ -277,14 +277,28 @@
 })();
 </script>
 <script>
-// App d'Android (Capacitor 8 sense empaquetador): els complements natius s'obtenen amb registerPlugin;
-// Capacitor.Plugins.X només és un objecte buit. A la web torna null.
+// App d'Android (Capacitor 8 sense empaquetador): la web no porta @capacitor/core, així que no hi ha
+// Capacitor.registerPlugin i Capacitor.Plugins.X és buit. Cada complement es fa a partir de la llista de mètodes
+// que dona l'app (Capacitor.PluginHeaders), com fa @capacitor/core. A la web (o si no hi és) torna null.
 window.natiu = (() => {
   const CAP = window.Capacitor, nat = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform()), fets = {};
+  const fes = nom => {
+    const h = (CAP.PluginHeaders || []).find(x => x.name === nom);
+    if (!h) return null;
+    const p = {};
+    for (const m of h.methods) p[m.name] = m.rtype === 'promise'
+      ? (o = {}) => CAP.nativePromise(nom, m.name, o)
+      : (o, cb) => CAP.nativeCallback(nom, m.name, o, cb);
+    p.addListener = (eventName, cb) => {
+      const callbackId = CAP.nativeCallback(nom, 'addListener', { eventName }, cb);
+      return Promise.resolve({ remove: () => CAP.nativePromise(nom, 'removeListener', { eventName, callbackId }) });
+    };
+    return p;
+  };
   return nom => {
     if (!nat) return null;
-    if (!(nom in fets)) fets[nom] = CAP.registerPlugin ? CAP.registerPlugin(nom) : (CAP.Plugins || {})[nom];
-    return fets[nom] || null;
+    if (!(nom in fets)) fets[nom] = fes(nom);
+    return fets[nom];
   };
 })();
 </script>
@@ -492,7 +506,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.15';
+const VERSIO = '5.16';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles

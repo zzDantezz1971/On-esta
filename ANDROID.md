@@ -20,8 +20,10 @@ Els canvis del dia a dia es fan a la web; per treure una versió nova a Google P
 ## Complements natius des de la web (important)
 
 - La web no passa per cap empaquetador, i amb Capacitor 8 `Capacitor.Plugins.X` és un objecte **buit**: cridar-hi un
-  mètode fallava (`KN.setBars is not a function`) i l'app es quedava en blanc. Els complements s'obtenen amb
-  `natiu('Nom')` (a `index.html`, fa `Capacitor.registerPlugin('Nom')`); a la web torna `null`.
+  mètode fallava (`KN.setBars is not a function`) i l'app es quedava en blanc. Tampoc hi ha
+  `Capacitor.registerPlugin` (és de `@capacitor/core`, que la web no porta). Els complements s'obtenen amb
+  `natiu('Nom')` (a `index.html`): fa els mètodes a partir de `Capacitor.PluginHeaders` amb `nativePromise` i
+  `nativeCallback`, com `@capacitor/core`; a la web torna `null`.
 - Dins de l'app, si alguna cosa falla en carregar, surt un requadre vermell amb l'error i la versió del WebView
   (només a `https://localhost`, és a dir, a l'app).
 
