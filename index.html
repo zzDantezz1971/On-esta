@@ -457,11 +457,18 @@
 
 <script>
 {
-const VERSIO = '5.11';
+const VERSIO = '5.12';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
 function retalla(hist) { let n = 0; return hist.filter(h => h.bloq || ++n <= MAX_HIST); }
+// Passa la posició actual a l'historial, menys si ve d'una bloquejada que encara hi és (no es repeteix)
+function aHistorial(m) {
+  const p = m.pos; if (!p) return;
+  if (p.deBloq && m.hist.some(h => h.bloq && h.lat === p.lat && h.lng === p.lng)) return;
+  delete p.deBloq;
+  m.hist.unshift(p); m.hist = retalla(m.hist);
+}
 const $ = id => document.getElementById(id);
 const usuariAntic = !!localStorage.getItem(KEY);
 
@@ -984,7 +991,7 @@ function guardar() {
     if (denegat) { msg(t('denegat'), 'bad'); return; }
     if (!millor) { msg(t('noUbicacio'), 'bad'); return; }
     const m = actual();
-    if (m.pos) { m.hist.unshift(m.pos); m.hist = retalla(m.hist); }
+    aHistorial(m);
     m.pos = millor; desar(); pintar();
     centra([millor.lat, millor.lng], 18);
     if (navigator.vibrate) navigator.vibrate(millor.acc > LIMIT_ACC ? [80,80,80] : 60);
@@ -1092,7 +1099,7 @@ function surtManual() {
 function confirmaManual() {
   const ll = map.containerPointToLatLng([map.getSize().x / 2, puntMira()]);
   const m = actual();
-  if (m.pos) { m.hist.unshift(m.pos); m.hist = retalla(m.hist); }
+  aHistorial(m);
   m.pos = { lat:ll.lat, lng:ll.lng, acc:0, t:Date.now(), manual:true };
   desar(); surtManual(); msg(t('posDesada'));
   if (navigator.vibrate) navigator.vibrate(60);
@@ -1115,7 +1122,7 @@ $('netejaR').onclick = async () => {
   const m = actual();
   if (!m.pos) { msg(t('resEsborrar')); return; }
   if (!await pregunta(t('esborrarT'), t('esborrarP', { v:etiqueta(m) }), t('esborra'))) return;
-  m.hist.unshift(m.pos); m.hist = retalla(m.hist);
+  aHistorial(m);
   m.pos = null; m.nota = ''; m.foto = null;
   desar(); pintar(); msg(t('posEsborrada'));
 };
@@ -1251,7 +1258,7 @@ async function aplicaCotxe() {
     const m = D.marques.find(x => x.id === ev.vehicle); if (!m) continue;
     if (ev.type === 'clear' && m.pos && m.pos.t < ev.t) {
       fets[ev.id] = { pos:m.pos, nota:m.nota, foto:m.foto };
-      m.hist.unshift(m.pos); m.hist = retalla(m.hist);
+      aHistorial(m);
       m.pos = null; m.nota = ''; m.foto = null; avis = 'autoFet';
     } else if (ev.type === 'undo' && fets[ev.ref] && !m.pos) {
       const f = fets[ev.ref];
@@ -1359,12 +1366,11 @@ $('hist').onclick = e => {
     if (rutaOn) aturaRuta();
     const i = +b.dataset.rest, h = m.hist[i];
     // una bloquejada es queda a l'historial: se'n fa una còpia amb l'hora d'ara
-    const nova = h.bloq ? { ...h, t:Date.now() } : h;
+    const nova = h.bloq ? { ...h, t:Date.now(), deBloq:true } : h;
     if (!nova.t) nova.t = Date.now();
     delete nova.bloq;
     if (!h.bloq) m.hist.splice(i, 1);
-    if (m.pos) m.hist.unshift(m.pos);
-    m.hist = retalla(m.hist);
+    aHistorial(m);
     m.pos = nova; desar(); obert = false; pintar(); centra([h.lat, h.lng], 18); msg(t('posRecuperada'));
   }
 };

@@ -1,5 +1,25 @@
 [
   {
+    "id": 43,
+    "v": "5.12",
+    "data": "2026-12-16T22:36:54Z",
+    "ca": [
+      "Una posició recuperada d'una de bloquejada ja no es repeteix a l'historial en esborrar-la o desar-ne una altra"
+    ],
+    "es": [
+      "Una posición recuperada de una bloqueada ya no se repite en el historial al borrarla o guardar otra"
+    ],
+    "en": [
+      "A location restored from a locked one is no longer repeated in the history when you delete it or save another"
+    ],
+    "gl": [
+      "Unha posición recuperada dunha bloqueada xa non se repite no historial ao borrala ou gardar outra"
+    ],
+    "eu": [
+      "Blokeatutako batetik berreskuratutako kokapena ez da historian errepikatzen ezabatzean edo beste bat gordetzean"
+    ]
+  },
+  {
     "id": 42,
     "v": "5.11",
     "data": "2026-12-16T22:29:16Z",
