@@ -276,6 +276,18 @@
   window.addEventListener('unhandledrejection', e => mostra('Promesa: ' + (e.reason && (e.reason.message || e.reason))));
 })();
 </script>
+<script>
+// App d'Android (Capacitor 8 sense empaquetador): els complements natius s'obtenen amb registerPlugin;
+// Capacitor.Plugins.X només és un objecte buit. A la web torna null.
+window.natiu = (() => {
+  const CAP = window.Capacitor, nat = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform()), fets = {};
+  return nom => {
+    if (!nat) return null;
+    if (!(nom in fets)) fets[nom] = CAP.registerPlugin ? CAP.registerPlugin(nom) : (CAP.Plugins || {})[nom];
+    return fets[nom] || null;
+  };
+})();
+</script>
 <script src="leaflet/leaflet.js"></script>
 <script src="i18n.js"></script>
 <script src="veu.js"></script>
@@ -480,7 +492,7 @@
 
 <script>
 {
-const VERSIO = '5.14';
+const VERSIO = '5.15';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -598,8 +610,8 @@ function aplicaTema() {
   document.querySelector('meta[name=theme-color]').content = f ? '#111827' : '#ffffff';
   if (mapaLlest) posaMapa(D.mapa);
   // app: color de les barres del sistema (a dalt i a baix) segons el tema
-  const KN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.KasaNative;
-  if (KN && Capacitor.isNativePlatform()) KN.setBars({ light:!f, color:f ? '#111827' : '#ffffff' }).catch(() => {});
+  const KN = natiu('KasaNative');
+  if (KN) KN.setBars({ light:!f, color:f ? '#111827' : '#ffffff' }).catch(() => {});
 }
 mqFosc.addEventListener && mqFosc.addEventListener('change', aplicaTema);
 aplicaTema();
@@ -970,7 +982,7 @@ function veuLang() { return Veu.want === LANG ? Veu.lang : LANG; }
 function enVeu(fn) { const keep = LANG; LANG = veuLang(); try { return fn(); } finally { LANG = keep; } }
 function parlaV(fn) { if (D.veu === false) return; Veu.say(enVeu(fn)); }
 // app d'Android (Capacitor): complements natius; a la web, null
-const NAT = (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) ? (Capacitor.Plugins || {}) : null;
+const NAT = natiu('KasaNative') ? { KeepAwake:natiu('KeepAwake'), Share:natiu('Share') } : null;
 // pantalla encesa durant la ruta
 let wl = null;
 async function desperta() {

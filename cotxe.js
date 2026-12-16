@@ -11,7 +11,7 @@
 window.Cotxe = (() => {
   const CAP = window.Capacitor;
   const native = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
-  const P = native ? (CAP.Plugins || {}).OnEstaCotxe : null;
+  const P = native ? window.natiu('OnEstaCotxe') : null;
   const ok = !!P;
   return {
     available: ok,

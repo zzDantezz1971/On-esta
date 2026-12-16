@@ -1,5 +1,25 @@
 [
   {
+    "id": 46,
+    "v": "5.15",
+    "data": "2026-12-16T23:19:20Z",
+    "ca": [
+      "App d'Android: ja s'obre bé (abans es quedava en blanc)"
+    ],
+    "es": [
+      "App de Android: ya se abre bien (antes se quedaba en blanco)"
+    ],
+    "en": [
+      "Android app: it now opens properly (it used to stay blank)"
+    ],
+    "gl": [
+      "App de Android: xa se abre ben (antes quedaba en branco)"
+    ],
+    "eu": [
+      "Android aplikazioa: ondo irekitzen da orain (lehen zuri geratzen zen)"
+    ]
+  },
+  {
     "id": 45,
     "v": "5.14",
     "data": "2026-12-16T23:00:58Z",

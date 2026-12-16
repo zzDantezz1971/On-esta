@@ -12,9 +12,8 @@
 (function () {
   const CAP = window.Capacitor;
   const IS_NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
-  const P = (CAP && CAP.Plugins) || {};
-  const KN = P.KasaNative;           // complement propi (Java), el mateix de Kasa Fit
-  const TTS = P.TextToSpeech;        // @capacitor-community/text-to-speech
+  const KN = window.natiu('KasaNative');     // complement propi (Java), el mateix de Kasa Fit
+  const TTS = window.natiu('TextToSpeech');  // @capacitor-community/text-to-speech
   const VOICE_CODE = { ca:'ca-ES', es:'es-ES', en:'en-GB', gl:'gl-ES', eu:'eu-ES' };
   const AHO_PKG = 'com.aholab.ahottsandroid';
   const AHO_PLAY = 'https://play.google.com/store/apps/details?id=' + AHO_PKG;
