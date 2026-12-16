@@ -439,7 +439,7 @@
 
 <script>
 {
-const VERSIO = '5.3';
+const VERSIO = '5.4';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -557,9 +557,8 @@ aplicaTema();
 // ---------- mapa ----------
 const map = L.map('map', { zoomControl:false, attributionControl:true }).setView([41.39, 2.17], 15);
 const MAPES = {
-  osm: { n:'estandard', d:'estandardD', u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', f:'saturate(.6) brightness(1.1) contrast(.85)',
-         ff:'invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.45)' },
-  sat: { n:'satelit', d:'satelitD', u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', f:'', ff:'brightness(.9)', a:'© Esri', z:19 }
+  osm: { n:'estandard', d:'estandardD', u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', f:'saturate(.6) brightness(1.1) contrast(.85)' },
+  sat: { n:'satelit', d:'satelitD', u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', f:'', a:'© Esri', z:19 }
 };
 let capa = null, capaU = null;
 function posaMapa(k) {
@@ -569,7 +568,8 @@ function posaMapa(k) {
     capa = L.tileLayer(c.u, { maxNativeZoom:c.z || 19, maxZoom:20, attribution:c.a || '© OpenStreetMap' }).addTo(map);
     capaU = c.u;
   }
-  capa.getContainer().style.filter = esFosc() ? c.ff : c.f;
+  // el mapa es veu igual en mode clar i fosc (només canvia la resta de l'app)
+  capa.getContainer().style.filter = c.f;
 }
 posaMapa(D.mapa);
 mapaLlest = true;

@@ -1,5 +1,25 @@
 [
   {
+    "id": 35,
+    "v": "5.4",
+    "data": "2026-12-16T00:04:26Z",
+    "ca": [
+      "En mode fosc el mapa es manté amb els colors normals"
+    ],
+    "es": [
+      "En modo oscuro el mapa mantiene sus colores normales"
+    ],
+    "en": [
+      "In dark mode the map keeps its normal colours"
+    ],
+    "gl": [
+      "No modo escuro o mapa mantén as súas cores normais"
+    ],
+    "eu": [
+      "Modu ilunean mapak ohiko koloreak mantentzen ditu"
+    ]
+  },
+  {
     "id": 34,
     "v": "5.3",
     "data": "2026-12-16T00:02:26Z",
