@@ -457,7 +457,7 @@
 
 <script>
 {
-const VERSIO = '5.12';
+const VERSIO = '5.13';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1032,9 +1032,10 @@ $('chips').onclick = e => {
   if (b.dataset.id === D.sel) { obreCfg(actual()); return; }
   selecciona(b.dataset.id);
 };
-$('grab').onclick = () => { obert = !obert; pintar(); if (obert) setTimeout(() => $('more').scrollIntoView({ behavior:'smooth', block:'start' }), 50); };
+// en obrir o tancar les opcions, el panell es veu des de dalt (nom, adreça i distància)
+$('grab').onclick = () => { obert = !obert; pintar(); $('sheet').scrollTop = 0; };
 $('reanom').onclick = () => obreCfg(actual());
-$('bMini').onclick = () => { D.mini = !D.mini; desar(); pintar(); };
+$('bMini').onclick = () => { D.mini = !D.mini; desar(); pintar(); $('sheet').scrollTop = 0; };
 
 // ---------- configuració del vehicle ----------
 let cfgM = null, cfgT = 'cotxe', cfgC = '';

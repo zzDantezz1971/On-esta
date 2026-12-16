@@ -1,5 +1,25 @@
 [
   {
+    "id": 44,
+    "v": "5.13",
+    "data": "2026-12-16T22:41:58Z",
+    "ca": [
+      "En obrir el panell es veu des de dalt: nom, adreça i distància"
+    ],
+    "es": [
+      "Al abrir el panel se ve desde arriba: nombre, dirección y distancia"
+    ],
+    "en": [
+      "Opening the panel shows it from the top: name, address and distance"
+    ],
+    "gl": [
+      "Ao abrir o panel vese desde arriba: nome, enderezo e distancia"
+    ],
+    "eu": [
+      "Panela irekitzean goitik ikusten da: izena, helbidea eta distantzia"
+    ]
+  },
+  {
     "id": 43,
     "v": "5.12",
     "data": "2026-12-16T22:36:54Z",
