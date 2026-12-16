@@ -1,5 +1,25 @@
 [
   {
+    "id": 34,
+    "v": "5.3",
+    "data": "2026-12-16T00:02:26Z",
+    "ca": [
+      "Idiomes ordenats: català, euskara, galego, castellano i English"
+    ],
+    "es": [
+      "Idiomas ordenados: català, euskara, galego, castellano e English"
+    ],
+    "en": [
+      "Languages reordered: català, euskara, galego, castellano and English"
+    ],
+    "gl": [
+      "Idiomas ordenados: català, euskara, galego, castellano e English"
+    ],
+    "eu": [
+      "Hizkuntzak ordenatuta: català, euskara, galego, castellano eta English"
+    ]
+  },
+  {
     "id": 33,
     "v": "5.2",
     "data": "2026-12-15T23:33:24Z",

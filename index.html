@@ -439,14 +439,14 @@
 
 <script>
 {
-const VERSIO = '5.2';
+const VERSIO = '5.3';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
 const usuariAntic = !!localStorage.getItem(KEY);
 
 // ---------- idiomes ----------
-const IDIOMES = ['ca', 'es', 'en', 'gl', 'eu'];
+const IDIOMES = ['ca', 'eu', 'gl', 'es', 'en'];
 const LOCALE = { ca:'ca-ES', es:'es-ES', en:'en-GB', gl:'gl-ES', eu:'eu-ES' };
 function idiomaInicial() {
   for (const l of navigator.languages || [navigator.language || 'ca']) { const c = String(l).slice(0, 2).toLowerCase(); if (IDIOMES.includes(c)) return c; }
