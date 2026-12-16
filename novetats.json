@@ -1,5 +1,25 @@
 [
   {
+    "id": 45,
+    "v": "5.14",
+    "data": "2026-12-16T23:00:58Z",
+    "ca": [
+      "Icona nova, com la de les altres apps Kasa: teulada, P i «Parking»"
+    ],
+    "es": [
+      "Icono nuevo, como el de las otras apps Kasa: tejado, P y «Parking»"
+    ],
+    "en": [
+      "New icon, like the other Kasa apps: roof, P and “Parking”"
+    ],
+    "gl": [
+      "Icona nova, coma a das outras apps Kasa: tellado, P e «Parking»"
+    ],
+    "eu": [
+      "Ikono berria, beste Kasa aplikazioena bezala: teilatua, P eta «Parking»"
+    ]
+  },
+  {
     "id": 44,
     "v": "5.13",
     "data": "2026-12-16T22:41:58Z",
