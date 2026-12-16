@@ -1,5 +1,25 @@
 [
   {
+    "id": 42,
+    "v": "5.11",
+    "data": "2026-12-16T22:29:16Z",
+    "ca": [
+      "El cadenat de l'historial ocupa el lloc del botó del mapa, i les fletxes de dalt del panell estan més separades de la vora"
+    ],
+    "es": [
+      "El candado del historial ocupa el sitio del botón del mapa, y las flechas de arriba del panel están más separadas del borde"
+    ],
+    "en": [
+      "The history padlock takes the place of the map button, and the arrows at the top of the panel sit further from the edge"
+    ],
+    "gl": [
+      "O cadeado do historial ocupa o sitio do botón do mapa, e as frechas de enriba do panel están máis separadas do bordo"
+    ],
+    "eu": [
+      "Historiako giltzarrapoak maparen botoiaren lekua hartzen du, eta panelaren goiko geziak ertzetik urrunago daude"
+    ]
+  },
+  {
     "id": 41,
     "v": "5.10",
     "data": "2026-12-16T22:23:52Z",
