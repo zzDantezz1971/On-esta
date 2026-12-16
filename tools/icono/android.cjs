@@ -8,7 +8,7 @@ const BG = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offse
 const svg = (k, amb = true, dib = true) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${BG}${amb ? '<rect width="512" height="512" fill="url(#g)"/>' : ''}` +
   (dib ? `<g transform="translate(256 256) scale(${k}) translate(-256 -256)">${art}</g>` : '') + '</svg>';
 // mida del dibuix a la icona adaptable (es pot passar com a argument per provar)
-const KFG = Number(process.argv[2]) || 0.78;
+const KFG = Number(process.argv[2]) || 0.86;
 const RES = path.join(__dirname, '../../android/app/src/main/res');
 const DENS = { ldpi: 36, mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 (async () => {
