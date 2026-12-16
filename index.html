@@ -116,9 +116,13 @@
   .lnk { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; min-height:44px; padding:0 13px; font-weight:600; font-size:14px; display:inline-flex; align-items:center; gap:7px; }
   .lnk.danger { color:var(--bad); }
   .hist { list-style:none; padding:0; }
-  .hist li { display:flex; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .hist li { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
   .hist li:last-child { border-bottom:0; }
-  .hist li div { flex:1; }
+  .hist li div { flex:1; min-width:0; }
+  .hist .hnom { border:0; background:none; padding:0; text-align:left; font:inherit; color:inherit; display:flex; align-items:center; gap:6px; flex:1 1 100%; min-width:0; font-weight:600; }
+  .hist .hnom b, .hist .hnom span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hist .hnom svg.i { width:15px; height:15px; color:var(--mut); flex:none; }
+  .hist .hin { flex:1 1 100%; min-width:0; font:inherit; font-weight:600; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
   .hist .lnk { padding:0 11px; }
   .hist .sub { margin:0; }
   .empty { color:var(--mut); font-size:13.5px; }
@@ -280,6 +284,7 @@
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-bt" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
 </svg>
 
@@ -439,7 +444,7 @@
 
 <script>
 {
-const VERSIO = '5.5';
+const VERSIO = '5.6';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 const $ = id => document.getElementById(id);
@@ -652,7 +657,7 @@ async function adreca(p) {
 }
 
 // ---------- pintar panell ----------
-let obert = false;
+let obert = false, editHist = -1;
 function pintar() {
   const m = actual(), p = m.pos;
   $('chips').innerHTML = D.marques.map(x =>
@@ -660,7 +665,7 @@ function pintar() {
     + `<button class="chip add" id="afegir" aria-label="${esc(t('nouVehicle'))}">${ico('plus')}</button>`;
   $('nom').innerHTML = `<span class="nm">${esc(etiqueta(m))}</span><span class="tico">${ico(m.tipus)}${colorOk(m.color) ? `<span class="sw" style="background:${fons(m.color)}"></span>` : ''}</span>` + (teMat(m.tipus) && m.mat ? `<span class="plate">${esc(m.mat)}</span>` : '')
     ;
-  $('adr').textContent = p ? (p.adr || t('buscantAdreca')) : '';
+  $('adr').textContent = p ? [p.nom, p.adr || t('buscantAdreca')].filter(Boolean).join(' · ') : '';
   $('adr').hidden = !p;
   $('sub').textContent = subtext(p);
   $('bMarcaI').setAttribute('href', '#i-' + m.tipus);
@@ -682,12 +687,19 @@ function pintar() {
   $('img').alt = t('fotoAlt');
   $('trFoto').hidden = !m.foto;
   $('fotoTxt').textContent = m.foto ? t('canviaFoto') : t('afegeixFoto');
-  $('hist').innerHTML = m.hist.length ? m.hist.map((h, i) => `
-    <li><div>${esc(data(h.t))}<p class="sub">${esc(h.adr || (h.manual ? t('situadaMa') : '±' + Math.round(h.acc) + ' m'))}</p></div>
+  const escrit = $('hin') ? $('hin').value : null;
+  $('hist').innerHTML = m.hist.length ? m.hist.map((h, i) => {
+    const lloc = h.adr || (h.manual ? t('situadaMa') : '±' + Math.round(h.acc) + ' m');
+    const cap = i === editHist
+      ? `<input class="hin" id="hin" maxlength="40" value="${esc(escrit ?? h.nom ?? '')}" placeholder="${esc(t('nomLlocEx'))}" aria-label="${esc(t('nomLloc'))}" enterkeyhint="done">`
+      : `<button class="hnom" data-nom="${i}" aria-label="${esc(t('nomLloc'))}">${h.nom ? `<b>${esc(h.nom)}</b>` : `<span>${esc(data(h.t))}</span>`}${ico('edit')}</button>`;
+    return `
+    <li>${cap}<div><p class="sub">${esc(h.nom ? data(h.t) + ' · ' + lloc : lloc)}</p></div>
       <button class="lnk" data-veure="${i}" aria-label="${esc(t('mostraMapa'))}">${ico('pin')}</button>
       <button class="lnk" data-rest="${i}">${ico('undo')}${esc(t('recupera'))}</button>
-      <button class="lnk danger" data-del="${i}" aria-label="${esc(t('eliminaHist'))}">${ico('erase')}</button></li>`).join('')
+      <button class="lnk danger" data-del="${i}" aria-label="${esc(t('eliminaHist'))}">${ico('erase')}</button></li>`; }).join('')
     : `<li class="empty">${esc(t('historialBuit'))}</li>`;
+  if (escrit !== null && $('hin')) $('hin').focus();
   $('more').hidden = !obert;
   $('grab').classList.toggle('obert', obert);
   document.body.classList.toggle('ruta', rutaOn);
@@ -1304,7 +1316,10 @@ $('bMarca').onclick = () => { const p = actual().pos; if (p) centra([p.lat, p.ln
 $('hist').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const m = actual();
-  if (b.dataset.veure !== undefined) {
+  if (b.dataset.nom !== undefined) {
+    editHist = +b.dataset.nom; pintar();
+    const inp = $('hin'); inp.focus(); inp.select();
+  } else if (b.dataset.veure !== undefined) {
     const h = m.hist[+b.dataset.veure];
     obert = false; pintar(); centra([h.lat, h.lng], 18);
     const tmp = L.circleMarker([h.lat, h.lng], { radius:9, color:'#fff', weight:3, fillColor:'#64748b', fillOpacity:1 }).addTo(map);
@@ -1319,6 +1334,20 @@ $('hist').onclick = e => {
     m.pos = h; desar(); obert = false; pintar(); centra([h.lat, h.lng], 18); msg(t('posRecuperada'));
   }
 };
+// Nom d'una posició de l'historial: Intro o sortir del camp el desa; Esc el deixa com estava
+function desaNomHist(ok) {
+  const inp = $('hin'), h = actual().hist[editHist];
+  if (!inp || editHist < 0) return;
+  editHist = -1;
+  if (ok && h) { const v = inp.value.trim().slice(0, 40); if (v) h.nom = v; else delete h.nom; desar(); }
+  pintar();
+}
+$('hist').addEventListener('keydown', e => {
+  if (e.target.id !== 'hin') return;
+  if (e.key === 'Enter') { e.preventDefault(); desaNomHist(true); }
+  else if (e.key === 'Escape') desaNomHist(false);
+});
+$('hist').addEventListener('focusout', e => { if (e.target.id === 'hin') desaNomHist(true); });
 setInterval(() => { if (!manual) $('sub').textContent = subtext(actual().pos); }, 30000);
 
 aplicaIdioma();

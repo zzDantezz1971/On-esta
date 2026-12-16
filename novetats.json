@@ -1,5 +1,25 @@
 [
   {
+    "id": 37,
+    "v": "5.6",
+    "data": "2026-12-16T20:16:46Z",
+    "ca": [
+      "Pots posar nom a les posicions de l'historial: toca la data (o el llapis)"
+    ],
+    "es": [
+      "Puedes poner nombre a las posiciones del historial: toca la fecha (o el lápiz)"
+    ],
+    "en": [
+      "You can name the locations in your history: tap the date (or the pencil)"
+    ],
+    "gl": [
+      "Podes poñerlles nome ás posicións do historial: toca a data (ou o lapis)"
+    ],
+    "eu": [
+      "Historiako kokapenei izena jar diezaiekezu: ukitu data (edo arkatza)"
+    ]
+  },
+  {
     "id": 36,
     "v": "5.5",
     "data": "2026-12-16T11:51:22Z",
