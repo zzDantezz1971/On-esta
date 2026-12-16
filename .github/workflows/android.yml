@@ -30,6 +30,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # guarda Gradle i les seves llibreries entre compilacions (més ràpid i menys descàrregues que poden fallar)
+          cache: gradle
       - run: npm ci
       - name: Versió
         # versionCode: ha de créixer a cada versió pujada (el número de compilació);
