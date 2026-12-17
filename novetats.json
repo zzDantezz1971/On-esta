@@ -1,5 +1,25 @@
 [
   {
+    "id": 56,
+    "v": "5.25",
+    "data": "2026-12-17T20:05:28Z",
+    "ca": [
+      "App d'Android: en baixar del cotxe (es desconnecta el Bluetooth), et pregunta si vols desar on has aparcat"
+    ],
+    "es": [
+      "App de Android: al bajar del coche (se desconecta el Bluetooth), te pregunta si quieres guardar dónde has aparcado"
+    ],
+    "en": [
+      "Android app: when you get out of the car (Bluetooth disconnects), it asks if you want to save where you parked"
+    ],
+    "gl": [
+      "App de Android: ao baixar do coche (desconéctase o Bluetooth), pregúntache se queres gardar onde aparcaches"
+    ],
+    "eu": [
+      "Android aplikazioa: autotik jaistean (Bluetootha deskonektatzen da), non aparkatu duzun gorde nahi duzun galdetzen dizu"
+    ]
+  },
+  {
     "id": 55,
     "v": "5.24",
     "data": "2026-12-17T19:41:51Z",

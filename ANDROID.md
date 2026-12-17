@@ -104,3 +104,9 @@ Provar també «Desfés» abans i després d'obrir l'app.
 - En esborrar la posició amb l'app tancada (Bluetooth del cotxe), `CotxeReceiver` crida `ZonaPlugin.anullaVehicle`.
 - Permisos: `SCHEDULE_EXACT_ALARM` (l'usuari el dona; Google Play l'accepta) i `RECEIVE_BOOT_COMPLETED`.
 
+## «Has aparcat?» en desconnectar-se del cotxe
+- `CotxeReceiver` també rep `ACL_DISCONNECTED` (és a la llista d'excepcions, arriba amb l'app tancada). Si la
+  configuració té `ask` i el vehicle no té posició, notificació amb «Desa» → `onesta://guardar?v=<vehicle>&t=<ms>`.
+- `MainActivity.drecera` passa `v` i `t` a la web: selecciona el vehicle i desa; si han passat 3 min o més, avisa.
+- No es llegeix la ubicació amb l'app tancada (caldria «Ubicació tot el temps»): la desa l'app en obrir-se.
+

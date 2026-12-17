@@ -23,10 +23,13 @@ import java.util.UUID;
 public class CotxeReceiver extends BroadcastReceiver {
 
     static final String CANAL = "esborrat_auto";
+    static final String CANAL_DESA = "desar_auto";
 
     @Override
     public void onReceive(Context c, Intent in) {
-        if (!BluetoothDevice.ACTION_ACL_CONNECTED.equals(in.getAction())) return;
+        boolean connecta = BluetoothDevice.ACTION_ACL_CONNECTED.equals(in.getAction());
+        boolean desconnecta = BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(in.getAction());
+        if (!connecta && !desconnecta) return;
         BluetoothDevice dev = Build.VERSION.SDK_INT >= 33
             ? in.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class)
             : in.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
@@ -36,9 +39,10 @@ public class CotxeReceiver extends BroadcastReceiver {
 
         JSONObject cfg;
         try { cfg = new JSONObject(CotxePlugin.prefs(c).getString(CotxePlugin.K_CONFIG, "{}")); } catch (Exception e) { return; }
-        if (!cfg.optBoolean("enabled", false)) return;
         JSONArray ds = cfg.optJSONArray("devices");
         if (ds == null) return;
+        if (desconnecta) { if (cfg.optBoolean("ask", false)) pregunta(c, cfg, ds, mac); return; }
+        if (!cfg.optBoolean("enabled", false)) return;
 
         boolean algun = false;
         for (int i = 0; i < ds.length(); i++) {
@@ -57,6 +61,37 @@ public class CotxeReceiver extends BroadcastReceiver {
             algun = true;
         }
         if (algun) CotxePlugin.avisa();
+    }
+
+    /**
+     * El mòbil s'ha desconnectat del cotxe (has aparcat): si el vehicle no té posició, notificació «Has aparcat?»;
+     * en tocar-la s'obre l'app i desa la posició d'aquell vehicle (onesta://guardar?v=…&t=…). No es mira la ubicació
+     * amb l'app tancada: la desa l'app en obrir-se. Al cap de 15 min la notificació desapareix (ja no hi seràs a prop).
+     */
+    private void pregunta(Context c, JSONObject cfg, JSONArray ds, String mac) {
+        for (int i = 0; i < ds.length(); i++) {
+            JSONObject d = ds.optJSONObject(i);
+            if (d == null || !mac.equalsIgnoreCase(d.optString("mac")) || d.optBoolean("hasPos", false)) continue;
+            String vehicle = d.optString("vehicle");
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26 && nm != null && nm.getNotificationChannel(CANAL_DESA) == null)
+                nm.createNotificationChannel(new NotificationChannel(CANAL_DESA, cfg.optString("askChannel", "On està?"), NotificationManager.IMPORTANCE_HIGH));
+            int notifId = ("desa" + vehicle).hashCode();
+            android.net.Uri u = android.net.Uri.parse("onesta://guardar").buildUpon()
+                .appendQueryParameter("v", vehicle).appendQueryParameter("t", String.valueOf(System.currentTimeMillis())).build();
+            Intent obre = new Intent(Intent.ACTION_VIEW, u).setPackage(c.getPackageName());
+            PendingIntent pi = PendingIntent.getActivity(c, notifId, obre, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            NotificationCompat.Builder b = new NotificationCompat.Builder(c, CANAL_DESA)
+                .setSmallIcon(R.drawable.ic_stat_onesta)
+                .setContentTitle(d.optString("askTitle"))
+                .setContentText(d.optString("askBody"))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setTimeoutAfter(15 * 60 * 1000)
+                .setContentIntent(pi)
+                .addAction(0, cfg.optString("askBtn", "Desa"), pi);
+            try { NotificationManagerCompat.from(c).notify(notifId, b.build()); } catch (SecurityException ignored) {}
+        }
     }
 
     private void notifica(Context c, JSONObject cfg, JSONObject d, String evId, String vehicle) {

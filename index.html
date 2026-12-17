@@ -370,6 +370,7 @@ window.natiu = (() => {
     <div><div class="lbl" data-i="autoTitol"></div>
       <div class="list">
         <button class="li" id="sAuto"><svg class="i"><use href="#i-bt"/></svg><span><b data-i="autoEsb"></b><small id="sAutoE"></small></span><span class="sw2" id="sAutoSw"></span></button>
+        <button class="li" id="sDesa"><svg class="i"><use href="#i-pinplus"/></svg><span><b data-i="autoDesa"></b><small id="sDesaE"></small></span><span class="sw2" id="sDesaSw"></span></button>
         <div id="sAutoL"></div>
       </div></div>
     <div><div class="lbl" data-i="aplicacio"></div>
@@ -523,7 +524,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.24';
+const VERSIO = '5.25';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1047,7 +1048,7 @@ async function comparteix() {
 
 // ---------- desar (afinant la precisió) ----------
 let desant = false;
-function guardar() {
+function guardar(tard) {
   if (desant) return;
   if (!navigator.geolocation) { msg(t('noGeo'), 'bad'); return; }
   desant = true; $('pri').disabled = true;
@@ -1064,6 +1065,8 @@ function guardar() {
     centra([millor.lat, millor.lng], 18);
     if (navigator.vibrate) navigator.vibrate(millor.acc > LIMIT_ACC ? [80,80,80] : 60);
     msg(millor.acc > LIMIT_ACC ? '' : t('posDesada'));
+    // des de «Has aparcat?» molta estona després de baixar del cotxe: potser ja no hi ets a prop
+    if (tard >= 3) msg(t('desadaTard', { n:tard }), 'bad');
   };
   w = navigator.geolocation.watchPosition(pos => {
     const c = pos.coords;
@@ -1410,7 +1413,10 @@ function syncCotxe() {
   clearTimeout(syncT);
   syncT = setTimeout(() => Cotxe.config({
     enabled: !!D.autoEsb, channel: t('canalAuto'), undo: t('desfes'),
-    devices: D.marques.filter(m => m.bt && m.bt.mac).map(m => ({ mac:m.bt.mac, vehicle:m.id, hasPos:!!m.pos, title:t('notEsbT', { v:etiqueta(m) }), body:t('notEsbP') })),
+    // «Has aparcat?» en desconnectar-se del cotxe
+    ask: !!D.autoDesa, askChannel: t('canalDesa'), askBtn: t('desa'),
+    devices: D.marques.filter(m => m.bt && m.bt.mac).map(m => ({ mac:m.bt.mac, vehicle:m.id, hasPos:!!m.pos, title:t('notEsbT', { v:etiqueta(m) }), body:t('notEsbP'),
+      askTitle:t('notDesT', { v:etiqueta(m) }), askBody:t('notDesP') })),
   }).catch(() => {}), 300);
 }
 async function aplicaCotxe() {
@@ -1438,10 +1444,12 @@ async function aplicaCotxe() {
   if (!manual) { pintar(); if (avis) msg(t(avis)); }
 }
 function pintaAuto() {
-  const av = Cotxe.available, on = av && !!D.autoEsb;
-  $('sAuto').classList.toggle('off', !av);
-  $('sAutoSw').classList.toggle('on', on);
+  const av = Cotxe.available, on = av && (!!D.autoEsb || !!D.autoDesa);
+  $('sAuto').classList.toggle('off', !av); $('sDesa').classList.toggle('off', !av);
+  $('sAutoSw').classList.toggle('on', av && !!D.autoEsb);
+  $('sDesaSw').classList.toggle('on', av && !!D.autoDesa);
   $('sAutoE').textContent = av ? t('autoEsbE') : t('nomesApp');
+  $('sDesaE').textContent = av ? t('autoDesaE') : t('nomesApp');
   $('sAutoL').innerHTML = on ? D.marques.map(m => `<button class="li" data-bt="${esc(m.id)}">${ico(m.tipus)}<span><b>${esc(etiqueta(m))}</b>
     <small>${esc(m.bt ? t('btNom', { n:m.bt.nom }) : t('triaBt'))}</small></span><svg class="i ch"><use href="#i-chev"/></svg></button>`).join('') : '';
 }
@@ -1470,6 +1478,11 @@ $('sAuto').onclick = () => {
   D.autoEsb = !D.autoEsb; desar(); pintaAuto();
   // primera vegada: tria ja el Bluetooth del cotxe
   if (D.autoEsb && !D.marques.some(m => m.bt)) obreBt(D.marques.find(m => m.tipus === 'cotxe') || actual());
+};
+$('sDesa').onclick = () => {
+  if (!Cotxe.available) return;
+  D.autoDesa = !D.autoDesa; desar(); pintaAuto();
+  if (D.autoDesa && !D.marques.some(m => m.bt)) obreBt(D.marques.find(m => m.tipus === 'cotxe') || actual());
 };
 $('sAutoL').onclick = e => { const b = e.target.closest('[data-bt]'); if (b) obreBt(D.marques.find(m => m.id === b.dataset.bt)); };
 Cotxe.onEvent(() => aplicaCotxe());
@@ -1570,9 +1583,11 @@ enquadra();
 iniciarNav();
 
 // Accessos directes: ?a=guardar o ?a=veure
-const a = new URLSearchParams(location.search).get('a');
+const qs = new URLSearchParams(location.search), a = qs.get('a');
 history.replaceState(null, '', location.pathname);
-if (a === 'guardar') { if (!actual().pos) guardar(); }
+// «Has aparcat?» (en desconnectar-se del cotxe) diu de quin vehicle i quan
+if (qs.get('v') && D.marques.some(m => m.id === qs.get('v'))) { D.sel = qs.get('v'); desar(); pintar(); }
+if (a === 'guardar') { if (!actual().pos) guardar(qs.get('t') ? Math.floor((Date.now() - +qs.get('t')) / 60000) : 0); }
 if (a === 'veure') iniciaRuta();
 
 if ('serviceWorker' in navigator && !(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) {

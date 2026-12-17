@@ -70,6 +70,10 @@ public class MainActivity extends BridgeActivity {
         if (!"guardar".equals(a) && !"veure".equals(a)) return;
         if (getBridge() == null || getBridge().getWebView() == null) return;
         String url = getBridge().getLocalUrl() + "/?a=" + a;
+        // «Has aparcat?» (CotxeReceiver): quin vehicle i quan t'has desconnectat del cotxe
+        String v = u.getQueryParameter("v"), t = u.getQueryParameter("t");
+        if (v != null) url += "&v=" + Uri.encode(v);
+        if (t != null) url += "&t=" + Uri.encode(t);
         getBridge().getWebView().post(() -> getBridge().getWebView().loadUrl(url));
     }
 
