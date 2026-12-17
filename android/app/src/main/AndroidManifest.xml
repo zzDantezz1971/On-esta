@@ -46,6 +46,8 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_onesta" />
         </receiver>
+        <!-- «Desa» del widget sense obrir l'app: uns segons de GPS (DesaService) -->
+        <service android:name=".DesaService" android:exported="false" android:foregroundServiceType="location" />
         <!-- zona blava: avisos a una hora (i tornar-los a posar si el mòbil es reinicia): ZonaReceiver -->
         <receiver android:name=".ZonaReceiver" android:exported="false">
             <intent-filter>
@@ -78,6 +80,9 @@
     <!-- zona blava: l'avís a l'hora exacta (l'usuari ho permet a «Alarmes i recordatoris») i després de reiniciar -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- «Desa» del widget: servei en primer pla de ubicació, només uns segons i només quan es toca el botó -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- sense anuncis ni seguiment -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 

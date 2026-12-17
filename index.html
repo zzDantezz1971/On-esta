@@ -537,7 +537,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.31';
+const VERSIO = '5.32';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1211,15 +1211,13 @@ setInterval(() => {
 }, 30000);
 
 // ---------- widget de la pantalla d'inici (app d'Android) ----------
-// El widget mostra el vehicle triat: on és, a quina hora es va desar, la zona de pagament i un botó (Desa / Com hi arribo).
+// El widget (petit) mostra el nom del vehicle triat i dos botons: «Desa» (sense obrir l'app) i «Arribar» (obre la ruta).
 let wSig = null;
 function sincWidget() {
   const W = natiu('OnEstaWidget'); if (!W) return;
-  const m = actual(), p = m.pos, z = p && p.zb;
-  const avui = p && p.t && new Date(p.t).toDateString() === new Date().toDateString();
-  const sub = !p ? '' : [p.t ? t('wDesat', { h:avui ? hora(p.t) : data(p.t) }) : '', z && z.fi ? t('wZona', { h:hora(z.fi) }) : ''].filter(Boolean).join(' · ');
-  const d = { vehicle:m.id, nom:etiqueta(m), te:!!p, adr:p ? [p.nom, p.adr || t('buscantAdreca')].filter(Boolean).join(' · ') : '',
-    sub, buit:t('capPosicio'), desa:t('desaAqui'), ruta:t('comHiArribo') };
+  const m = actual();
+  const d = { vehicle:m.id, nom:etiqueta(m), desa:t('wDesa'), anar:t('wAnar'), desant:t('wDesant'), desada:t('wDesada'),
+    noUbicacio:t('noUbicacio'), noPermis:t('wPermis'), canal:t('desaAqui') };
   const sig = JSON.stringify(d);
   if (sig === wSig) return;
   wSig = sig;
@@ -1473,6 +1471,10 @@ async function aplicaCotxe() {
       fets[ev.id] = { pos:m.pos, nota:m.nota, foto:m.foto };
       aHistorial(m);
       m.pos = null; m.nota = ''; m.foto = null; avis = 'autoFet';
+    } else if (ev.type === 'save' && ev.lat != null && !(m.pos && m.pos.t >= ev.t)) {
+      // desada des del widget (sense obrir l'app): l'anterior passa a l'historial
+      aHistorial(m);
+      m.pos = { lat:ev.lat, lng:ev.lng, acc:ev.acc, t:ev.t }; m.nota = ''; m.foto = null; avis = 'posDesada';
     } else if (ev.type === 'undo' && fets[ev.ref] && !m.pos) {
       const f = fets[ev.ref];
       m.pos = f.pos; m.nota = f.nota || ''; m.foto = f.foto || null;

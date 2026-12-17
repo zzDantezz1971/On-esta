@@ -5,6 +5,6 @@
     <string name="sc_guardar">Gorde</string>
     <string name="sc_guardar_llarg">Gorde kokapena</string>
     <string name="sc_veure">Nola iritsi</string>
-    <string name="widget_desc">Ibilgailua non dagoen erakusten du eta posizioa ukitu batekin gordetzen du.</string>
-    <string name="widget_buit">Ez dago posiziorik gordeta</string>
+    <string name="widget_desc">Gorde posizioa aplikazioa ireki gabe, edo ireki ibilgailuraino joateko.</string>
+    <string name="widget_anar">Iritsi</string>
 </resources>

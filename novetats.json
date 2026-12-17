@@ -1,5 +1,25 @@
 [
   {
+    "id": 63,
+    "v": "5.32",
+    "data": "2026-12-17T22:02:27Z",
+    "ca": [
+      "Widget més petit: el nom del vehicle, «Desa» (desa la posició sense obrir l'app) i «Arribar» (obre la ruta)"
+    ],
+    "es": [
+      "Widget más pequeño: el nombre del vehículo, «Guardar» (guarda la posición sin abrir la app) y «Llegar» (abre la ruta)"
+    ],
+    "en": [
+      "Smaller widget: the vehicle's name, “Save” (saves the position without opening the app) and “Go there” (opens the route)"
+    ],
+    "gl": [
+      "Widget máis pequeno: o nome do vehículo, «Gardar» (garda a posición sen abrir a app) e «Chegar» (abre a ruta)"
+    ],
+    "eu": [
+      "Widget txikiagoa: ibilgailuaren izena, «Gorde» (posizioa gordetzen du aplikazioa ireki gabe) eta «Iritsi» (ibilbidea irekitzen du)"
+    ]
+  },
+  {
     "id": 62,
     "v": "5.31",
     "data": "2026-12-17T21:51:21Z",

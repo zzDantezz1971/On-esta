@@ -5,6 +5,6 @@
     <string name="sc_guardar">Desa</string>
     <string name="sc_guardar_llarg">Desa la posició</string>
     <string name="sc_veure">Com hi arribo</string>
-    <string name="widget_desc">Mostra on és el vehicle i desa la posició amb un toc.</string>
-    <string name="widget_buit">Cap posició desada</string>
+    <string name="widget_desc">Desa la posició sense obrir l\'app, o obre-la per anar fins al vehicle.</string>
+    <string name="widget_anar">Arribar</string>
 </resources>

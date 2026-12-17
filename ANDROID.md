@@ -111,12 +111,12 @@ Provar també «Desfés» abans i després d'obrir l'app.
 - No es llegeix la ubicació amb l'app tancada (caldria «Ubicació tot el temps»): la desa l'app en obrir-se.
 
 ## Widget de la pantalla d'inici
-- `WidgetOnEsta` (AppWidgetProvider, `res/xml/widget_onesta.xml`, `res/layout/widget_onesta.xml`) pinta el vehicle
-  triat: nom, adreça, «Desat: hora» i «Pagat fins a…», i un botó: `onesta://guardar?v=…` sense posició o
-  `onesta://veure?v=…` amb posició. Tocar el widget obre l'app. Colors clar/fosc a `values(-night)/colors_widget.xml`.
-- La web hi envia les dades ja traduïdes amb `OnEstaWidget.actualitza()` des de `sincWidget()` (a cada `desar()`).
-- Si el Bluetooth esborra la posició amb l'app tancada, `CotxeReceiver` crida `WidgetOnEsta.sensePosicio`.
-- No hi ha distància: caldria la ubicació amb l'app tancada.
+- `WidgetOnEsta` (2×1, `res/xml/widget_onesta.xml`, `res/layout/widget_onesta.xml`): nom del vehicle triat i dos botons.
+  «Desa» → `DesaService` (servei en primer pla de tipus `location`, uns segons: tocar un widget permet arrencar-lo i llegir
+  la ubicació amb el permís «mentre s'usa l'app») desa un esdeveniment `save` a la cua de CotxePlugin, que la web aplica
+  en obrir-se (`aplicaCotxe`). Missatge «Posició desada (±n m)»; si no pot, notificació que obre l'app i desa.
+  «Arribar» → `onesta://veure?v=…` (obre l'app amb la ruta). Tocar el nom obre l'app.
+- La web hi envia els textos ja traduïts amb `OnEstaWidget.actualitza()` des de `sincWidget()` (a cada `desar()`).
+- Permisos: `FOREGROUND_SERVICE` i `FOREGROUND_SERVICE_LOCATION` (a Google Play cal explicar-ho: només en tocar «Desa»).
 - Al disseny del widget només hi poden anar vistes de RemoteViews (LinearLayout, FrameLayout, TextView, ImageView…).
   Un `<View>` fa que el llançador digui «No es pot afegir el widget» (va passar a la 5.30).
-
