@@ -20,6 +20,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
@@ -323,6 +324,9 @@ public class KasaNativePlugin extends Plugin {
     private MediaPlayer player;
     private LoudnessEnhancer enhancer;
     private int utterances = 0;
+    /** Quan s'ha aturat el motor per últim cop (SystemClock.uptimeMillis). */
+    private long stoppedAt = 0;
+    private final Runnable nextLater = this::next;
 
     private void startTts() {
         if (tts != null) return;
@@ -377,6 +381,8 @@ public class KasaNativePlugin extends Plugin {
     /** Siguiente frase de la cola (si no se está diciendo otra). */
     private void next() {
         if (current != null || phrases.isEmpty() || ttsState == 0) return;
+        long wait = stoppedAt + 400 - SystemClock.uptimeMillis();
+        if (wait > 0) { main.removeCallbacks(nextLater); main.postDelayed(nextLater, wait); return; }
         Phrase p = phrases.poll();
         if (ttsState < 0) {
             p.call.reject("Sin motor de voz");
@@ -460,7 +466,9 @@ public class KasaNativePlugin extends Plugin {
 
     /** Corta lo que esté diciendo y vacía la cola (las frases cortadas se dan por acabadas). */
     private void stopAll() {
-        if (tts != null && ttsState == 1) tts.stop();
+        // tts.stop() només si el motor està escrivint una frase: AhoTTS, si rep un stop sense res a fer, es menja la
+        // frase següent; i, després d'un stop, la frase nova espera una mica (vegeu next)
+        if (tts != null && ttsState == 1 && current != null && player == null) { tts.stop(); stoppedAt = SystemClock.uptimeMillis(); }
         releasePlayer();
         if (current != null) {
             if (current.file != null) current.file.delete();

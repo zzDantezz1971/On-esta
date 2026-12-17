@@ -1,5 +1,25 @@
 [
   {
+    "id": 51,
+    "v": "5.20",
+    "data": "2026-12-17T09:46:15Z",
+    "ca": [
+      "App d'Android: la veu en basc i gallec (AhoTTS) torna a sonar"
+    ],
+    "es": [
+      "App de Android: la voz en euskera y gallego (AhoTTS) vuelve a sonar"
+    ],
+    "en": [
+      "Android app: the Basque and Galician voice (AhoTTS) plays again"
+    ],
+    "gl": [
+      "App de Android: a voz en galego e éuscaro (AhoTTS) volve soar"
+    ],
+    "eu": [
+      "Android aplikazioa: euskarazko eta galegozko ahotsa (AhoTTS) berriro entzuten da"
+    ]
+  },
+  {
     "id": 50,
     "v": "5.19",
     "data": "2026-12-17T09:19:07Z",

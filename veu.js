@@ -60,6 +60,9 @@
     webVoices: [],
     voice: null,
     onChange: null,
+    /** App: l'última frase { motor, lang, estat } i qui ho vol saber. */
+    darrera: null,
+    onSay: null,
 
     get missingOwn() { return this.lang !== this.want; },
     get available() { return IS_NATIVE || 'speechSynthesis' in window; },
@@ -156,8 +159,12 @@
           if (via === 'tts' && KN) KN.stopLoud().catch(() => {});
         }
         this.via = via;
-        if (via === 'kn') { KN.speakLoud({ text, lang, rate: 1.0, queue, engine: this.engine.id }).catch(() => {}); return; }
-        if (TTS) TTS.speak({ text, lang, rate: 1.0, queueStrategy: queue ? 1 : 0 }).catch(() => {});
+        // el que ha passat amb l'última frase (es veu a Configuració, sota «Prova la veu», per saber què falla)
+        const t0 = Date.now(), d = this.darrera = { motor: via === 'kn' ? this.engine.label : 'TTS', lang, estat: '…' };
+        const fi = e => { d.estat = (e ? '✗ ' + (e.message || e) : '✓') + ' ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s'; if (this.onSay) this.onSay(); };
+        if (this.onSay) this.onSay();
+        if (via === 'kn') { KN.speakLoud({ text, lang, rate: 1.0, queue, engine: this.engine.id }).then(() => fi(), fi); return; }
+        if (TTS) TTS.speak({ text, lang, rate: 1.0, queueStrategy: queue ? 1 : 0 }).then(() => fi(), fi);
         return;
       }
       if (!('speechSynthesis' in window)) return;

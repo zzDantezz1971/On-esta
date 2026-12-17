@@ -347,7 +347,7 @@ window.natiu = (() => {
     <div><div class="lbl" data-i="veuTitol"></div>
       <div class="list">
         <button class="li" id="sVeu"><svg class="i"><use id="sVeuI" href="#i-vol"/></svg><span><b data-i="veu"></b><small id="sVeuE"></small></span><span class="sw2" id="sVeuSw"></span></button>
-        <button class="li" id="sProva"><svg class="i"><use href="#i-play"/></svg><span><b data-i="provaVeu"></b></span><svg class="i ch"><use href="#i-chev"/></svg></button>
+        <button class="li" id="sProva"><svg class="i"><use href="#i-play"/></svg><span><b data-i="provaVeu"></b><small id="sProvaE" hidden></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
       </div>
       <div class="aho" id="sAho" hidden></div>
     </div>
@@ -485,7 +485,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.19';
+const VERSIO = '5.20';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1220,6 +1220,8 @@ $('sLang').onclick = e => {
   });
 };
 $('sVeu').onclick = () => { D.veu = D.veu === false; desar(); if (D.veu === false) Veu.stop(); pintaAjust(); pintar(); };
+// app: què ha passat amb l'última frase (motor, idioma, si ha sonat), per poder dir què falla
+Veu.onSay = () => { const d = Veu.darrera, e = $('sProvaE'); if (!d || !Veu.native) return; e.hidden = false; e.textContent = d.motor + ' · ' + d.lang + ' · ' + d.estat; };
 $('sProva').onclick = () => { const keep = D.veu; D.veu = true; parlaV(() => t('mostraVeu'), false); D.veu = keep; };
 const altreIdioma = () => LANG === 'gl' || LANG === 'eu';
 // text del botó: app amb AhoTTS ja instal·lada → descarregar la veu; gallec/basc → AhoTTS; altres → veus de Google
