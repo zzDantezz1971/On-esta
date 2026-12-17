@@ -1,7 +1,9 @@
 # On està? — notas para el desarrollo
 
 App para guardar dónde has dejado el coche (o la moto, la bici…) y volver a él a pie.
-Web (PWA) en GitHub Pages: https://zzdantezz1971.github.io/On-esta/ · app de Android con Capacitor (ver `ANDROID.md`).
+**Solo app de Android** (Google Play, Capacitor; ver `ANDROID.md`). Desde la 5.41 no hay versión web: en GitHub Pages
+(https://zzdantezz1971.github.io/On-esta/) solo sale un aviso («ara és una app d'Android»); en `localhost` la app va
+entera para poder probarla.
 Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicios-en-casa`), del que se copian ideas y código nativo.
 
 ## Cómo trabajar con David
@@ -11,11 +13,11 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
   Cambios pequeños y claros que pide directamente: hacerlos y subirlos.
 - Le gusta un aspecto sobrio y profesional. Ha rechazado: azules tipo «Windows 95», índigo, opciones de color de acento,
   botones con borde llamativo, cambios exagerados («no te pases»).
-- Al terminar: resumen corto y recordar «⚙ → Actualitza l'app» para ver la versión nueva.
+- Al terminar: resumen corto, compilar el APK y dar el enlace de la ejecución de GitHub Actions.
 
 ## Cada versión publicada
 
-1. Subir `VERSIO` en `index.html` (ahora 5.40). Es también la versión de la app de Android.
+1. Subir `VERSIO` en `index.html` (ahora 5.41). Es también la versión de la app de Android.
 2. Añadir una entrada **al principio** de `novetats.json`: `id` +1, `v`, `data` con la hora real en UTC
    (`date -u +%Y-%m-%dT%H:%M:%SZ`) y el texto en `ca`, `es`, `en`, `gl`, `eu` (traducido a mano).
    La pantalla «Novetats» solo enseña la última entrada.
@@ -39,6 +41,17 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
   `cat.onesta.app`. Se compila a mano en GitHub Actions («App Android»). Detalles y pendientes en `ANDROID.md`.
 - `tools/icono/`: logo (`dibujo.svg.txt`), `generar.cjs` (iconos web) y `android.cjs` (iconos y arranque de Android).
 
+## Prueba de 30 días y pago único (5.41)
+
+- Sin versiones: 30 días con todo; después, pago único de **4,99 €** (Google Play, producto `onesta_complet`) para siempre.
+  Sin pagar: no se pueden desar posiciones nuevas (`potDesar()`: «Desa», poner a mano, recuperar del historial; el widget
+  y «Has aparcat?» abren la app), pero la última se ve y se puede ir. Aviso los 3 últimos días (`#prova`).
+- `D.provaIni` (inicio) y `D.comprat`. En la app, `OnEstaProva.inici()` (ProvaPlugin.java) guarda el inicio también en
+  Block Store: borrar los datos no reinicia la prueba (desinstalar: **por comprobar en el móvil**).
+- Pago con `@capgo/native-purchases` (como Kasa Fit): `getPurchases`, `purchaseProduct`, `restorePurchases` (inapp).
+- Falta en Play Console: subir la app (prueba interna), crear el producto `onesta_complet` (4,99 €) y añadir la cuenta
+  de David en «Pruebas de licencias». Con el APK instalado a mano el pago no funciona.
+
 ## Probar
 
 `python3 -m http.server 8765` y Playwright (Chromium headless) con `navigator.geolocation` simulado y las peticiones a
@@ -47,4 +60,5 @@ Nominatim/OSRM interceptadas. Los mosaicos del mapa pueden no cargar en el entor
 ## Pendiente
 
 - Probar en la app de Play Store: voz en gallego y euskera con AhoTTS, y el borrado al conectar Android Auto.
+- Probar la prueba de 30 días: desinstalar y reinstalar no la debe reiniciar (Block Store).
 - Primera publicación en Google Play (pasos en `ANDROID.md`; falta el secreto `ANDROID_KEYSTORE_PASSWORD`).

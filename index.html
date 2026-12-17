@@ -196,6 +196,15 @@
   .vmark .pin { transform:rotate(-45deg) scale(1.12); box-shadow:0 8px 18px rgba(15,23,42,.45); }
   .vother .pin { transform:rotate(-45deg) scale(.8); box-shadow:0 2px 6px rgba(15,23,42,.2); }
 
+  /* prova de 30 dies i pagament únic */
+  #prova:empty { display:none; } #prova { margin-top:10px; }
+  .pagcap { width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg,#1A1A1A,#000); color:#E9B949; display:grid; place-items:center; }
+  .pagcap svg { width:28px; height:28px; }
+  .pagp { color:var(--mut); font-size:15px; line-height:1.45; margin-top:-6px; }
+  .pagl { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:9px; font-size:15px; }
+  .pagl li { display:flex; gap:10px; align-items:flex-start; }
+  .pagl svg { width:20px; height:20px; flex:none; color:var(--ok, #16a34a); }
+  #pagCompra { min-height:54px; font-size:16.5px; }
   /* finestres */
   .modal { position:fixed; inset:0; z-index:50; background:rgba(15,23,42,.45); display:flex; align-items:flex-end; justify-content:center; }
   .dlg { background:var(--card); color:var(--ink); width:100%; max-width:560px; border-radius:22px 22px 0 0; padding:18px 16px calc(16px + env(safe-area-inset-bottom));
@@ -391,6 +400,7 @@ window.natiu = (() => {
     <div><div class="lbl" data-i="aplicacio"></div>
       <div class="list">
         <button class="li" id="sAct"><svg class="i"><use href="#i-refresh"/></svg><span><b data-i="actualitza"></b><small id="sVer"></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
+        <button class="li" id="sPag" hidden><svg class="i"><use href="#i-unlock"/></svg><span><b data-i="pagNom"></b><small id="sPagE"></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
         <button class="li" id="sNov"><svg class="i"><use href="#i-star"/></svg><span><b data-i="veureNovetats"></b><small id="sNovV" hidden></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
       </div></div>
     <button class="btn light" id="ajustOk" data-i="fet" style="min-height:50px"></button>
@@ -453,6 +463,24 @@ window.natiu = (() => {
   </div>
 </div>
 
+<div class="modal" id="pagM" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="pagT">
+    <div class="pagcap"><svg class="i"><use href="#i-unlock"/></svg></div>
+    <h2 id="pagT"></h2>
+    <p class="pagp" id="pagP"></p>
+    <ul class="pagl" id="pagL">
+      <li><svg class="i"><use href="#i-check"/></svg><span data-i="pagL1"></span></li>
+      <li><svg class="i"><use href="#i-check"/></svg><span data-i="pagL2"></span></li>
+      <li><svg class="i"><use href="#i-check"/></svg><span data-i="pagL3"></span></li>
+    </ul>
+    <button class="btn pri" id="pagCompra"></button>
+    <div class="two">
+      <button class="btn light" id="pagNo" data-i="araNo"></button>
+      <button class="btn light" id="pagRest" data-i="pagRestaura"></button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="zbM" hidden>
   <div class="dlg" role="dialog" aria-labelledby="zbT">
     <h2 id="zbT" data-i="zonaBlava"></h2>
@@ -502,6 +530,7 @@ window.natiu = (() => {
   </div>
   <div id="warn"></div>
   <div id="zb"></div>
+  <div id="prova"></div>
   <div class="acts">
     <button class="btn pri" id="pri"></button>
  <button class="btn sq" id="bVeu" hidden><svg class="i"><use id="bVeuI" href="#i-vol"/></svg></button>
@@ -537,7 +566,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.40';
+const VERSIO = '5.41';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -609,6 +638,23 @@ function carregar() {
 let D = carregar();
 delete D.accent;
 LANG = IDIOMES.includes(D.idioma) ? D.idioma : usuariAntic ? 'ca' : idiomaInicial();
+// No hi ha versió web: On està? és només una app d'Android (Google Play). A la web publicada només es diu això;
+// en local (localhost) l'app funciona igual per poder-la provar.
+const NATIU = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+if (!NATIU && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+  document.documentElement.lang = LANG;
+  document.body.innerHTML = `<div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center;background:#000;color:#fff;font-family:system-ui,sans-serif">
+    <img src="icon-512-v2.png" alt="" width="120" height="120" style="border-radius:28px">
+    <h1 style="font-size:26px">On està?</h1><p style="max-width:340px;font-size:17px;line-height:1.45;color:#d1d5db">${t('webApp')}</p></div>`;
+  // fora la web desada al mòbil (service worker i memòria cau)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+  if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
+  throw new Error('On està? és una app d\'Android');
+}
+// prova de 30 dies (vegeu «prova de 30 dies i pagament únic», més avall)
+const PROVA_DIES = 30, PRODUCTE = 'onesta_complet', DIA = 864e5;
+let preu = '4,99 €';
+if (!D.provaIni) { D.provaIni = Date.now(); localStorage.setItem(KEY, JSON.stringify(D)); }
 function desar() {
   syncCotxe();
   try { sincZb(); } catch {}
@@ -786,6 +832,7 @@ function pintar() {
   $('bVeu').setAttribute('aria-label', t('veu')); $('bVeu').title = t('veu');
   pintaInstr();
   pintaZb();
+  pintaProva();
   $('bMarca').hidden = !p;
   $('nota').value = m.nota || '';
   $('img').hidden = !m.foto; if (m.foto) $('img').src = m.foto;
@@ -1064,6 +1111,7 @@ async function comparteix() {
 let desant = false;
 function guardar(tard) {
   if (desant) return;
+  if (!potDesar()) return;
   if (!navigator.geolocation) { msg(t('noGeo'), 'bad'); return; }
   desant = true; $('pri').disabled = true;
   let millor = null, fi, w;
@@ -1216,12 +1264,86 @@ let wSig = null;
 function sincWidget() {
   const W = natiu('OnEstaWidget'); if (!W) return;
   const m = actual();
-  const d = { vehicle:m.id, te:!!m.pos, nom:etiqueta(m), desa:t('wDesa'), anar:t('wAnar'), desant:t('wDesant'), desada:t('wDesada'),
+  const d = { vehicle:m.id, te:!!m.pos, provaFi:provaFi(), pagCal:t('pagCal'), nom:etiqueta(m), desa:t('wDesa'), anar:t('wAnar'), desant:t('wDesant'), desada:t('wDesada'),
     noUbicacio:t('noUbicacio'), noPermis:t('wPermis'), canal:t('desaAqui') };
   const sig = JSON.stringify(d);
   if (sig === wSig) return;
   wSig = sig;
   W.actualitza(d).catch(() => {});
+}
+
+// ---------- prova de 30 dies i pagament únic (Google Play) ----------
+// Sense versions: 30 dies de prova amb tot; després, un pagament únic ho desbloqueja per sempre. Sense pagar, no es
+// poden desar posicions noves, però la darrera desada es pot continuar veient i anar-hi.
+// El dia d'inici el guarda també l'app a Block Store (OnEstaProva): esborrar les dades no torna a començar la prova.
+function provaRestants() { return Math.max(0, PROVA_DIES - Math.floor((Date.now() - D.provaIni) / DIA)); }
+function estatProva() { return D.comprat ? 'comprat' : provaRestants() > 0 ? 'prova' : 'caducat'; }
+function provaFi() { return D.comprat ? 0 : D.provaIni + PROVA_DIES * DIA; }
+function potDesar() { if (estatProva() !== 'caducat') return true; obrePag(); return false; }
+function textProva() { const n = provaRestants(); return n <= 1 ? t('provaQueda1') : t('provaQueden', { n }); }
+function pintaProva() {
+  const e = estatProva(), n = provaRestants(), el = $('prova');
+  // avís només els 3 últims dies i quan s'ha acabat
+  el.innerHTML = e === 'caducat' ? `<button class="zb zb-fi" id="provaB">${ico('lock')}<span>${t('provaFiB')}</span>${ico('chev')}</button>`
+    : e === 'prova' && n <= 3 ? `<button class="zb zb-avis" id="provaB">${ico('clock')}<span>${textProva()}</span>${ico('chev')}</button>` : '';
+  if ($('provaB')) $('provaB').onclick = obrePag;
+  $('sPag').hidden = false;
+  $('sPagE').textContent = e === 'comprat' ? t('pagFet') : e === 'caducat' ? t('provaFi') : textProva();
+}
+function pintaPag() {
+  const e = estatProva();
+  $('pagT').textContent = e === 'caducat' ? t('provaFi') : t('pagNom');
+  $('pagP').textContent = e === 'comprat' ? t('pagTextFet') : e === 'caducat' ? t('pagTextFi') : t('pagTextProva', { n:provaRestants() });
+  $('pagL').hidden = e === 'comprat';
+  $('pagCompra').hidden = e === 'comprat';
+  $('pagCompra').textContent = t('pagCompra', { p:preu });
+  $('pagRest').hidden = e === 'comprat';
+  $('pagNo').textContent = e === 'comprat' ? t('fet') : t('araNo');
+}
+function obrePag() {
+  pintaPag(); $('pagM').hidden = false;
+  const NP = natiu('NativePurchases');
+  if (NP && !D.comprat) NP.getProducts({ productIdentifiers:[PRODUCTE], productType:'inapp' })
+    .then(r => { const p = r && r.products && r.products[0]; if (p && p.priceString) { preu = p.priceString; pintaPag(); } }).catch(() => {});
+}
+const comprada = ps => (ps || []).some(p => p.productIdentifier === PRODUCTE && ['1', 'PURCHASED'].includes(String(p.purchaseState ?? '1').toUpperCase()));
+async function comprovaCompra() {
+  const NP = natiu('NativePurchases'); if (!NP) return;
+  try {
+    const r = await NP.getPurchases({ productType:'inapp' });
+    const ok = comprada(r && r.purchases);
+    if (ok !== !!D.comprat) { D.comprat = ok; desar(); pintar(); }
+  } catch {}
+}
+function desbloquejada() { $('pagM').hidden = true; desar(); pintar(); try { syncCotxe(); } catch {} msg(t('pagGracies')); }
+$('pagCompra').onclick = async () => {
+  const NP = natiu('NativePurchases');
+  if (!NP) { msg(t('pagNomesApp'), 'bad'); $('pagM').hidden = true; return; }
+  $('pagCompra').disabled = true;
+  try { await NP.purchaseProduct({ productIdentifier:PRODUCTE, productType:'inapp', quantity:1 }); }
+  catch (e) { if (!/cancel/i.test(String(e && (e.message || e)))) msg(t('pagError'), 'bad'); }
+  $('pagCompra').disabled = false;
+  await comprovaCompra();
+  if (D.comprat) desbloquejada();
+};
+$('pagRest').onclick = async () => {
+  const NP = natiu('NativePurchases');
+  if (!NP) { msg(t('pagNomesApp'), 'bad'); $('pagM').hidden = true; return; }
+  try { await NP.restorePurchases(); } catch {}
+  await comprovaCompra();
+  if (D.comprat) desbloquejada(); else { $('pagM').hidden = true; msg(t('pagNoTrobada'), 'bad'); }
+};
+$('pagNo').onclick = () => { $('pagM').hidden = true; };
+$('pagM').onclick = e => { if (e.target === $('pagM')) $('pagM').hidden = true; };
+$('sPag').onclick = () => { $('ajust').hidden = true; obrePag(); };
+async function iniciaProva() {
+  const P = natiu('OnEstaProva');
+  if (P) try {
+    const r = await P.inici({ ara:D.provaIni });
+    if (r && r.inici && r.inici < D.provaIni) { D.provaIni = r.inici; desar(); }
+  } catch {}
+  await comprovaCompra();
+  pintar(); try { sincWidget(); } catch {}
 }
 
 // ---------- «i» de l'historial ----------
@@ -1272,6 +1394,7 @@ $('cOk').onclick = () => {
 let manual = false;
 function puntMira() { return Math.max(120, (window.innerHeight - $('sheet').offsetHeight) / 2 + 23); }
 function entraManual() {
+  if (!potDesar()) return;
   if (rutaOn) aturaRuta();
   manual = true; document.body.classList.add('manual'); obert = false; pintar();
   const m = actual();
@@ -1453,7 +1576,7 @@ function syncCotxe() {
   syncT = setTimeout(() => Cotxe.config({
     enabled: !!D.autoEsb, channel: t('canalAuto'), undo: t('desfes'),
     // «Has aparcat?» en desconnectar-se del cotxe
-    ask: !!D.autoDesa, askChannel: t('canalDesa'), askBtn: t('desa'),
+    ask: !!D.autoDesa && estatProva() !== 'caducat', askChannel: t('canalDesa'), askBtn: t('desa'),
     devices: D.marques.filter(m => m.bt && m.bt.mac).map(m => ({ mac:m.bt.mac, vehicle:m.id, hasPos:!!m.pos, title:t('notEsbT', { v:etiqueta(m) }), body:t('notEsbP'),
       askTitle:t('notDesT', { v:etiqueta(m) }), askBody:t('notDesP') })),
   }).catch(() => {}), 300);
@@ -1585,6 +1708,7 @@ $('hist').onclick = e => {
   } else if (b.dataset.del !== undefined) {
     m.hist.splice(+b.dataset.del, 1); desar(); pintar(); msg('');
   } else if (b.dataset.rest !== undefined) {
+    if (!potDesar()) return;
     if (rutaOn) aturaRuta();
     const i = +b.dataset.rest, h = m.hist[i];
     // una bloquejada es queda a l'historial: se'n fa una còpia amb l'hora d'ara
@@ -1617,6 +1741,7 @@ Veu.onChange = () => { if (!$('ajust').hidden) pintaAjust(); };
 Veu.setLang(LANG);
 try { sincZb(); } catch {}
 try { sincWidget(); } catch {}
+iniciaProva();
 // en obrir el teclat, el camp que s'escriu queda a la vista dins del diàleg
 document.addEventListener('focusin', e => {
   const el = e.target;

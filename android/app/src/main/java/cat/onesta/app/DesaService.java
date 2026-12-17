@@ -67,6 +67,10 @@ public class DesaService extends Service {
             falla(txt("noUbicacio", "No s'ha pogut obtenir la ubicació"));
             return START_NOT_STICKY;
         }
+        if (WidgetOnEsta.provaAcabada(this)) {   // prova acabada (el widget no s'havia repintat): obre l'app per desbloquejar
+            falla(txt("pagCal", "La prova s'ha acabat: toca per desbloquejar On està?"));
+            return START_NOT_STICKY;
+        }
         if (vehicle.isEmpty() || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
                 && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             falla(txt("noPermis", "Obre On està? per donar permís d'ubicació"));

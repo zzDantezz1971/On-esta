@@ -1,5 +1,30 @@
 [
   {
+    "id": 72,
+    "v": "5.41",
+    "data": "2026-12-17T23:38:13Z",
+    "ca": [
+      "30 dies de prova amb totes les funcions; després, un pagament únic de 4,99 € la desbloqueja per sempre, sense subscripcions",
+      "On està? ja només és una app d'Android (Google Play)"
+    ],
+    "es": [
+      "30 días de prueba con todas las funciones; después, un pago único de 4,99 € la desbloquea para siempre, sin suscripciones",
+      "On està? ya solo es una app de Android (Google Play)"
+    ],
+    "en": [
+      "30-day trial with every feature; then a one-time payment of €4.99 unlocks it forever, no subscriptions",
+      "On està? is now only an Android app (Google Play)"
+    ],
+    "gl": [
+      "30 días de proba con todas as funcións; despois, un pagamento único de 4,99 € desbloquéaa para sempre, sen subscricións",
+      "On està? xa só é unha app de Android (Google Play)"
+    ],
+    "eu": [
+      "30 eguneko proba funtzio guztiekin; gero, 4,99 €-ko ordainketa bakar batek betiko desblokeatzen du, harpidetzarik gabe",
+      "On està? Android aplikazioa bakarrik da orain (Google Play)"
+    ]
+  },
+  {
     "id": 71,
     "v": "5.40",
     "data": "2026-12-17T23:14:45Z",

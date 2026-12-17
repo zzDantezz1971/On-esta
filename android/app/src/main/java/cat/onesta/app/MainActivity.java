@@ -34,6 +34,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CotxePlugin.class);
         registerPlugin(ZonaPlugin.class);
         registerPlugin(WidgetPlugin.class);
+        registerPlugin(ProvaPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this, SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT), SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT));
 

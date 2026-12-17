@@ -12,7 +12,8 @@
     "@capacitor-community/text-to-speech": "^8.0.2",
     "@capacitor/android": "^8.6.3",
     "@capacitor/core": "^8.6.3",
-    "@capacitor/share": "^8.0.3"
+    "@capacitor/share": "^8.0.3",
+    "@capgo/native-purchases": "^8.11.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3"

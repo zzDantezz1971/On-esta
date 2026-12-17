@@ -71,9 +71,16 @@ public class WidgetOnEsta extends AppWidgetProvider {
             // Desa: servei en primer pla breu (tocar un widget permet fer-lo servir i llegir la ubicació)
             txt = sp.getString("desa", "");
             if (txt.isEmpty()) txt = c.getString(R.string.sc_guardar);
-            Intent desa = new Intent(c, DesaService.class);
-            accio = Build.VERSION.SDK_INT >= 26
-                ? PendingIntent.getForegroundService(c, 9102, desa, fl) : PendingIntent.getService(c, 9102, desa, fl);
+            if (provaAcabada(c)) {
+                // la prova s'ha acabat: obre l'app, que demana desbloquejar-la
+                Uri.Builder u = Uri.parse("onesta://guardar").buildUpon();
+                if (!vehicle.isEmpty()) u.appendQueryParameter("v", vehicle);
+                accio = PendingIntent.getActivity(c, 9104, new Intent(Intent.ACTION_VIEW, u.build()).setPackage(c.getPackageName()), fl);
+            } else {
+                Intent desa = new Intent(c, DesaService.class);
+                accio = Build.VERSION.SDK_INT >= 26
+                    ? PendingIntent.getForegroundService(c, 9102, desa, fl) : PendingIntent.getService(c, 9102, desa, fl);
+            }
         }
         v.setTextViewText(R.id.w_lbl, txt);
         v.setContentDescription(R.id.w_tot, txt + " · " + (nom.isEmpty() ? c.getString(R.string.app_name) : nom));
@@ -149,6 +156,12 @@ public class WidgetOnEsta extends AppWidgetProvider {
         float centre = 86 * u;                       // centre vertical de la línia de text
         cv.drawText(n, 50 * u, centre - (fm.ascent + fm.descent) / 2f, tx);
         return b;
+    }
+
+    /** La prova de 30 dies s'ha acabat i no està comprada (ho diu la web amb «provaFi»). */
+    static boolean provaAcabada(Context c) {
+        long fi = prefs(c).getLong("provaFi", 0);
+        return fi > 0 && System.currentTimeMillis() >= fi;
     }
 
     /** Torna a pintar tots els widgets posats. */
