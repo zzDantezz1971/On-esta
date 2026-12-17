@@ -9,10 +9,12 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.widget.RemoteViews;
 
 /**
- * Widget petit (1×1) de la pantalla d'inici amb la forma de la icona de l'app (teulada, símbol i text), amb UNA sola acció segons el vehicle triat a l'app:
+ * Widget petit (1×1) de la pantalla d'inici amb la forma de la icona de l'app (teulada, símbol i nom del vehicle)
+ * i, a sota com el nom d'una icona, l'acció. UNA sola acció segons el vehicle triat a l'app:
  *  - sense posició → «Desa»: desa la posició SENSE obrir l'app (DesaService: un moment el GPS i es tanca).
  *  - amb posició   → «Arribar»: obre l'app amb la ruta fins al vehicle (onesta://veure?v=…).
  * Els textos (ja traduïts) i si té posició («te») els envia la web amb WidgetPlugin; DesaService i CotxeReceiver
@@ -26,15 +28,24 @@ public class WidgetOnEsta extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
-        for (int id : ids) m.updateAppWidget(id, vista(c));
+        for (int id : ids) m.updateAppWidget(id, vista(c, m.getAppWidgetOptions(id)));
     }
 
-    static RemoteViews vista(Context c) {
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle opts) {
+        m.updateAppWidget(id, vista(c, opts));
+    }
+
+    /** Part de l'amplada de la cel·la que ocupa la peça negra: com una icona normal del llançador (Honor: 172 de 237 px). */
+    static final float ICONA = 0.73f;
+
+    static RemoteViews vista(Context c, Bundle opts) {
         SharedPreferences sp = prefs(c);
         String vehicle = sp.getString("vehicle", "");
         boolean te = sp.getBoolean("te", false);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_onesta);
         String nom = sp.getString("nom", "");
+        v.setTextViewText(R.id.w_nom, nom.isEmpty() ? c.getString(R.string.app_name) : nom);
 
         int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         PendingIntent accio;
@@ -57,10 +68,27 @@ public class WidgetOnEsta extends AppWidgetProvider {
             accio = Build.VERSION.SDK_INT >= 26
                 ? PendingIntent.getForegroundService(c, 9102, desa, fl) : PendingIntent.getService(c, 9102, desa, fl);
         }
-        v.setTextViewText(R.id.w_acc, txt);
-        v.setContentDescription(R.id.w_arrel, txt + " · " + (nom.isEmpty() ? c.getString(R.string.app_name) : nom));
-        v.setOnClickPendingIntent(R.id.w_arrel, accio);
+        v.setTextViewText(R.id.w_lbl, txt);
+        v.setContentDescription(R.id.w_tot, txt + " · " + (nom.isEmpty() ? c.getString(R.string.app_name) : nom));
+        v.setOnClickPendingIntent(R.id.w_tot, accio);
+        marges(c, v, opts);
         return v;
+    }
+
+    /** Fa la peça negra quadrada i de la mida d'una icona: centrada a dalt, com les icones (el nom de l'app va a sota). */
+    static void marges(Context c, RemoteViews v, Bundle opts) {
+        if (opts == null) return;
+        int w = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);    // vertical: amplada mínima
+        int h = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);   // vertical: alçada màxima
+        if (w <= 0 || h <= 0) return;
+        float d = c.getResources().getDisplayMetrics().density;
+        int costat = Math.round(Math.min(w * ICONA, h));
+        int lat = Math.max(0, Math.round((w - costat) / 2f * d));
+        int baix = Math.max(0, Math.round((h - costat) * d));
+        v.setViewPadding(R.id.w_marc, lat, 0, lat, baix);
+        // el nom (Desa / Arribar) just a sota de la peça, com el d'una icona
+        v.setViewPadding(R.id.w_lbl, 0, Math.round((costat + 4) * d), 0, 0);
+        v.setViewVisibility(R.id.w_lbl, android.view.View.VISIBLE);
     }
 
     /** Torna a pintar tots els widgets posats. */
@@ -68,8 +96,7 @@ public class WidgetOnEsta extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, WidgetOnEsta.class));
         if (ids == null || ids.length == 0) return;
-        RemoteViews v = vista(c);
-        for (int id : ids) m.updateAppWidget(id, v);
+        for (int id : ids) m.updateAppWidget(id, vista(c, m.getAppWidgetOptions(id)));
     }
 
     /** Canvia si el vehicle té posició (només si és el del widget) i el torna a pintar. */

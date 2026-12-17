@@ -1,5 +1,25 @@
 [
   {
+    "id": 68,
+    "v": "5.37",
+    "data": "2026-12-17T22:49:15Z",
+    "ca": [
+      "El widget té la mida d'una icona: la teulada, el símbol i el nom del vehicle; a sota, «Desa» o «Arribar»"
+    ],
+    "es": [
+      "El widget tiene el tamaño de un icono: el tejado, el símbolo y el nombre del vehículo; debajo, «Guardar» o «Llegar»"
+    ],
+    "en": [
+      "The widget is the size of an icon: the roof, the symbol and the vehicle's name; below it, “Save” or “Go there”"
+    ],
+    "gl": [
+      "O widget ten o tamaño dunha icona: o tellado, o símbolo e o nome do vehículo; debaixo, «Gardar» ou «Chegar»"
+    ],
+    "eu": [
+      "Widgetak ikono baten tamaina du: teilatua, ikurra eta ibilgailuaren izena; azpian, «Gorde» edo «Iritsi»"
+    ]
+  },
+  {
     "id": 67,
     "v": "5.36",
     "data": "2026-12-17T22:34:31Z",
