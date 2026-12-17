@@ -69,8 +69,12 @@
       // mentre es mira, es parla en l'idioma de l'app
       if (this.want !== l || forca) { this.lang = l; this.voice = null; this.engine = null; this.nativeLang = VOICE_CODE[l]; }
       this.want = l;
+      // app: si ja se sap quin motor té aquest idioma (d'una altra vegada), es fa servir de seguida i es torna a mirar
+      // per darrere; així no s'ha d'esperar a preguntar a tots els motors cada vegada
+      const sabut = IS_NATIVE && this.sabuts[l];
+      if (sabut) Object.assign(this, sabut);
       const c = this.checked = IS_NATIVE ? this.pickNative() : this.pickWeb();
-      this.mirant = c;
+      this.mirant = sabut ? null : c;
       c.then(() => { if (this.mirant === c) this.mirant = null; if (this.onChange) this.onChange(); });
       return this.checked;
     },
@@ -106,26 +110,33 @@
       });
     },
 
+    /** App: el que s'ha trobat per a cada idioma { eu: { engine, nativeLang, lang } }. */
+    sabuts: {},
     async pickNative() {
-      const want = VOICE_CODE[this.want];
+      const l = this.want;
+      const r = await this.pickNative1(l);
+      // si mentrestant s'ha canviat d'idioma, aquest resultat ja no val (no ha de trepitjar el nou)
+      this.sabuts[l] = r;
+      if (this.want === l) Object.assign(this, r);
+    },
+    async pickNative1(l) {
+      const want = VOICE_CODE[l];
       const st = KN ? await KN.voiceStatus({ lang: want }).catch(() => null) : null;
       if (st && st.engines && st.engines.length) {
         this.ahoInstalled = st.engines.some(e => e.engine === AHO_PKG);
         const def = st.engines.find(e => e.isDefault) || st.engines.find(e => e.engine === st.default);
         const pick = chooseEngine(st.engines, def && def.engine);
-        if (pick === 'default') { this.engine = null; this.nativeLang = want; this.lang = this.want; }
-        else if (pick) { this.engine = { id: pick.engine, label: pick.label }; this.nativeLang = pick.locale || want; this.lang = this.want; }
-        else { this.engine = null; this.nativeLang = 'es-ES'; this.lang = 'es'; }
-        return;
+        if (pick === 'default') return { engine: null, nativeLang: want, lang: l };
+        if (pick) return { engine: { id: pick.engine, label: pick.label }, nativeLang: pick.locale || want, lang: l };
+        return { engine: null, nativeLang: 'es-ES', lang: 'es' };
       }
       // sense el complement: com abans, amb la llista d'idiomes del motor del mòbil
       try {
         const { languages } = await TTS.getSupportedLanguages();
-        const has = code => languages.some(l => l.replace('_', '-').toLowerCase() === code.toLowerCase());
-        this.engine = null;
-        this.nativeLang = !languages.length || has(want) ? want : 'es-ES';
-        this.lang = this.nativeLang === want ? this.want : 'es';
-      } catch { this.nativeLang = want; this.lang = this.want; }
+        const has = code => languages.some(x => x.replace('_', '-').toLowerCase() === code.toLowerCase());
+        const nl = !languages.length || has(want) ? want : 'es-ES';
+        return { engine: null, nativeLang: nl, lang: nl === want ? l : 'es' };
+      } catch { return { engine: null, nativeLang: want, lang: l }; }
     },
 
     /** Diu el text (amb queue, el posa a la cua en lloc de tallar el que diu). */
@@ -137,7 +148,15 @@
       if (IS_NATIVE && this.mirant) { const c = this.mirant, g = this.gen; c.then(() => { if (g === this.gen) this.say(text, queue); }); return; }
       if (IS_NATIVE) {
         const lang = this.nativeLang || 'es-ES';
-        if (this.engine && KN) { KN.speakLoud({ text, lang, rate: 1.0, queue, engine: this.engine.id }).catch(() => {}); return; }
+        // dos camins (AhoTTS amb KasaNative, el motor del mòbil amb TextToSpeech): en passar de l'un a l'altre, o si
+        // no s'ha de fer cua, es calla l'altre perquè no parlin tots dos a la vegada
+        const via = this.engine && KN ? 'kn' : 'tts';
+        if (!queue || (this.via && this.via !== via)) {
+          if (via === 'kn' && TTS) TTS.stop().catch(() => {});
+          if (via === 'tts' && KN) KN.stopLoud().catch(() => {});
+        }
+        this.via = via;
+        if (via === 'kn') { KN.speakLoud({ text, lang, rate: 1.0, queue, engine: this.engine.id }).catch(() => {}); return; }
         if (TTS) TTS.speak({ text, lang, rate: 1.0, queueStrategy: queue ? 1 : 0 }).catch(() => {});
         return;
       }

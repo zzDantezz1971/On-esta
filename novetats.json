@@ -1,5 +1,25 @@
 [
   {
+    "id": 50,
+    "v": "5.19",
+    "data": "2026-12-17T09:19:07Z",
+    "ca": [
+      "Veu: en canviar d'idioma ja no parlen dues veus alhora, i «Prova la veu» sona de seguida"
+    ],
+    "es": [
+      "Voz: al cambiar de idioma ya no hablan dos voces a la vez, y «Prueba la voz» suena enseguida"
+    ],
+    "en": [
+      "Voice: switching language no longer makes two voices talk at once, and “Test the voice” plays right away"
+    ],
+    "gl": [
+      "Voz: ao cambiar de idioma xa non falan dúas voces á vez, e «Proba a voz» soa axiña"
+    ],
+    "eu": [
+      "Ahotsa: hizkuntza aldatzean ez dira bi ahots batera entzuten, eta «Probatu ahotsa» berehala entzuten da"
+    ]
+  },
+  {
     "id": 49,
     "v": "5.18",
     "data": "2026-12-16T23:48:19Z",

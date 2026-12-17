@@ -485,7 +485,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.18';
+const VERSIO = '5.19';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -973,7 +973,7 @@ function dVeu(m) {
 // La veu la porta veu.js (web i app d'Android). Es parla en l'idioma que Veu ha trobat (el de l'app o castellà).
 function veuLang() { return Veu.want === LANG ? Veu.lang : LANG; }
 function enVeu(fn) { const keep = LANG; LANG = veuLang(); try { return fn(); } finally { LANG = keep; } }
-function parlaV(fn) { if (D.veu === false) return; Veu.say(enVeu(fn)); }
+function parlaV(fn, cua = true) { if (D.veu === false) return; Veu.say(enVeu(fn), cua); }
 // app d'Android (Capacitor): complements natius; a la web, null
 const NAT = natiu('KasaNative') ? { KeepAwake:natiu('KeepAwake'), Share:natiu('Share') } : null;
 // pantalla encesa durant la ruta
@@ -1204,6 +1204,8 @@ $('ajust').onclick = e => { if (e.target === $('ajust')) $('ajust').hidden = tru
 $('sLang').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const abans = LANG;
+  // en canviar d'idioma es calla el que es deia (i el que esperava) en l'idioma d'abans
+  if (abans !== b.dataset.l) Veu.stop();
   D.idioma = LANG = b.dataset.l; desar(); aplicaIdioma(); pintaAjust();
   if (abans === LANG) return;
   Veu.setLang(LANG).then(() => {
@@ -1218,7 +1220,7 @@ $('sLang').onclick = e => {
   });
 };
 $('sVeu').onclick = () => { D.veu = D.veu === false; desar(); if (D.veu === false) Veu.stop(); pintaAjust(); pintar(); };
-$('sProva').onclick = () => { const keep = D.veu; D.veu = true; parlaV(() => t('mostraVeu')); D.veu = keep; };
+$('sProva').onclick = () => { const keep = D.veu; D.veu = true; parlaV(() => t('mostraVeu'), false); D.veu = keep; };
 const altreIdioma = () => LANG === 'gl' || LANG === 'eu';
 // text del botó: app amb AhoTTS ja instal·lada → descarregar la veu; gallec/basc → AhoTTS; altres → veus de Google
 function botoVeu() { return !altreIdioma() ? t('instalaVeu') : Veu.native && Veu.ahoInstalled ? t('descarregaVeu') : t('ahoBtn'); }
