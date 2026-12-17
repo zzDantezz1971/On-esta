@@ -1,5 +1,30 @@
 [
   {
+    "id": 54,
+    "v": "5.23",
+    "data": "2026-12-17T19:09:27Z",
+    "ca": [
+      "Zona blava: posa l'hora d'inici i de fi i t'avisa abans que s'acabi (a l'app, encara que estigui tancada)",
+      "Sense hora de fi (pàrquing): compta el temps que portes aparcat"
+    ],
+    "es": [
+      "Zona azul: pon la hora de inicio y de fin y te avisa antes de que se acabe (en la app, aunque esté cerrada)",
+      "Sin hora de fin (parking): cuenta el tiempo que llevas aparcado"
+    ],
+    "en": [
+      "Paid parking: set the start and end time and get a reminder before it ends (in the app, even when closed)",
+      "No end time (car park): it counts how long you've been parked"
+    ],
+    "gl": [
+      "Zona azul: pon a hora de inicio e de fin e avísate antes de que remate (na app, aínda que estea pechada)",
+      "Sen hora de fin (aparcadoiro): conta o tempo que levas aparcado"
+    ],
+    "eu": [
+      "Zona urdina: jarri hasiera- eta amaiera-ordua eta amaitu aurretik abisatuko dizu (aplikazioan, itxita egon arren)",
+      "Amaiera-ordurik gabe (aparkalekua): aparkatuta daramazun denbora zenbatzen du"
+    ]
+  },
+  {
     "id": 53,
     "v": "5.22",
     "data": "2026-12-17T17:11:47Z",

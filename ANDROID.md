@@ -94,3 +94,13 @@ Provar també «Desfés» abans i després d'obrir l'app.
   El mòbil d'en David ja té AhoTTS amb les veus gallegues descarregades. A l'app, `veu.js` ha de trobar AhoTTS amb
   `voiceStatus` i parlar-hi només dins de l'app (Configuració › Veu ha de dir «Motor de veu: AhoTTS»).
   Comprovar: canviar a Galego → «Probar a voz» → ha de sonar en gallec; i fer una ruta curta amb la veu activada.
+
+## Zona blava (avisos amb l'app tancada)
+- La web desa la zona blava a la posició (`p.zb = { ini, fi, avis }`) i, a cada `desar()`, `sincZb()` envia a
+  `OnEstaZona.programa()` tots els avisos pendents (el d'«avís» i el de «s'ha acabat», amb el text ja traduït).
+- `ZonaPlugin` anul·la els d'abans i posa alarmes del sistema (`setExactAndAllowWhileIdle` si hi ha permís
+  d'«Alarmes i recordatoris», si no `setAndAllowWhileIdle`, que pot endarrerir-se uns minuts). Les desa a
+  SharedPreferences i `ZonaReceiver` les torna a posar després de reiniciar o d'actualitzar l'app.
+- En esborrar la posició amb l'app tancada (Bluetooth del cotxe), `CotxeReceiver` crida `ZonaPlugin.anullaVehicle`.
+- Permisos: `SCHEDULE_EXACT_ALARM` (l'usuari el dona; Google Play l'accepta) i `RECEIVE_BOOT_COMPLETED`.
+

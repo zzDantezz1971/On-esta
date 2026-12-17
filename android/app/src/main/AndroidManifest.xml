@@ -38,6 +38,13 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".DesfesReceiver" android:exported="false" />
+        <!-- zona blava: avisos a una hora (i tornar-los a posar si el mòbil es reinicia): ZonaReceiver -->
+        <receiver android:name=".ZonaReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -60,6 +67,9 @@
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <!-- avís «Posició esborrada · Desfés» -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- zona blava: l'avís a l'hora exacta (l'usuari ho permet a «Alarmes i recordatoris») i després de reiniciar -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- sense anuncis ni seguiment -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 

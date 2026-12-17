@@ -32,6 +32,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(KasaNativePlugin.class);
         registerPlugin(CotxePlugin.class);
+        registerPlugin(ZonaPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this, SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT), SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT));
 
