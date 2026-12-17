@@ -1,84 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget petit (1×1) amb la forma de la icona de l'app: fons negre, la teulada daurada, a sota el símbol de l'acció
-     (daurat, on la icona té la «P») i el nom del vehicle en blanc (on la icona diu «Parking»);
-     a sota, com el nom d'una icona, l'acció.
-     Tot va repartit amb pesos i les imatges amb fitCenter, i el text amb autoSize: omple tot l'espai del widget,
-     sigui de la mida que sigui.
-     Una sola acció: «Arribar» si el vehicle té posició, «Desa» si no en té (WidgetOnEsta ho tria).
-     Només vistes admeses per RemoteViews (LinearLayout, FrameLayout, TextView, ImageView…; mai <View>). -->
-<!-- w_tot: tota la cel·la (es pot tocar sencera). w_marc: marc transparent; WidgetOnEsta hi posa marges perquè la peça
-     negra tingui la mida d'una icona normal. w_lbl: el «nom de la icona» a sota (Desa / Arribar), com els de les apps. -->
+<!-- Widget d'On està? (1×1) que fa com una icona: la peça negra (w_img) la dibuixa WidgetOnEsta.peca() en un bitmap
+     de la mida exacta d'una icona (teulada daurada, símbol de l'acció i nom del vehicle, com la icona de l'app) i,
+     a sota, com el nom d'una icona, l'acció (w_lbl: «Desa» o «Arribar»).
+     Amb vistes i pesos no quedava igual: el llançador d'Honor dona una alçada de cel·la que no és la real i l'autoSize
+     del text no s'aplicava. Només vistes admeses per RemoteViews (FrameLayout, TextView, ImageView…; mai <View>). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_tot"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-<FrameLayout
-    android:id="@+id/w_marc"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
-<LinearLayout
-    android:id="@+id/w_arrel"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:layout_gravity="top|center_horizontal"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:paddingStart="3dp"
-    android:paddingEnd="3dp"
-    android:paddingTop="1dp"
-    android:paddingBottom="3dp"
-    android:background="@drawable/widget_fons">
 
     <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="36"
+        android:id="@+id/w_img"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
         android:scaleType="fitCenter"
-        android:adjustViewBounds="false"
-        android:src="@drawable/ic_w_teulada"
-        android:importantForAccessibility="no" />
-
-    <ImageView
-        android:id="@+id/w_ico"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="39"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_w_desa"
+        android:src="@mipmap/ic_launcher"
         android:importantForAccessibility="no" />
 
     <TextView
-        android:id="@+id/w_nom"
+        android:id="@+id/w_lbl"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="25"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:text="@string/app_name"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:gravity="center_horizontal"
+        android:text="@string/sc_guardar"
         android:textColor="#FFFFFFFF"
-        android:textSize="14sp"
-        android:textStyle="bold"
+        android:textSize="12sp"
         android:maxLines="1"
-        android:autoSizeTextType="uniform"
-        android:autoSizeMinTextSize="7sp"
-        android:autoSizeMaxTextSize="60sp"
-        android:autoSizeStepGranularity="1sp" />
-</LinearLayout>
-</FrameLayout>
-
-<TextView
-    android:id="@+id/w_lbl"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_gravity="top"
-    android:visibility="gone"
-    android:gravity="center_horizontal"
-    android:text="@string/sc_guardar"
-    android:textColor="#FFFFFFFF"
-    android:textSize="12sp"
-    android:maxLines="1"
-    android:ellipsize="end"
-    android:shadowColor="#99000000"
-    android:shadowDy="1"
-    android:shadowRadius="3" />
+        android:ellipsize="end"
+        android:shadowColor="#99000000"
+        android:shadowDy="1"
+        android:shadowRadius="3" />
 </FrameLayout>

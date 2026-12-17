@@ -111,17 +111,17 @@ Provar també «Desfés» abans i després d'obrir l'app.
 - No es llegeix la ubicació amb l'app tancada (caldria «Ubicació tot el temps»): la desa l'app en obrir-se.
 
 ## Widget de la pantalla d'inici
-- `WidgetOnEsta` (1×1, `res/xml/widget_onesta.xml`, `res/layout/widget_onesta.xml`), amb la forma de la icona de l'app (fons negre,
-  teulada daurada `ic_w_teulada`, símbol daurat `ic_w_desa`/`ic_w_anar` i el text de l'acció en blanc; sense ratlles).
-  Dins de la peça: teulada, símbol i el nom del vehicle (`w_nom`); a sota, com el nom d'una icona, l'acció (`w_lbl`).
-  Pesos + `fitCenter` + `autoSizeTextType`: el contingut omple la peça. La peça té la mida d'una icona: `marges()` llegeix
-  la mida de la cel·la (`getAppWidgetOptions`, també a `onAppWidgetOptionsChanged`) i la deixa quadrada al 70 % de
-  l'amplada (`ICONA`), a dalt (API 31+: `setViewLayoutWidth/Height`, perquè l'alçada que dona Honor és més gran que la
-  real i amb marges la peça quedava aixafada; abans de 31, marges); `w_lbl` va just a sota. Si el llançador no dona la mida, la peça omple la cel·la sense nom. Una sola acció, tot el widget és el botó:
-  sense posició (`te=false`) «Desa» → `DesaService` (servei en primer pla de tipus `location`, uns segons: tocar un widget
-  permet arrencar-lo i llegir la ubicació amb el permís «mentre s'usa l'app») desa un esdeveniment `save` a la cua de
-  CotxePlugin, que la web aplica en obrir-se (`aplicaCotxe`). Missatge «Posició desada (±n m)»; si no pot, notificació que
-  obre l'app i desa. Amb posició (`te=true`) «Arribar» → `onesta://veure?v=…` (obre l'app amb la ruta).
+- `WidgetOnEsta` (1×1, `res/xml/widget_onesta.xml`, `res/layout/widget_onesta.xml`) fa com una icona més: la peça negra
+  (`w_img`) la dibuixa `peca()` en un bitmap amb les proporcions de la icona de l'app (teulada daurada, el símbol
+  `ic_w_desa`/`ic_w_anar` on hi ha la «P» i el nom del vehicle on diu «Parking», reduït fins que hi cap), de costat el 75 %
+  de l'amplada de la cel·la (`ICONA`, `getAppWidgetOptions`; també a `onAppWidgetOptionsChanged`). A sota, com el nom
+  d'una icona, l'acció (`w_lbl`). Amb vistes, pesos i autoSize no quedava igual al Honor (l'alçada de cel·la que dona és
+  més gran que la real i l'autoSize no s'aplicava): per això el bitmap.
+- Una sola acció, tot el widget és el botó: sense posició (`te=false`) «Desa» → `DesaService` (servei en primer pla de
+  tipus `location`, uns segons: tocar un widget permet arrencar-lo i llegir la ubicació amb el permís «mentre s'usa
+  l'app») desa un esdeveniment `save` a la cua de CotxePlugin, que la web aplica en obrir-se (`aplicaCotxe`). Missatge
+  «Posició desada (±n m)»; si no pot, notificació que obre l'app i desa. Amb posició (`te=true`) «Arribar» →
+  `onesta://veure?v=…` (obre l'app amb la ruta).
 - `te` el posa la web (`sincWidget`), `DesaService` (true en desar) i `CotxeReceiver` (false en esborrar amb el Bluetooth,
   `WidgetOnEsta.sensePosicio`), així canvia encara que l'app estigui tancada.
 - La web hi envia els textos ja traduïts amb `OnEstaWidget.actualitza()` des de `sincWidget()` (a cada `desar()`).

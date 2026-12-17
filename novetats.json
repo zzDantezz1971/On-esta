@@ -1,5 +1,25 @@
 [
   {
+    "id": 70,
+    "v": "5.39",
+    "data": "2026-12-17T23:04:49Z",
+    "ca": [
+      "El widget es dibuixa igual que la icona de l'app: la mateixa mida i el símbol i el nom del vehicle grans"
+    ],
+    "es": [
+      "El widget se dibuja igual que el icono de la app: el mismo tamaño y el símbolo y el nombre del vehículo grandes"
+    ],
+    "en": [
+      "The widget is drawn just like the app icon: the same size, with a big symbol and vehicle name"
+    ],
+    "gl": [
+      "O widget debúxase igual que a icona da app: o mesmo tamaño e o símbolo e o nome do vehículo grandes"
+    ],
+    "eu": [
+      "Widgeta aplikazioaren ikonoa bezala marrazten da: tamaina bera, ikurra eta ibilgailuaren izena handiak"
+    ]
+  },
+  {
     "id": 69,
     "v": "5.38",
     "data": "2026-12-17T22:57:56Z",
