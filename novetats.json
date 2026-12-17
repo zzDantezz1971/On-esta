@@ -1,5 +1,25 @@
 [
   {
+    "id": 57,
+    "v": "5.26",
+    "data": "2026-12-17T20:13:07Z",
+    "ca": [
+      "Fora el botó «Configura el vehicle» de sota l'historial: es configura tocant el vehicle a dalt"
+    ],
+    "es": [
+      "Fuera el botón «Configurar el vehículo» de debajo del historial: se configura tocando el vehículo arriba"
+    ],
+    "en": [
+      "Removed the “Set up the vehicle” button below the history: tap the vehicle at the top to set it up"
+    ],
+    "gl": [
+      "Fóra o botón «Configurar o vehículo» de debaixo do historial: configúrase tocando o vehículo arriba"
+    ],
+    "eu": [
+      "Historialaren azpiko «Konfiguratu ibilgailua» botoia kendu da: goian ibilgailua ukituta konfiguratzen da"
+    ]
+  },
+  {
     "id": 56,
     "v": "5.25",
     "data": "2026-12-17T20:05:28Z",

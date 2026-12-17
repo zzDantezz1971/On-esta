@@ -516,15 +516,12 @@ window.natiu = (() => {
       <div class="lbl" data-i="historial"></div>
       <ul class="hist" id="hist"></ul>
     </div>
-    <div class="row">
-      <button class="lnk" id="reanom"><svg class="i"><use href="#i-cfg"/></svg><span data-i="configVehicle"></span></button>
-    </div>
   </div>
 </section>
 
 <script>
 {
-const VERSIO = '5.25';
+const VERSIO = '5.26';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1105,7 +1102,6 @@ $('chips').onclick = e => {
 };
 // en obrir o tancar les opcions, el panell es veu des de dalt (nom, adreça i distància)
 $('grab').onclick = () => { obert = !obert; pintar(); $('sheet').scrollTop = 0; };
-$('reanom').onclick = () => obreCfg(actual());
 $('bMini').onclick = () => { D.mini = !D.mini; desar(); pintar(); $('sheet').scrollTop = 0; };
 
 // ---------- zona blava: hora d'inici i de fi, avís abans que s'acabi ----------
