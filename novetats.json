@@ -1,5 +1,25 @@
 [
   {
+    "id": 62,
+    "v": "5.31",
+    "data": "2026-12-17T21:51:21Z",
+    "ca": [
+      "App d'Android: el widget ja es pot posar a la pantalla d'inici"
+    ],
+    "es": [
+      "App de Android: el widget ya se puede poner en la pantalla de inicio"
+    ],
+    "en": [
+      "Android app: the widget can now be added to the home screen"
+    ],
+    "gl": [
+      "App de Android: o widget xa se pode poñer na pantalla de inicio"
+    ],
+    "eu": [
+      "Android aplikazioa: widgeta hasierako pantailan jar daiteke orain"
+    ]
+  },
+  {
     "id": 61,
     "v": "5.30",
     "data": "2026-12-17T21:45:03Z",

@@ -117,4 +117,6 @@ Provar també «Desfés» abans i després d'obrir l'app.
 - La web hi envia les dades ja traduïdes amb `OnEstaWidget.actualitza()` des de `sincWidget()` (a cada `desar()`).
 - Si el Bluetooth esborra la posició amb l'app tancada, `CotxeReceiver` crida `WidgetOnEsta.sensePosicio`.
 - No hi ha distància: caldria la ubicació amb l'app tancada.
+- Al disseny del widget només hi poden anar vistes de RemoteViews (LinearLayout, FrameLayout, TextView, ImageView…).
+  Un `<View>` fa que el llançador digui «No es pot afegir el widget» (va passar a la 5.30).
 
