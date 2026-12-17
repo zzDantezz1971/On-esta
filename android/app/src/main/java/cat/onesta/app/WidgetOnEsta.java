@@ -12,7 +12,7 @@ import android.os.Build;
 import android.widget.RemoteViews;
 
 /**
- * Widget petit (1×1) de la pantalla d'inici, estil Kasa Apps, amb UNA sola acció segons el vehicle triat a l'app:
+ * Widget petit (1×1) de la pantalla d'inici amb la forma de la icona de l'app (teulada, símbol i text), amb UNA sola acció segons el vehicle triat a l'app:
  *  - sense posició → «Desa»: desa la posició SENSE obrir l'app (DesaService: un moment el GPS i es tanca).
  *  - amb posició   → «Arribar»: obre l'app amb la ruta fins al vehicle (onesta://veure?v=…).
  * Els textos (ja traduïts) i si té posició («te») els envia la web amb WidgetPlugin; DesaService i CotxeReceiver
@@ -35,7 +35,6 @@ public class WidgetOnEsta extends AppWidgetProvider {
         boolean te = sp.getBoolean("te", false);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_onesta);
         String nom = sp.getString("nom", "");
-        v.setTextViewText(R.id.w_nom, nom.isEmpty() ? c.getString(R.string.app_name) : nom);
 
         int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         PendingIntent accio;

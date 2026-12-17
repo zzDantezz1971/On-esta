@@ -111,8 +111,8 @@ Provar també «Desfés» abans i després d'obrir l'app.
 - No es llegeix la ubicació amb l'app tancada (caldria «Ubicació tot el temps»): la desa l'app en obrir-se.
 
 ## Widget de la pantalla d'inici
-- `WidgetOnEsta` (1×1, `res/xml/widget_onesta.xml`, `res/layout/widget_onesta.xml`), estil Kasa Apps (fons negre,
-  icona daurada `ic_w_desa`/`ic_w_anar`, ratlles de colors `w_ratlla1..4`). Una sola acció, tot el widget és el botó:
+- `WidgetOnEsta` (1×1, `res/xml/widget_onesta.xml`, `res/layout/widget_onesta.xml`), amb la forma de la icona de l'app (fons negre,
+  teulada daurada `ic_w_teulada`, símbol daurat `ic_w_desa`/`ic_w_anar` i el text de l'acció en blanc; sense ratlles). Una sola acció, tot el widget és el botó:
   sense posició (`te=false`) «Desa» → `DesaService` (servei en primer pla de tipus `location`, uns segons: tocar un widget
   permet arrencar-lo i llegir la ubicació amb el permís «mentre s'usa l'app») desa un esdeveniment `save` a la cua de
   CotxePlugin, que la web aplica en obrir-se (`aplicaCotxe`). Missatge «Posició desada (±n m)»; si no pot, notificació que

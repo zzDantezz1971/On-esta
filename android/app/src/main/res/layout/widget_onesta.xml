@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget petit (1×1), estil Kasa Apps: fons negre, icona daurada, l'acció i el nom del vehicle, i les ratlles de colors.
+<!-- Widget petit (1×1) amb la forma de la icona de l'app: fons negre, la teulada daurada, a sota el símbol de l'acció
+     (daurat, on la icona té la «P») i el text de l'acció en blanc (on la icona diu «Parking").
      Una sola acció: «Arribar» si el vehicle té posició, «Desa» si no en té (WidgetOnEsta ho tria).
      Només vistes admeses per RemoteViews (LinearLayout, FrameLayout, TextView, ImageView…; mai <View>). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -8,16 +9,20 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:paddingStart="6dp"
-    android:paddingEnd="6dp"
-    android:paddingTop="5dp"
-    android:paddingBottom="6dp"
+    android:padding="6dp"
     android:background="@drawable/widget_fons">
 
     <ImageView
+        android:layout_width="34dp"
+        android:layout_height="15dp"
+        android:src="@drawable/ic_w_teulada"
+        android:importantForAccessibility="no" />
+
+    <ImageView
         android:id="@+id/w_ico"
-        android:layout_width="22dp"
-        android:layout_height="22dp"
+        android:layout_width="21dp"
+        android:layout_height="21dp"
+        android:layout_marginTop="1dp"
         android:src="@drawable/ic_w_desa"
         android:importantForAccessibility="no" />
 
@@ -29,32 +34,8 @@
         android:gravity="center"
         android:text="@string/sc_guardar"
         android:textColor="#FFFFFFFF"
-        android:textSize="11sp"
+        android:textSize="12sp"
         android:textStyle="bold"
         android:maxLines="1"
         android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/w_nom"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="@string/app_name"
-        android:textColor="#FF9CA3AF"
-        android:textSize="9sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
-        android:orientation="horizontal">
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/w_ratlla1" />
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2dp" android:background="@drawable/w_ratlla2" />
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2dp" android:background="@drawable/w_ratlla3" />
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2dp" android:background="@drawable/w_ratlla4" />
-    </LinearLayout>
 </LinearLayout>
