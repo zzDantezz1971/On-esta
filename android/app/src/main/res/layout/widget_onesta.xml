@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Widget petit (1×1) amb la forma de la icona de l'app: fons negre, la teulada daurada, a sota el símbol de l'acció
-     (daurat, on la icona té la «P») i el text de l'acció en blanc (on la icona diu «Parking").
+     (daurat, on la icona té la «P») i el text de l'acció en blanc (on la icona diu «Parking»).
+     Tot va repartit amb pesos i les imatges amb fitCenter, i el text amb autoSize: omple tot l'espai del widget,
+     sigui de la mida que sigui.
      Una sola acció: «Arribar» si el vehicle té posició, «Desa» si no en té (WidgetOnEsta ho tria).
      Només vistes admeses per RemoteViews (LinearLayout, FrameLayout, TextView, ImageView…; mai <View>). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -9,33 +11,44 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="6dp"
+    android:paddingStart="5dp"
+    android:paddingEnd="5dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="5dp"
     android:background="@drawable/widget_fons">
 
     <ImageView
-        android:layout_width="34dp"
-        android:layout_height="15dp"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="27"
+        android:scaleType="fitCenter"
+        android:adjustViewBounds="false"
         android:src="@drawable/ic_w_teulada"
         android:importantForAccessibility="no" />
 
     <ImageView
         android:id="@+id/w_ico"
-        android:layout_width="21dp"
-        android:layout_height="21dp"
-        android:layout_marginTop="1dp"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="40"
+        android:scaleType="fitCenter"
         android:src="@drawable/ic_w_desa"
         android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/w_acc"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_height="0dp"
+        android:layout_weight="33"
         android:gravity="center"
+        android:includeFontPadding="false"
         android:text="@string/sc_guardar"
         android:textColor="#FFFFFFFF"
-        android:textSize="12sp"
+        android:textSize="14sp"
         android:textStyle="bold"
         android:maxLines="1"
-        android:ellipsize="end" />
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="9sp"
+        android:autoSizeMaxTextSize="60sp"
+        android:autoSizeStepGranularity="1sp" />
 </LinearLayout>

@@ -112,7 +112,8 @@ Provar també «Desfés» abans i després d'obrir l'app.
 
 ## Widget de la pantalla d'inici
 - `WidgetOnEsta` (1×1, `res/xml/widget_onesta.xml`, `res/layout/widget_onesta.xml`), amb la forma de la icona de l'app (fons negre,
-  teulada daurada `ic_w_teulada`, símbol daurat `ic_w_desa`/`ic_w_anar` i el text de l'acció en blanc; sense ratlles). Una sola acció, tot el widget és el botó:
+  teulada daurada `ic_w_teulada`, símbol daurat `ic_w_desa`/`ic_w_anar` i el text de l'acció en blanc; sense ratlles).
+  Pesos + `fitCenter` + `autoSizeTextType`: el contingut omple tot el widget, sigui de la mida que sigui. Una sola acció, tot el widget és el botó:
   sense posició (`te=false`) «Desa» → `DesaService` (servei en primer pla de tipus `location`, uns segons: tocar un widget
   permet arrencar-lo i llegir la ubicació amb el permís «mentre s'usa l'app») desa un esdeveniment `save` a la cua de
   CotxePlugin, que la web aplica en obrir-se (`aplicaCotxe`). Missatge «Posició desada (±n m)»; si no pot, notificació que

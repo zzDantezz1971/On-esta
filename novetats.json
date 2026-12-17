@@ -1,5 +1,25 @@
 [
   {
+    "id": 66,
+    "v": "5.35",
+    "data": "2026-12-17T22:24:32Z",
+    "ca": [
+      "El widget aprofita tot l'espai: la teulada, el símbol i el text, tan grans com hi caben"
+    ],
+    "es": [
+      "El widget aprovecha todo el espacio: el tejado, el símbolo y el texto, tan grandes como caben"
+    ],
+    "en": [
+      "The widget uses all its space: the roof, the symbol and the text, as big as they fit"
+    ],
+    "gl": [
+      "O widget aproveita todo o espazo: o tellado, o símbolo e o texto, tan grandes como caben"
+    ],
+    "eu": [
+      "Widgetak leku guztia aprobetxatzen du: teilatua, ikurra eta testua, ahalik eta handienak"
+    ]
+  },
+  {
     "id": 65,
     "v": "5.34",
     "data": "2026-12-17T22:23:06Z",
