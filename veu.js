@@ -163,7 +163,7 @@
         const t0 = Date.now(), d = this.darrera = { motor: via === 'kn' ? this.engine.label : 'TTS', lang, estat: '…' };
         const fi = e => { d.estat = (e ? '✗ ' + (e.message || e) : '✓') + ' ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s'; if (this.onSay) this.onSay(); };
         if (this.onSay) this.onSay();
-        if (via === 'kn') { KN.speakLoud({ text, lang, rate: 1.0, queue, engine: this.engine.id }).then(() => fi(), fi); return; }
+        if (via === 'kn') { KN.speakLoud({ text, lang, rate: 1.0, queue, engine: this.engine.id, loud: false }).then(() => fi(), fi); return; }
         if (TTS) TTS.speak({ text, lang, rate: 1.0, queueStrategy: queue ? 1 : 0 }).then(() => fi(), fi);
         return;
       }

@@ -399,12 +399,20 @@ public class KasaNativePlugin extends Plugin {
                 }
             }
             tts.setSpeechRate(p.rate);
-            p.file = new File(getContext().getCacheDir(), "voz-" + (++utterances) + ".wav");
-            final int id = utterances;
-            int r = tts.synthesizeToFile(p.text, new Bundle(), p.file, "k" + id);
+            final int id = ++utterances;
+            int r;
+            if (p.loud) {
+                // amb el refuerzo de volumen: el motor escribe un archivo y se reproduce con LoudnessEnhancer
+                p.file = new File(getContext().getCacheDir(), "voz-" + id + ".wav");
+                r = tts.synthesizeToFile(p.text, new Bundle(), p.file, "k" + id);
+            } else {
+                // sin refuerzo: el motor habla directamente, como cuando es el del móvil (AhoTTS no escribe bien el
+                // archivo: así sí suena)
+                r = tts.speak(p.text, TextToSpeech.QUEUE_FLUSH, new Bundle(), "k" + id);
+            }
             if (r != TextToSpeech.SUCCESS) { finish(false); return; }
-            // si el motor no avisa (algunos, como AhoTTS, a veces no lo hacen), no se queda la cola parada
-            main.postDelayed(() -> { if (current == p && player == null && utterances == id) finish(false); }, 12000);
+            // si el motor no avisa, no se queda la cola parada
+            main.postDelayed(() -> { if (current == p && player == null && utterances == id) finish(false); }, p.loud ? 12000 : 30000);
         } catch (Exception e) {
             finish(false);
         }
@@ -414,6 +422,7 @@ public class KasaNativePlugin extends Plugin {
     private void synthesized(String id, boolean ok) {
         if (current == null || !("k" + utterances).equals(id)) return;
         if (!ok) { finish(false); return; }
+        if (!current.loud) { finish(true); return; } // ya lo ha dicho el motor
         try {
             MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()

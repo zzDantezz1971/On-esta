@@ -31,7 +31,9 @@ Els canvis del dia a dia es fan a la web; per treure una versió nova a Google P
   `window.onerror` (només a `https://localhost`, és a dir, a l'app); es va fer servir a la 5.17 i es va treure a la 5.18.
 - Teclat: el `MainActivity` NO ha de sumar l'alçada del teclat (`ime`) al marge de baix: Capacitor 8 (SystemBars) ja
   ho fa a la vista de sobre, i sumar-ho dues vegades deixa un espai buit i els diàlegs tallats.
-- Veu amb un altre motor (AhoTTS): `voiceStatus` pregunta al motor amb què ja es parla sense obrir-ne una altra
+- Veu amb un altre motor (AhoTTS): `speakLoud` amb `loud: false` fa que el motor parli directament (`tts.speak`); amb
+  `synthesizeToFile` + MediaPlayer, AhoTTS no sonava (amb AhoTTS com a motor del mòbil sí, perquè va per TextToSpeech).
+  A més, `voiceStatus` pregunta al motor amb què ja es parla sense obrir-ne una altra
   connexió, cada frase que falla es torna a provar una vegada, i `veu.js` no parla fins que no sap quin motor fer servir.
 
 ## Com treure una versió
