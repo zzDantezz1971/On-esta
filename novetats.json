@@ -1,5 +1,25 @@
 [
   {
+    "id": 58,
+    "v": "5.27",
+    "data": "2026-12-17T20:18:41Z",
+    "ca": [
+      "Els títols Nota, Foto i Historial es llegeixen millor (més grans)"
+    ],
+    "es": [
+      "Los títulos Nota, Foto e Historial se leen mejor (más grandes)"
+    ],
+    "en": [
+      "The Note, Photo and History headings are easier to read (bigger)"
+    ],
+    "gl": [
+      "Os títulos Nota, Foto e Historial lense mellor (máis grandes)"
+    ],
+    "eu": [
+      "Oharra, Argazkia eta Historiala izenburuak hobeto irakurtzen dira (handiagoak)"
+    ]
+  },
+  {
     "id": 57,
     "v": "5.26",
     "data": "2026-12-17T20:13:07Z",
