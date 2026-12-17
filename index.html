@@ -138,7 +138,9 @@
   .hinfo p { margin:0 0 8px; }
   .hinfo ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; }
   .hinfo li { display:flex; gap:9px; align-items:flex-start; }
-  .hinfo li svg.i { width:17px; height:17px; margin-top:2px; color:var(--mut); }   /* Nota, Foto, Historial: més grans, mateix color */
+  .hinfo li svg.i { width:17px; height:17px; margin-top:2px; color:var(--mut); }
+  .hinfo li.imp { font-weight:700; } .hinfo li.imp svg.i { color:#b45309; }
+  #ajust .hinfo { margin-bottom:10px; }   /* Nota, Foto, Historial: més grans, mateix color */
   textarea { width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font:inherit; font-size:16px; resize:vertical; min-height:48px; background:var(--soft); color:var(--ink); }
   textarea:focus, button:focus-visible { outline:2px solid var(--me); outline-offset:2px; }
   .photo { width:100%; max-height:220px; object-fit:cover; border-radius:12px; margin-bottom:8px; }
@@ -379,7 +381,8 @@ window.natiu = (() => {
       </div>
       <div class="aho" id="sAho" hidden></div>
     </div>
-    <div><div class="lbl" data-i="autoTitol"></div>
+    <div><div class="lbl lblinfo"><span data-i="autoTitol"></span><button class="binfo" id="btInfoB" data-ia="infoBt" aria-expanded="false"><svg class="i"><use href="#i-info"/></svg></button></div>
+      <div class="hinfo" id="btInfo" hidden></div>
       <div class="list">
         <button class="li" id="sAuto"><svg class="i"><use href="#i-bt"/></svg><span><b data-i="autoEsb"></b><small id="sAutoE"></small></span><span class="sw2" id="sAutoSw"></span></button>
         <button class="li" id="sDesa"><svg class="i"><use href="#i-pinplus"/></svg><span><b data-i="autoDesa"></b><small id="sDesaE"></small></span><span class="sw2" id="sDesaSw"></span></button>
@@ -534,7 +537,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.28';
+const VERSIO = '5.29';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1207,15 +1210,16 @@ setInterval(() => {
 }, 30000);
 
 // ---------- «i» de l'historial ----------
-$('hInfoB').onclick = () => {
-  const obre = $('hInfo').hidden;
-  if (obre) $('hInfo').innerHTML = `<p>${esc(t('hInfo', { n:MAX_HIST }))}</p><ul>
-    <li>${ico('edit')}<span>${esc(t('hInfoNom'))}</span></li>
-    <li>${ico('lock')}<span>${esc(t('hInfoBloq'))}</span></li>
-    <li>${ico('undo')}<span>${esc(t('hInfoRec'))}</span></li>
-    <li>${ico('erase')}<span>${esc(t('hInfoDel'))}</span></li></ul>`;
-  $('hInfo').hidden = !obre; $('hInfoB').setAttribute('aria-expanded', obre);
-};
+// botó «i»: obre i tanca una explicació (text i una llista [icona, clau])
+function info(boto, caixa, intro, punts) {
+  $(boto).onclick = () => {
+    const obre = $(caixa).hidden;
+    if (obre) $(caixa).innerHTML = `<p>${esc(intro())}</p><ul>${punts.map(([i, k]) => `<li${i === 'alert' ? ' class="imp"' : ''}>${ico(i)}<span>${esc(t(k, { n:MAX_HIST }))}</span></li>`).join('')}</ul>`;
+    $(caixa).hidden = !obre; $(boto).setAttribute('aria-expanded', obre);
+  };
+}
+info('hInfoB', 'hInfo', () => t('hInfo', { n:MAX_HIST }), [['edit', 'hInfoNom'], ['lock', 'hInfoBloq'], ['undo', 'hInfoRec'], ['erase', 'hInfoDel']]);
+info('btInfoB', 'btInfo', () => t('btInfo'), [['bt', 'btInfoEsb'], ['pinplus', 'btInfoDesa'], ['alert', 'btInfoTria'], ['gear', 'btInfoMob']]);
 
 // ---------- configuració del vehicle ----------
 let cfgM = null, cfgT = 'cotxe', cfgC = '';

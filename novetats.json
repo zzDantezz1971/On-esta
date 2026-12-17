@@ -1,5 +1,25 @@
 [
   {
+    "id": 60,
+    "v": "5.29",
+    "data": "2026-12-17T21:28:17Z",
+    "ca": [
+      "Configuració: una «i» explica què fa el Bluetooth del vehicle i que cal triar-lo perquè funcioni"
+    ],
+    "es": [
+      "Configuración: una «i» explica qué hace el Bluetooth del vehículo y que hay que elegirlo para que funcione"
+    ],
+    "en": [
+      "Settings: an “i” explains what the vehicle's Bluetooth does and that you must choose it for it to work"
+    ],
+    "gl": [
+      "Configuración: unha «i» explica que fai o Bluetooth do vehículo e que hai que escollelo para que funcione"
+    ],
+    "eu": [
+      "Ezarpenak: «i» batek ibilgailuaren Bluetoothak zer egiten duen azaltzen du, eta funtziona dezan aukeratu behar dela"
+    ]
+  },
+  {
     "id": 59,
     "v": "5.28",
     "data": "2026-12-17T20:29:43Z",
