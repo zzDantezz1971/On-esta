@@ -359,7 +359,7 @@ window.natiu = (() => {
     <div><div class="lbl" data-i="aplicacio"></div>
       <div class="list">
         <button class="li" id="sAct"><svg class="i"><use href="#i-refresh"/></svg><span><b data-i="actualitza"></b><small id="sVer"></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
-        <button class="li" id="sNov"><svg class="i"><use href="#i-star"/></svg><span><b data-i="veureNovetats"></b></span><svg class="i ch"><use href="#i-chev"/></svg></button>
+        <button class="li" id="sNov"><svg class="i"><use href="#i-star"/></svg><span><b data-i="veureNovetats"></b><small id="sNovV" hidden></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
       </div></div>
     <button class="btn light" id="ajustOk" data-i="fet" style="min-height:50px"></button>
   </div>
@@ -485,7 +485,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.21';
+const VERSIO = '5.22';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1195,7 +1195,11 @@ function pintaAjust() {
   $('sAho').hidden = Veu.native ? !Veu.missingOwn : !(altre && Veu.missingOwn);
   if (!$('sAho').hidden) $('sAho').innerHTML = ahoHtml(true);
   pintaAuto();
-  if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) $('sAct').hidden = true;
+  if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) {
+    // app: no s'actualitza des d'aquí (és l'APK), però la versió instal·lada es veu a «Veure novetats»
+    $('sAct').hidden = true;
+    $('sNovV').hidden = false; $('sNovV').textContent = t('versio', { v:VERSIO });
+  }
 
 }
 $('bCfg').onclick = () => { pintaAjust(); $('ajust').hidden = false; };
