@@ -1,5 +1,25 @@
 [
   {
+    "id": 69,
+    "v": "5.38",
+    "data": "2026-12-17T22:57:56Z",
+    "ca": [
+      "El widget ja és quadrat i de la mida de les altres icones, sense vora"
+    ],
+    "es": [
+      "El widget ya es cuadrado y del tamaño de los demás iconos, sin borde"
+    ],
+    "en": [
+      "The widget is now square and the same size as the other icons, with no border"
+    ],
+    "gl": [
+      "O widget xa é cadrado e do tamaño das outras iconas, sen bordo"
+    ],
+    "eu": [
+      "Widgeta karratua da orain eta beste ikonoen tamainakoa, ertzik gabe"
+    ]
+  },
+  {
     "id": 68,
     "v": "5.37",
     "data": "2026-12-17T22:49:15Z",

@@ -115,8 +115,9 @@ Provar també «Desfés» abans i després d'obrir l'app.
   teulada daurada `ic_w_teulada`, símbol daurat `ic_w_desa`/`ic_w_anar` i el text de l'acció en blanc; sense ratlles).
   Dins de la peça: teulada, símbol i el nom del vehicle (`w_nom`); a sota, com el nom d'una icona, l'acció (`w_lbl`).
   Pesos + `fitCenter` + `autoSizeTextType`: el contingut omple la peça. La peça té la mida d'una icona: `marges()` llegeix
-  la mida de la cel·la (`getAppWidgetOptions`, també a `onAppWidgetOptionsChanged`) i la deixa quadrada al 73 % de
-  l'amplada (`ICONA`), a dalt; `w_lbl` va just a sota. Si el llançador no dona la mida, la peça omple la cel·la sense nom. Una sola acció, tot el widget és el botó:
+  la mida de la cel·la (`getAppWidgetOptions`, també a `onAppWidgetOptionsChanged`) i la deixa quadrada al 70 % de
+  l'amplada (`ICONA`), a dalt (API 31+: `setViewLayoutWidth/Height`, perquè l'alçada que dona Honor és més gran que la
+  real i amb marges la peça quedava aixafada; abans de 31, marges); `w_lbl` va just a sota. Si el llançador no dona la mida, la peça omple la cel·la sense nom. Una sola acció, tot el widget és el botó:
   sense posició (`te=false`) «Desa» → `DesaService` (servei en primer pla de tipus `location`, uns segons: tocar un widget
   permet arrencar-lo i llegir la ubicació amb el permís «mentre s'usa l'app») desa un esdeveniment `save` a la cua de
   CotxePlugin, que la web aplica en obrir-se (`aplicaCotxe`). Missatge «Posició desada (±n m)»; si no pot, notificació que

@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 
 /**
@@ -36,8 +37,8 @@ public class WidgetOnEsta extends AppWidgetProvider {
         m.updateAppWidget(id, vista(c, opts));
     }
 
-    /** Part de l'amplada de la cel·la que ocupa la peça negra: com una icona normal del llançador (Honor: 172 de 237 px). */
-    static final float ICONA = 0.73f;
+    /** Part de l'amplada de la cel·la que ocupa la peça negra: com una icona normal del llançador (Honor: ~171 de 244 px). */
+    static final float ICONA = 0.70f;
 
     static RemoteViews vista(Context c, Bundle opts) {
         SharedPreferences sp = prefs(c);
@@ -83,9 +84,15 @@ public class WidgetOnEsta extends AppWidgetProvider {
         if (w <= 0 || h <= 0) return;
         float d = c.getResources().getDisplayMetrics().density;
         int costat = Math.round(Math.min(w * ICONA, h));
-        int lat = Math.max(0, Math.round((w - costat) / 2f * d));
-        int baix = Math.max(0, Math.round((h - costat) * d));
-        v.setViewPadding(R.id.w_marc, lat, 0, lat, baix);
+        if (Build.VERSION.SDK_INT >= 31) {
+            // mida exacta de la peça (l'alçada que dona el llançador pot ser més gran que la real: no s'hi fia)
+            v.setViewLayoutWidth(R.id.w_arrel, costat, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutHeight(R.id.w_arrel, costat, TypedValue.COMPLEX_UNIT_DIP);
+        } else {
+            int lat = Math.max(0, Math.round((w - costat) / 2f * d));
+            int baix = Math.max(0, Math.round((h - costat) * d));
+            v.setViewPadding(R.id.w_marc, lat, 0, lat, baix);
+        }
         // el nom (Desa / Arribar) just a sota de la peça, com el d'una icona
         v.setViewPadding(R.id.w_lbl, 0, Math.round((costat + 4) * d), 0, 0);
         v.setViewVisibility(R.id.w_lbl, android.view.View.VISIBLE);
