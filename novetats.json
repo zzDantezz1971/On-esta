@@ -1,5 +1,30 @@
 [
   {
+    "id": 59,
+    "v": "5.28",
+    "data": "2026-12-17T20:29:43Z",
+    "ca": [
+      "Historial: una «i» al costat del títol explica què és i què fa cada botó",
+      "Vehicle: el camp del nom ja no diu «(opcional)»"
+    ],
+    "es": [
+      "Historial: una «i» junto al título explica qué es y qué hace cada botón",
+      "Vehículo: el campo del nombre ya no dice «(opcional)»"
+    ],
+    "en": [
+      "History: an “i” next to the heading explains what it is and what each button does",
+      "Vehicle: the name field no longer says “(optional)”"
+    ],
+    "gl": [
+      "Historial: unha «i» xunto ao título explica que é e que fai cada botón",
+      "Vehículo: o campo do nome xa non di «(opcional)»"
+    ],
+    "eu": [
+      "Historiala: izenburuaren ondoko «i» batek zer den eta botoi bakoitzak zer egiten duen azaltzen du",
+      "Ibilgailua: izenaren eremuak ez du «(aukerakoa)» esaten"
+    ]
+  },
+  {
     "id": 58,
     "v": "5.27",
     "data": "2026-12-17T20:18:41Z",

@@ -128,7 +128,17 @@
 
   .more { border-top:1px solid var(--line); margin-top:8px; padding-top:12px; display:flex; flex-direction:column; gap:14px; }
   .lbl { font-size:12px; font-weight:700; color:var(--mut); margin-bottom:6px; }
-  #more .lbl { font-size:16px; margin-bottom:8px; }   /* Nota, Foto, Historial: més grans, mateix color */
+  #more .lbl { font-size:16px; margin-bottom:8px; }
+  /* «i» de l'historial: explica què és i què fa cada botó */
+  .lblinfo { display:flex; align-items:center; gap:6px; }
+  .binfo { border:0; background:none; color:var(--mut); padding:4px; margin:-4px 0; display:inline-flex; border-radius:50%; }
+  .binfo svg.i { width:19px; height:19px; }
+  .binfo[aria-expanded=true] { color:var(--ink); background:var(--soft); }
+  .hinfo { background:var(--soft); border-radius:12px; padding:11px 13px; font-size:14px; line-height:1.45; color:var(--ink); margin-bottom:10px; }
+  .hinfo p { margin:0 0 8px; }
+  .hinfo ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; }
+  .hinfo li { display:flex; gap:9px; align-items:flex-start; }
+  .hinfo li svg.i { width:17px; height:17px; margin-top:2px; color:var(--mut); }   /* Nota, Foto, Historial: més grans, mateix color */
   textarea { width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font:inherit; font-size:16px; resize:vertical; min-height:48px; background:var(--soft); color:var(--ink); }
   textarea:focus, button:focus-visible { outline:2px solid var(--me); outline-offset:2px; }
   .photo { width:100%; max-height:220px; object-fit:cover; border-radius:12px; margin-bottom:8px; }
@@ -340,6 +350,7 @@ window.natiu = (() => {
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-bt" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
@@ -514,7 +525,8 @@ window.natiu = (() => {
       </div>
     </div>
     <div>
-      <div class="lbl" data-i="historial"></div>
+      <div class="lbl lblinfo"><span data-i="historial"></span><button class="binfo" id="hInfoB" data-ia="infoHist" aria-expanded="false"><svg class="i"><use href="#i-info"/></svg></button></div>
+      <div class="hinfo" id="hInfo" hidden></div>
       <ul class="hist" id="hist"></ul>
     </div>
   </div>
@@ -522,7 +534,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.27';
+const VERSIO = '5.28';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1193,6 +1205,17 @@ setInterval(() => {
     if (ara >= z.fi && ara < z.fi + 120000 && !zbVist[k + 'f']) { zbVist[k + 'f'] = 1; msg(etiqueta(m) + ': ' + t('zbFiMsg'), 'bad'); try { navigator.vibrate && navigator.vibrate([400, 150, 400]); } catch {} }
   }
 }, 30000);
+
+// ---------- «i» de l'historial ----------
+$('hInfoB').onclick = () => {
+  const obre = $('hInfo').hidden;
+  if (obre) $('hInfo').innerHTML = `<p>${esc(t('hInfo', { n:MAX_HIST }))}</p><ul>
+    <li>${ico('edit')}<span>${esc(t('hInfoNom'))}</span></li>
+    <li>${ico('lock')}<span>${esc(t('hInfoBloq'))}</span></li>
+    <li>${ico('undo')}<span>${esc(t('hInfoRec'))}</span></li>
+    <li>${ico('erase')}<span>${esc(t('hInfoDel'))}</span></li></ul>`;
+  $('hInfo').hidden = !obre; $('hInfoB').setAttribute('aria-expanded', obre);
+};
 
 // ---------- configuració del vehicle ----------
 let cfgM = null, cfgT = 'cotxe', cfgC = '';
