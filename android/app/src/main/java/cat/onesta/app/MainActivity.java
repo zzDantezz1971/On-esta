@@ -74,7 +74,8 @@ public class MainActivity extends BridgeActivity {
         String v = u.getQueryParameter("v"), t = u.getQueryParameter("t");
         if (v != null) url += "&v=" + Uri.encode(v);
         if (t != null) url += "&t=" + Uri.encode(t);
-        getBridge().getWebView().post(() -> getBridge().getWebView().loadUrl(url));
+        final String desti = url;
+        getBridge().getWebView().post(() -> getBridge().getWebView().loadUrl(desti));
     }
 
     /** Pinta del color de l'app tot el que queda darrere de les barres del sistema. */
