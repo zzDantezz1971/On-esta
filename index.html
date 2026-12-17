@@ -537,7 +537,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.32';
+const VERSIO = '5.33';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1216,7 +1216,7 @@ let wSig = null;
 function sincWidget() {
   const W = natiu('OnEstaWidget'); if (!W) return;
   const m = actual();
-  const d = { vehicle:m.id, nom:etiqueta(m), desa:t('wDesa'), anar:t('wAnar'), desant:t('wDesant'), desada:t('wDesada'),
+  const d = { vehicle:m.id, te:!!m.pos, nom:etiqueta(m), desa:t('wDesa'), anar:t('wAnar'), desant:t('wDesant'), desada:t('wDesada'),
     noUbicacio:t('noUbicacio'), noPermis:t('wPermis'), canal:t('desaAqui') };
   const sig = JSON.stringify(d);
   if (sig === wSig) return;

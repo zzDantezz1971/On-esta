@@ -1,5 +1,25 @@
 [
   {
+    "id": 64,
+    "v": "5.33",
+    "data": "2026-12-17T22:14:30Z",
+    "ca": [
+      "Widget nou d'1×1, negre i en estil Kasa Apps, amb una sola acció: «Desa» si el vehicle no té posició i «Arribar» si en té"
+    ],
+    "es": [
+      "Widget nuevo de 1×1, negro y en estilo Kasa Apps, con una sola acción: «Guardar» si el vehículo no tiene posición y «Llegar» si la tiene"
+    ],
+    "en": [
+      "New 1×1 widget, black and in Kasa Apps style, with a single action: “Save” if the vehicle has no position and “Go there” if it has one"
+    ],
+    "gl": [
+      "Widget novo de 1×1, negro e en estilo Kasa Apps, cunha soa acción: «Gardar» se o vehículo non ten posición e «Chegar» se a ten"
+    ],
+    "eu": [
+      "1×1 widget berria, beltza eta Kasa Apps estilokoa, ekintza bakarrarekin: «Gorde» ibilgailuak kokapenik ez badu eta «Iritsi» badu"
+    ]
+  },
+  {
     "id": 63,
     "v": "5.32",
     "data": "2026-12-17T22:02:27Z",

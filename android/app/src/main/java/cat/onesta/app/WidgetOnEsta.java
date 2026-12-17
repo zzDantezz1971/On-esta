@@ -12,10 +12,11 @@ import android.os.Build;
 import android.widget.RemoteViews;
 
 /**
- * Widget petit de la pantalla d'inici: el nom del vehicle triat a l'app i dos botons.
- *  - «Desa»: desa la posició SENSE obrir l'app (DesaService: un moment el GPS i es tanca).
- *  - «Arribar»: obre l'app amb la ruta fins al vehicle (onesta://veure?v=…).
- * Els textos (ja traduïts) els envia la web amb WidgetPlugin.
+ * Widget petit (1×1) de la pantalla d'inici, estil Kasa Apps, amb UNA sola acció segons el vehicle triat a l'app:
+ *  - sense posició → «Desa»: desa la posició SENSE obrir l'app (DesaService: un moment el GPS i es tanca).
+ *  - amb posició   → «Arribar»: obre l'app amb la ruta fins al vehicle (onesta://veure?v=…).
+ * Els textos (ja traduïts) i si té posició («te») els envia la web amb WidgetPlugin; DesaService i CotxeReceiver
+ * també canvien «te» quan desen o esborren amb l'app tancada.
  */
 public class WidgetOnEsta extends AppWidgetProvider {
 
@@ -31,24 +32,35 @@ public class WidgetOnEsta extends AppWidgetProvider {
     static RemoteViews vista(Context c) {
         SharedPreferences sp = prefs(c);
         String vehicle = sp.getString("vehicle", "");
+        boolean te = sp.getBoolean("te", false);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_onesta);
-        v.setTextViewText(R.id.w_nom, sp.getString("nom", c.getString(R.string.app_name)));
-        v.setTextViewText(R.id.w_desa, sp.getString("desa", c.getString(R.string.sc_guardar)));
-        v.setTextViewText(R.id.w_anar, sp.getString("anar", c.getString(R.string.widget_anar)));
+        String nom = sp.getString("nom", "");
+        v.setTextViewText(R.id.w_nom, nom.isEmpty() ? c.getString(R.string.app_name) : nom);
 
         int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-        // el nom: obre l'app
-        Intent obre = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
-        if (obre != null) v.setOnClickPendingIntent(R.id.w_nom, PendingIntent.getActivity(c, 9100, obre, fl));
-        // Desa: servei en primer pla breu (tocar un widget permet fer-lo servir i llegir la ubicació)
-        Intent desa = new Intent(c, DesaService.class);
-        v.setOnClickPendingIntent(R.id.w_desa, Build.VERSION.SDK_INT >= 26
-            ? PendingIntent.getForegroundService(c, 9102, desa, fl) : PendingIntent.getService(c, 9102, desa, fl));
-        // Arribar: obre l'app amb la ruta
-        Uri.Builder u = Uri.parse("onesta://veure").buildUpon();
-        if (!vehicle.isEmpty()) u.appendQueryParameter("v", vehicle);
-        Intent anar = new Intent(Intent.ACTION_VIEW, u.build()).setPackage(c.getPackageName());
-        v.setOnClickPendingIntent(R.id.w_anar, PendingIntent.getActivity(c, 9101, anar, fl));
+        PendingIntent accio;
+        String txt;
+        if (te) {
+            // Arribar: obre l'app amb la ruta
+            txt = sp.getString("anar", "");
+            if (txt.isEmpty()) txt = c.getString(R.string.widget_anar);
+            v.setImageViewResource(R.id.w_ico, R.drawable.ic_w_anar);
+            Uri.Builder u = Uri.parse("onesta://veure").buildUpon();
+            if (!vehicle.isEmpty()) u.appendQueryParameter("v", vehicle);
+            Intent anar = new Intent(Intent.ACTION_VIEW, u.build()).setPackage(c.getPackageName());
+            accio = PendingIntent.getActivity(c, 9101, anar, fl);
+        } else {
+            // Desa: servei en primer pla breu (tocar un widget permet fer-lo servir i llegir la ubicació)
+            txt = sp.getString("desa", "");
+            if (txt.isEmpty()) txt = c.getString(R.string.sc_guardar);
+            v.setImageViewResource(R.id.w_ico, R.drawable.ic_w_desa);
+            Intent desa = new Intent(c, DesaService.class);
+            accio = Build.VERSION.SDK_INT >= 26
+                ? PendingIntent.getForegroundService(c, 9102, desa, fl) : PendingIntent.getService(c, 9102, desa, fl);
+        }
+        v.setTextViewText(R.id.w_acc, txt);
+        v.setContentDescription(R.id.w_arrel, txt + " · " + (nom.isEmpty() ? c.getString(R.string.app_name) : nom));
+        v.setOnClickPendingIntent(R.id.w_arrel, accio);
         return v;
     }
 
@@ -61,6 +73,15 @@ public class WidgetOnEsta extends AppWidgetProvider {
         for (int id : ids) m.updateAppWidget(id, v);
     }
 
-    /** (Es manté per a CotxeReceiver.) El widget ja no mostra si hi ha posició: no cal fer res. */
-    static void sensePosicio(Context c, String vehicle) { }
+    /** Canvia si el vehicle té posició (només si és el del widget) i el torna a pintar. */
+    static void posaTe(Context c, String vehicle, boolean te) {
+        SharedPreferences sp = prefs(c);
+        String v = sp.getString("vehicle", "");
+        if (!v.isEmpty() && vehicle != null && !vehicle.isEmpty() && !v.equals(vehicle)) return;
+        sp.edit().putBoolean("te", te).apply();
+        refresca(c);
+    }
+
+    /** CotxeReceiver: el Bluetooth del cotxe ha esborrat la posició. */
+    static void sensePosicio(Context c, String vehicle) { posaTe(c, vehicle, false); }
 }

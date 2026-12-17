@@ -98,6 +98,7 @@ public class DesaService extends Service {
             CotxePlugin.afegeix(this, ev);
         } catch (Exception e) { falla(txt("noUbicacio", "No s'ha pogut obtenir la ubicació")); return; }
         CotxePlugin.posaHasPos(this, vehicle, true);   // el Bluetooth del cotxe ja la podrà esborrar
+        WidgetOnEsta.posaTe(this, vehicle, true);      // el widget passa a «Arribar»
         ZonaPlugin.anullaVehicle(this, vehicle);       // la zona de pagament era de l'aparcament d'abans
         CotxePlugin.avisa();                           // si l'app està oberta, l'aplica ara mateix
         Toast.makeText(this, txt("desada", "Posició desada (±{n} m)").replace("{n}", String.valueOf(Math.round(millor.getAccuracy()))), Toast.LENGTH_SHORT).show();
