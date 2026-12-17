@@ -57,6 +57,7 @@ public class CotxeReceiver extends BroadcastReceiver {
             } catch (Exception ignored) { continue; }
             CotxePlugin.posaHasPos(c, vehicle, false);
             ZonaPlugin.anullaVehicle(c, vehicle);
+            WidgetOnEsta.sensePosicio(c, vehicle);
             notifica(c, cfg, d, id, vehicle);
             algun = true;
         }

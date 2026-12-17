@@ -1,5 +1,25 @@
 [
   {
+    "id": 61,
+    "v": "5.30",
+    "data": "2026-12-17T21:45:03Z",
+    "ca": [
+      "App d'Android: widget per a la pantalla d'inici amb on és el vehicle i un botó per desar la posició o anar-hi"
+    ],
+    "es": [
+      "App de Android: widget para la pantalla de inicio con dónde está el vehículo y un botón para guardar la posición o ir hasta él"
+    ],
+    "en": [
+      "Android app: home screen widget showing where your vehicle is, with a button to save the position or walk there"
+    ],
+    "gl": [
+      "App de Android: widget para a pantalla de inicio con onde está o vehículo e un botón para gardar a posición ou ir ata el"
+    ],
+    "eu": [
+      "Android aplikazioa: hasierako pantailarako widgeta, ibilgailua non dagoen eta posizioa gordetzeko edo bertara joateko botoiarekin"
+    ]
+  },
+  {
     "id": 60,
     "v": "5.29",
     "data": "2026-12-17T21:28:17Z",

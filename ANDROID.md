@@ -110,3 +110,11 @@ Provar també «Desfés» abans i després d'obrir l'app.
 - `MainActivity.drecera` passa `v` i `t` a la web: selecciona el vehicle i desa; si han passat 3 min o més, avisa.
 - No es llegeix la ubicació amb l'app tancada (caldria «Ubicació tot el temps»): la desa l'app en obrir-se.
 
+## Widget de la pantalla d'inici
+- `WidgetOnEsta` (AppWidgetProvider, `res/xml/widget_onesta.xml`, `res/layout/widget_onesta.xml`) pinta el vehicle
+  triat: nom, adreça, «Desat: hora» i «Pagat fins a…», i un botó: `onesta://guardar?v=…` sense posició o
+  `onesta://veure?v=…` amb posició. Tocar el widget obre l'app. Colors clar/fosc a `values(-night)/colors_widget.xml`.
+- La web hi envia les dades ja traduïdes amb `OnEstaWidget.actualitza()` des de `sincWidget()` (a cada `desar()`).
+- Si el Bluetooth esborra la posició amb l'app tancada, `CotxeReceiver` crida `WidgetOnEsta.sensePosicio`.
+- No hi ha distància: caldria la ubicació amb l'app tancada.
+

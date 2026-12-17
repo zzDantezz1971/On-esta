@@ -537,7 +537,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.29';
+const VERSIO = '5.30';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -612,6 +612,7 @@ LANG = IDIOMES.includes(D.idioma) ? D.idioma : usuariAntic ? 'ca' : idiomaInicia
 function desar() {
   syncCotxe();
   try { sincZb(); } catch {}
+  try { sincWidget(); } catch {}
   try { localStorage.setItem(KEY, JSON.stringify(D)); return true; }
   catch { msg(t('noEspai'), 'bad'); return false; }
 }
@@ -1209,6 +1210,22 @@ setInterval(() => {
   }
 }, 30000);
 
+// ---------- widget de la pantalla d'inici (app d'Android) ----------
+// El widget mostra el vehicle triat: on és, a quina hora es va desar, la zona de pagament i un botó (Desa / Com hi arribo).
+let wSig = null;
+function sincWidget() {
+  const W = natiu('OnEstaWidget'); if (!W) return;
+  const m = actual(), p = m.pos, z = p && p.zb;
+  const avui = p && p.t && new Date(p.t).toDateString() === new Date().toDateString();
+  const sub = !p ? '' : [p.t ? t('wDesat', { h:avui ? hora(p.t) : data(p.t) }) : '', z && z.fi ? t('wZona', { h:hora(z.fi) }) : ''].filter(Boolean).join(' · ');
+  const d = { vehicle:m.id, nom:etiqueta(m), te:!!p, adr:p ? [p.nom, p.adr || t('buscantAdreca')].filter(Boolean).join(' · ') : '',
+    sub, buit:t('capPosicio'), desa:t('desaAqui'), ruta:t('comHiArribo') };
+  const sig = JSON.stringify(d);
+  if (sig === wSig) return;
+  wSig = sig;
+  W.actualitza(d).catch(() => {});
+}
+
 // ---------- «i» de l'historial ----------
 // botó «i»: obre i tanca una explicació (text i una llista [icona, clau])
 function info(boto, caixa, intro, punts) {
@@ -1597,6 +1614,7 @@ aplicaIdioma();
 Veu.onChange = () => { if (!$('ajust').hidden) pintaAjust(); };
 Veu.setLang(LANG);
 try { sincZb(); } catch {}
+try { sincWidget(); } catch {}
 // en obrir el teclat, el camp que s'escriu queda a la vista dins del diàleg
 document.addEventListener('focusin', e => {
   const el = e.target;

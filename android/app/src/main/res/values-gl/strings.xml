@@ -5,4 +5,6 @@
     <string name="sc_guardar">Gardar</string>
     <string name="sc_guardar_llarg">Gardar a posición</string>
     <string name="sc_veure">Como chego</string>
+    <string name="widget_desc">Mostra onde está o vehículo e garda a posición cun toque.</string>
+    <string name="widget_buit">Ningunha posición gardada</string>
 </resources>
