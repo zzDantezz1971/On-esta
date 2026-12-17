@@ -1,5 +1,30 @@
 [
   {
+    "id": 71,
+    "v": "5.40",
+    "data": "2026-12-17T23:14:45Z",
+    "ca": [
+      "Icona de l'app sense les ratlles de colors",
+      "Widget amb el símbol i el nom del vehicle més grans"
+    ],
+    "es": [
+      "Icono de la app sin las rayas de colores",
+      "Widget con el símbolo y el nombre del vehículo más grandes"
+    ],
+    "en": [
+      "App icon without the coloured stripes",
+      "Widget with a bigger symbol and vehicle name"
+    ],
+    "gl": [
+      "Icona da app sen as raias de cores",
+      "Widget co símbolo e o nome do vehículo máis grandes"
+    ],
+    "eu": [
+      "Aplikazioaren ikonoa koloretako marrarik gabe",
+      "Widgeta ikur eta ibilgailuaren izen handiagoekin"
+    ]
+  },
+  {
     "id": 70,
     "v": "5.39",
     "data": "2026-12-17T23:04:49Z",

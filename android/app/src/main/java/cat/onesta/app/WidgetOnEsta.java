@@ -123,12 +123,12 @@ public class WidgetOnEsta extends AppWidgetProvider {
         t.setStrokeJoin(Paint.Join.ROUND);
         t.setShader(new LinearGradient(0, 0, px, px, new int[] { 0xFFFFE08A, 0xFFE9B949, 0xFFB8862B }, null, Shader.TileMode.CLAMP));
         Path teulada = new Path();
-        teulada.moveTo(10 * u, 34 * u); teulada.lineTo(50 * u, 7 * u); teulada.lineTo(90 * u, 34 * u);
+        teulada.moveTo(9 * u, 31 * u); teulada.lineTo(50 * u, 5 * u); teulada.lineTo(91 * u, 31 * u);
         cv.drawPath(teulada, t);
         // símbol de l'acció (daurat), on la icona té la «P»
         Drawable dr = androidx.core.content.ContextCompat.getDrawable(c, simbol);
         if (dr != null) {
-            int mida = Math.round(40 * u), x = Math.round(50 * u - mida / 2f), y = Math.round(31 * u);
+            int mida = Math.round(47 * u), x = Math.round(50 * u - mida / 2f), y = Math.round(26 * u);
             dr.setBounds(x, y, x + mida, y + mida);
             dr.draw(cv);
         }
@@ -137,16 +137,16 @@ public class WidgetOnEsta extends AppWidgetProvider {
         tx.setColor(0xFFFFFFFF);
         tx.setTextAlign(Paint.Align.CENTER);
         tx.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        float mida = 21 * u;
+        float mida = 26 * u;
         tx.setTextSize(mida);
-        while (mida > 8 * u && tx.measureText(nom) > 88 * u) { mida -= 0.5f * u; tx.setTextSize(mida); }
+        while (mida > 8 * u && tx.measureText(nom) > 90 * u) { mida -= 0.5f * u; tx.setTextSize(mida); }
         String n = nom;
-        if (tx.measureText(n) > 88 * u) {           // massa llarg fins i tot petit: el retalla
-            while (n.length() > 1 && tx.measureText(n + "…") > 88 * u) n = n.substring(0, n.length() - 1);
+        if (tx.measureText(n) > 90 * u) {           // massa llarg fins i tot petit: el retalla
+            while (n.length() > 1 && tx.measureText(n + "…") > 90 * u) n = n.substring(0, n.length() - 1);
             n = n + "…";
         }
         Paint.FontMetrics fm = tx.getFontMetrics();
-        float centre = 85 * u;                       // centre vertical de la línia de text
+        float centre = 86 * u;                       // centre vertical de la línia de text
         cv.drawText(n, 50 * u, centre - (fm.ascent + fm.descent) / 2f, tx);
         return b;
     }
