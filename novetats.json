@@ -1,5 +1,25 @@
 [
   {
+    "id": 73,
+    "v": "5.42",
+    "data": "2026-12-18T00:10:32Z",
+    "ca": [
+      "La icona de l'app torna a tenir les ratlles de colors"
+    ],
+    "es": [
+      "El icono de la app vuelve a tener las rayas de colores"
+    ],
+    "en": [
+      "The app icon has its coloured stripes back"
+    ],
+    "gl": [
+      "A icona da app volve ter as raias de cores"
+    ],
+    "eu": [
+      "Aplikazioaren ikonoak koloretako marrak ditu berriro"
+    ]
+  },
+  {
     "id": 72,
     "v": "5.41",
     "data": "2026-12-17T23:38:13Z",
