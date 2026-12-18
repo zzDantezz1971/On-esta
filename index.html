@@ -201,6 +201,8 @@
   #gv .gp { position:fixed; background:rgba(15,23,42,.62); pointer-events:auto; transition:all .2s ease; }
   #gRing { position:fixed; border:3px solid #E9B949; border-radius:14px; box-shadow:0 0 0 4px rgba(233,185,73,.25), 0 0 18px rgba(233,185,73,.55);
            pointer-events:none; transition:all .2s ease; animation:gpuls 1.6s ease-in-out infinite; }
+  #gv.camina .gp { background:transparent; }
+  #gv.camina #gBub, #gv.camina #gRing, #gv.camina #gDit { display:none; }
   #gDit { position:fixed; width:58px; height:58px; pointer-events:none; z-index:2; transition:left .25s ease, top .25s ease; }
   #gDit svg { width:58px; height:58px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.45)); animation:gtoc 1.3s ease-in-out infinite; transform-origin:31% 8%; }
   #gDit::before { content:''; position:absolute; left:-4px; top:-20px; width:44px; height:44px; border-radius:50%;
@@ -597,7 +599,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.44';
+const VERSIO = '5.45';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -856,7 +858,7 @@ function pintar() {
     ? `<div class="warn">${ico('alert')}<div>${esc(t('precisioBaixa', { n:Math.round(p.acc) }))}</div></div>` : '';
   $('distBox').hidden = !p;
   $('pri').innerHTML = !p ? ico('pinplus') + esc(t('desaAqui')) : rutaOn ? ico('x') + esc(t('aturaRuta')) : ico('walk') + esc(t('comHiArribo'));
-  $('situa').hidden = !!p;
+  $('situa').hidden = !!p && !G.situa;
   $('netejaR').hidden = !p || rutaOn;
   $('bShare').hidden = !p || rutaOn;
   $('bGmaps').hidden = !p || !rutaOn;
@@ -1796,8 +1798,8 @@ const GPASSOS = [
   { k:'g0', centre:true, seg:'guiaComencem' },
   { k:'g1', el:() => gq('#chips .chip.on'), fet:() => !$('cfg').hidden },
   { k:'g2', el:() => G.auto ? gq('#cfg .dlg') : $('cOk'), fet:() => $('cfg').hidden, dalt:true, auto:guiaOmpleCfg },
-  { k:'g3m', el:() => $('situa'), seg:'guiaSeguent' },
   { k:'g3', el:() => $('pri'), fet:() => !!actual().pos },
+  { k:'g3m', el:() => $('situa'), seg:'guiaSeguent' },
   { k:'g4', el:() => gq('.sheet .head'), seg:'guiaSeguent' },
   { k:'g5', el:() => $('zbObre'), fet:() => !$('zbM').hidden },
   { k:'g6', el:() => G.auto ? gq('#zbM .dlg') : $('zbOk'), fet:() => $('zbM').hidden, dalt:true, auto:guiaOmpleZb },
@@ -1829,6 +1831,7 @@ function guiaInicia() {
 }
 function guiaPas(i) {
   G.i = i; G.auto = false; const ps = GPASSOS[i];
+  if (!!G.situa !== (ps.k === 'g3m')) { G.situa = ps.k === 'g3m'; pintar(); }
   $('gNum').textContent = ps.centre ? '' : `${i} / ${GPASSOS.length - 2}`;
   $('gTit').textContent = t(ps.k + 'T'); $('gTxt').textContent = t(ps.k + 'P');
   $('gSeg').hidden = !ps.seg; if (ps.seg) $('gSeg').textContent = t(ps.seg);
@@ -1868,6 +1871,8 @@ function guiaMira() {
   // si es cancel·la la confirmació d'esborrar, es torna a la paperera
   if (ps.k === 'g10' && $('ask').hidden && actual().pos) { guiaPas(G.i - 1); return; }
   if (ps.fet && ps.fet()) { guiaPas(G.i + 1); return; }
+  // mentre camina cap al vehicle, la guia s'amaga i es veu la navegació de debò
+  $('gv').classList.toggle('camina', !!G.rutant);
   const el = ps.el && ps.el(), W = innerWidth, H = innerHeight, b = $('gBub');
   const r = el && el.getClientRects().length ? el.getBoundingClientRect() : null;
   const pa = 6, x1 = r ? Math.max(0, r.left - pa) : 0, y1 = r ? Math.max(0, r.top - pa) : 0,
@@ -1903,21 +1908,48 @@ function guiaDesa() {
   pintar(); enquadra(); msg(t('posDesada'));
   if (navigator.vibrate) navigator.vibrate(60);
 }
-// pas 7: «Com hi arribo» de mentida: el punt blau camina fins al vehicle i la distància baixa
-function guiaRuta() {
-  const p = actual().pos; if (!p || gAnim) return;
+// pas 7: «Com hi arribo» de debò: la ruta a peu real fins al vehicle de prova, i el punt blau la camina
+// (amb les indicacions i la veu de sempre). Sense connexió, una línia recta.
+async function guiaRuta() {
+  const p = actual().pos; if (!p || gAnim || G.rutant) return;
+  G.rutant = true;
   const a = G.jo || jo || { lat:p.lat - 0.0011, lng:p.lng - 0.0009, acc:8 };
-  gLinia = L.polyline([[a.lat, a.lng], [p.lat, p.lng]], { color:'#E9B949', weight:5, opacity:.9, dashArray:'2 10', lineCap:'round' }).addTo(map);
-  map.fitBounds(gLinia.getBounds(), { paddingTopLeft:[40, 80], paddingBottomRight:[40, $('sheet').offsetHeight + 40] });
-  if (D.veu !== false) try { Veu.say(t('guiaVeu'), false); } catch {}
-  const t0 = performance.now(), dur = 6000;
+  jo = G.jo = { lat:a.lat, lng:a.lng, acc:6 }; pintaJo();
+  let punts = null, real = false;
+  rutaOn = true; pintar();
+  try { real = await calculaRuta(true); } catch {}
+  if (!G.on) { G.rutant = false; return; }
+  if (real && ruta) punts = ruta.punts;
+  else {
+    rutaOn = false; ruta = null; pintar(); msg('');
+    punts = [[a.lat, a.lng], [p.lat, p.lng]];
+    gLinia = L.polyline(punts, { color:'#2563eb', weight:6, opacity:.9, dashArray:'2 10', lineCap:'round' }).addTo(map);
+    map.fitBounds(gLinia.getBounds(), { paddingTopLeft:[40, 80], paddingBottomRight:[40, $('sheet').offsetHeight + 40] });
+    if (D.veu !== false) try { Veu.say(t('guiaVeu'), false); } catch {}
+  }
+  // distàncies acumulades per caminar la ruta a velocitat constant
+  const ll = punts.map(([la, ln]) => ({ lat:la, lng:ln })), acc = [0];
+  for (let k = 1; k < ll.length; k++) acc.push(acc[k - 1] + distancia(ll[k - 1], ll[k]));
+  const total = acc[acc.length - 1] || 1, t0 = performance.now(), dur = Math.min(14000, Math.max(7000, total * 30));
+  const acaba = () => {
+    gAnim = null; G.rutant = false;
+    if (gLinia) { map.removeLayer(gLinia); gLinia = null; }
+    if (rutaOn) aturaRuta();   // la navegació ja diu «Has arribat» als últims metres; el punt arriba fins al vehicle
+    msg(t('hasArribat')); if (navigator.vibrate) navigator.vibrate([100, 60, 100]);
+    G.arribat = true;
+  };
   const pas = ara => {
-    if (!G.on) { gAnim = null; return; }
-    const f = Math.min(1, (ara - t0) / dur), e = f * (2 - f);
-    jo = G.jo = { lat:a.lat + (p.lat - a.lat) * e, lng:a.lng + (p.lng - a.lng) * e, acc:6 };
-    pintaJo(); actualitzarNav();
-    if (f < 1) gAnim = requestAnimationFrame(pas);
-    else { gAnim = null; if (gLinia) { map.removeLayer(gLinia); gLinia = null; } msg(t('hasArribat')); if (navigator.vibrate) navigator.vibrate([100, 60, 100]); G.arribat = true; }
+    if (!G.on) { gAnim = null; G.rutant = false; return; }
+    const f = Math.min(1, (ara - t0) / dur), d = f * total;
+    let k = 1; while (k < acc.length - 1 && acc[k] < d) k++;
+    const u = acc[k] > acc[k - 1] ? (d - acc[k - 1]) / (acc[k] - acc[k - 1]) : 1;
+    const q = { lat:ll[k - 1].lat + (ll[k].lat - ll[k - 1].lat) * u, lng:ll[k - 1].lng + (ll[k].lng - ll[k - 1].lng) * u };
+    const dir = (Math.atan2((ll[k].lng - ll[k - 1].lng) * Math.cos(q.lat * Math.PI / 180), ll[k].lat - ll[k - 1].lat) * 180 / Math.PI + 360) % 360;
+    jo = G.jo = { ...q, acc:6, dir };
+    pintaJo();
+    if (rutaOn) seguimentRuta();
+    actualitzarNav();
+    if (f < 1) gAnim = requestAnimationFrame(pas); else acaba();
   };
   gAnim = requestAnimationFrame(pas);
 }
@@ -1926,6 +1958,8 @@ function guiaAcaba() {
   clearInterval(gTick); gTick = null;
   if (gAnim) { cancelAnimationFrame(gAnim); gAnim = null; }
   if (gLinia) { map.removeLayer(gLinia); gLinia = null; }
+  if (rutaOn) aturaRuta();
+  G.rutant = false; G.situa = false; $('gv').classList.remove('camina');
   if (!$('ask').hidden && $('askNo')) $('askNo').click();
   for (const id of ['cfg', 'zbM', 'ajust', 'pagM']) $(id).hidden = true;
   // es torna a les dades d'abans: no es queda res de la prova

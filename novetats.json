@@ -1,5 +1,25 @@
 [
   {
+    "id": 76,
+    "v": "5.45",
+    "data": "2026-12-18T09:59:16Z",
+    "ca": [
+      "A la guia ràpida, «Com hi arribo» fa servir la ruta real pels carrers, amb les indicacions i la veu"
+    ],
+    "es": [
+      "En la guía rápida, «Cómo llegar» usa la ruta real por las calles, con las indicaciones y la voz"
+    ],
+    "en": [
+      "In the quick guide, “Get directions” uses the real walking route through the streets, with directions and voice"
+    ],
+    "gl": [
+      "Na guía rápida, «Como chegar» usa a ruta real polas rúas, coas indicacións e a voz"
+    ],
+    "eu": [
+      "Gida azkarrean, «Nola iritsi» kaleetako benetako ibilbidea erabiltzen du, jarraibideekin eta ahotsarekin"
+    ]
+  },
+  {
     "id": 75,
     "v": "5.44",
     "data": "2026-12-18T09:46:45Z",
