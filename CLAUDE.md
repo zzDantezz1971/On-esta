@@ -40,6 +40,7 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
 - `android/`, `package.json`, `capacitor.config.json`, `.github/workflows/android.yml`: app de Android.
   `cat.onesta.app`. Se compila a mano en GitHub Actions («App Android»). Detalles y pendientes en `ANDROID.md`.
 - `tools/icono/`: logo (`dibujo.svg.txt`), `generar.cjs` (iconos web) y `android.cjs` (iconos y arranque de Android).
+  Medidas y recetas del icono de las Kasa Apps (para apps nuevas): `docs/ICONA-KASA-APPS.md`.
 
 ## Prueba de 30 días y pago único (5.41)
 
