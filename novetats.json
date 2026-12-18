@@ -1,5 +1,25 @@
 [
   {
+    "id": 74,
+    "v": "5.43",
+    "data": "2026-12-18T09:32:01Z",
+    "ca": [
+      "Guia ràpida interactiva en obrir l'app per primer cop: hi proves cada funció i no es desa res (la tens també a Ajustos)"
+    ],
+    "es": [
+      "Guía rápida interactiva al abrir la app por primera vez: pruebas cada función y no se guarda nada (también está en Ajustes)"
+    ],
+    "en": [
+      "Interactive quick guide the first time you open the app: try every feature without saving anything (also in Settings)"
+    ],
+    "gl": [
+      "Guía rápida interactiva ao abrir a app por primeira vez: probas cada función e non se garda nada (tamén está en Axustes)"
+    ],
+    "eu": [
+      "Gida azkar interaktiboa aplikazioa lehen aldiz irekitzean: funtzio guztiak probatzen dituzu eta ez da ezer gordetzen (Ezarpenetan ere badago)"
+    ]
+  },
+  {
     "id": 73,
     "v": "5.42",
     "data": "2026-12-18T00:10:32Z",

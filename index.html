@@ -196,6 +196,22 @@
   .vmark .pin { transform:rotate(-45deg) scale(1.12); box-shadow:0 8px 18px rgba(15,23,42,.45); }
   .vother .pin { transform:rotate(-45deg) scale(.8); box-shadow:0 2px 6px rgba(15,23,42,.2); }
 
+  /* guia interactiva de la primera vegada */
+  #gv { position:fixed; inset:0; z-index:90; pointer-events:none; }
+  #gv .gp { position:fixed; background:rgba(15,23,42,.22); pointer-events:auto; transition:all .2s ease; }
+  #gRing { position:fixed; border:2px solid #E9B949; border-radius:14px; box-shadow:0 0 0 4px rgba(233,185,73,.25), 0 0 18px rgba(233,185,73,.55);
+           pointer-events:none; transition:all .2s ease; animation:gpuls 1.6s ease-in-out infinite; }
+  @keyframes gpuls { 50% { box-shadow:0 0 0 7px rgba(233,185,73,.12), 0 0 26px rgba(233,185,73,.7); } }
+  #gBub { position:fixed; left:14px; right:14px; max-width:420px; margin:0 auto; pointer-events:auto; color:#111827;
+          background:#fff; border:1.5px solid #E9B949; border-radius:16px; padding:14px 16px 12px;
+          box-shadow:0 10px 30px rgba(15,23,42,.22); transition:top .2s ease, bottom .2s ease; }
+  #gBub .gc { font-size:12px; font-weight:700; color:#B8862B; letter-spacing:.04em; margin-bottom:4px; }
+  #gBub b { display:block; font-size:17px; margin-bottom:4px; }
+  #gBub p { font-size:14.5px; line-height:1.45; color:#374151; }
+  #gBub .gbt { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; }
+  #gBub .gbt button { font:inherit; border:0; border-radius:10px; min-height:40px; padding:0 14px; font-weight:700; font-size:14.5px; }
+  #gSalta { background:transparent; color:#6b7280; padding:0 4px !important; }
+  #gSeg { background:linear-gradient(135deg,#FFE08A,#E9B949 50%,#B8862B); color:#111; }
   /* prova de 30 dies i pagament únic */
   #prova:empty { display:none; } #prova { margin-top:10px; }
   .pagcap { width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg,#1A1A1A,#000); color:#E9B949; display:grid; place-items:center; }
@@ -401,6 +417,7 @@ window.natiu = (() => {
       <div class="list">
         <button class="li" id="sAct"><svg class="i"><use href="#i-refresh"/></svg><span><b data-i="actualitza"></b><small id="sVer"></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
         <button class="li" id="sPag" hidden><svg class="i"><use href="#i-unlock"/></svg><span><b data-i="pagNom"></b><small id="sPagE"></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
+        <button class="li" id="sGuia"><svg class="i"><use href="#i-play"/></svg><span><b data-i="guiaRapida"></b></span><svg class="i ch"><use href="#i-chev"/></svg></button>
         <button class="li" id="sNov"><svg class="i"><use href="#i-star"/></svg><span><b data-i="veureNovetats"></b><small id="sNovV" hidden></small></span><svg class="i ch"><use href="#i-chev"/></svg></button>
       </div></div>
     <button class="btn light" id="ajustOk" data-i="fet" style="min-height:50px"></button>
@@ -502,6 +519,13 @@ window.natiu = (() => {
   </div>
 </div>
 
+<div id="gv" hidden>
+  <div class="gp" id="gP1"></div><div class="gp" id="gP2"></div><div class="gp" id="gP3"></div><div class="gp" id="gP4"></div>
+  <div id="gRing" hidden></div>
+  <div id="gBub" role="dialog" aria-live="polite"><div class="gc" id="gNum"></div><b id="gTit"></b><p id="gTxt"></p>
+    <div class="gbt"><button id="gSalta" data-i="guiaSalta"></button><button id="gSeg"></button></div></div>
+</div>
+
 <div class="top"><div class="chips" id="chips"></div></div>
 
 <div class="tr">
@@ -566,7 +590,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.42';
+const VERSIO = '5.43';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -652,10 +676,12 @@ if (!NATIU && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
   throw new Error('On està? és una app d\'Android');
 }
 // prova de 30 dies (vegeu «prova de 30 dies i pagament únic», més avall)
+const G = { on:false };   // guia interactiva (vegeu «guia», més avall)
 const PROVA_DIES = 30, PRODUCTE = 'onesta_complet', DIA = 864e5;
 let preu = '4,99 €';
 if (!D.provaIni) { D.provaIni = Date.now(); localStorage.setItem(KEY, JSON.stringify(D)); }
 function desar() {
+  if (G.on) return true;   // guia: és una prova, no es desa res
   syncCotxe();
   try { sincZb(); } catch {}
   try { sincWidget(); } catch {}
@@ -906,6 +932,7 @@ function iniciarNav() {
   if (wNav !== null || !navigator.geolocation) return;
   wNav = navigator.geolocation.watchPosition(pos => {
     const hd = pos.coords.heading, vel = pos.coords.speed;
+    if (G.on) { G.real = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy }; if (!G.jo) { G.jo = G.real; } return; }
     jo = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy, dir: hd != null && !isNaN(hd) && vel > 0.5 ? hd : (jo ? jo.dir : null) };
     pintaJo();
     if (rutaOn) seguimentRuta();
@@ -969,6 +996,7 @@ async function calculaRuta(primer) {
   } finally { calculant = false; actualitzarNav(); }
 }
 async function iniciaRuta() {
+  if (G.on) { guiaRuta(); return; }
   if (!actual().pos) { msg(t('primerDesa')); return; }
   if (!jo) { msg(t('buscantTe')); pendent = iniciaRuta; return; }
   rutaOn = true; desperta(); pintar();
@@ -1110,6 +1138,7 @@ async function comparteix() {
 // ---------- desar (afinant la precisió) ----------
 let desant = false;
 function guardar(tard) {
+  if (G.on) { guiaDesa(); return; }
   if (desant) return;
   if (!potDesar()) return;
   if (!navigator.geolocation) { msg(t('noGeo'), 'bad'); return; }
@@ -1750,6 +1779,133 @@ document.addEventListener('focusin', e => {
 });
 enquadra();
 iniciarNav();
+
+// ---------- guia interactiva de la primera vegada ----------
+// L'usuari toca el que s'il·lumina i l'app fa la seva part. És una prova: mentre dura, desar() no desa res (ni avisos,
+// ni widget, ni Bluetooth) i en acabar es torna a les dades d'abans. Només es queda el vehicle del primer pas.
+const gq = sel => document.querySelector(sel);
+const GPASSOS = [
+  { k:'g0', centre:true, seg:'guiaComencem' },
+  { k:'g1', el:() => gq('#chips .chip.on'), fet:() => !$('cfg').hidden },
+  { k:'g2', el:() => gq('#cfg .dlg'), fet:() => $('cfg').hidden, dalt:true },
+  { k:'g3m', el:() => $('situa'), seg:'guiaSeguent' },
+  { k:'g3', el:() => $('pri'), fet:() => !!actual().pos },
+  { k:'g4', el:() => gq('.sheet .head'), seg:'guiaSeguent' },
+  { k:'g5', el:() => $('zbObre'), fet:() => !$('zbM').hidden },
+  { k:'g6', el:() => gq('#zbM .dlg'), fet:() => $('zbM').hidden, dalt:true },
+  { k:'g7', el:() => $('pri'), fet:() => G.arribat },
+  { k:'g8', el:() => gq('.sheet .head'), seg:'guiaSeguent' },
+  { k:'g9', el:() => $('netejaR'), fet:() => !$('ask').hidden },
+  { k:'g10', el:() => gq('#ask .box'), fet:() => !actual().pos },
+  { k:'g11', el:() => $('grab'), fet:() => obert },
+  { k:'g12', el:() => gq('#hist li .hcap'), fet:() => actual().hist.some(h => h.nom) },
+  { k:'g13', el:() => gq('#hist li .hbloq'), fet:() => actual().hist.some(h => h.bloq) },
+  { k:'g14', el:() => gq('#hist li [data-rest]'), fet:() => !!actual().pos },
+  { k:'g15', el:() => $('bCfg'), fet:() => !$('ajust').hidden },
+  { k:'g16', el:() => $('sAuto') && $('sAuto').closest('.list').parentElement, seg:'guiaSeguent' },
+  { k:'g17', centre:true, seg:'guiaFi' },
+];
+let gTick = null, gLinia = null, gAnim = null;
+function guiaInicia() {
+  if (G.on) return;
+  if (rutaOn) aturaRuta();
+  for (const id of ['novM', 'ahoM', 'cfg', 'zbM', 'pagM', 'ajust', 'btM']) if ($(id)) $(id).hidden = true;
+  Object.assign(G, { on:true, copia:JSON.stringify(D), vid:actual().id, i:0, arribat:false, real:jo, jo:jo });
+  D.mini = false; obert = false; pintar();
+  $('gv').hidden = false;
+  guiaPas(0);
+  gTick = setInterval(guiaMira, 150);
+}
+function guiaPas(i) {
+  G.i = i; const ps = GPASSOS[i];
+  $('gNum').textContent = ps.centre ? '' : `${i} / ${GPASSOS.length - 2}`;
+  $('gTit').textContent = t(ps.k + 'T'); $('gTxt').textContent = t(ps.k + 'P');
+  $('gSeg').hidden = !ps.seg; if (ps.seg) $('gSeg').textContent = t(ps.seg);
+  $('gSalta').hidden = i === GPASSOS.length - 1;
+  if (ps.k === 'g16') $('ajust').querySelector('.dlg') && ps.el() && ps.el().scrollIntoView({ block:'center' });
+  const el = ps.el && ps.el(); if (el && el.closest('.sheet')) el.scrollIntoView({ block:'nearest' });
+  guiaMira();
+}
+function guiaMira() {
+  if (!G.on) return;
+  const ps = GPASSOS[G.i];
+  // si es cancel·la la confirmació d'esborrar, es torna a la paperera
+  if (ps.k === 'g10' && $('ask').hidden && actual().pos) { guiaPas(G.i - 1); return; }
+  if (ps.fet && ps.fet()) { guiaPas(G.i + 1); return; }
+  const el = ps.el && ps.el(), W = innerWidth, H = innerHeight, b = $('gBub');
+  const r = el && el.getClientRects().length ? el.getBoundingClientRect() : null;
+  const pa = 6, x1 = r ? Math.max(0, r.left - pa) : 0, y1 = r ? Math.max(0, r.top - pa) : 0,
+    x2 = r ? Math.min(W, r.right + pa) : 0, y2 = r ? Math.min(H, r.bottom + pa) : 0;
+  const posa = (id, l, tp, w, h) => Object.assign($(id).style, { left:l + 'px', top:tp + 'px', width:Math.max(0, w) + 'px', height:Math.max(0, h) + 'px' });
+  if (!r) { posa('gP1', 0, 0, W, H); posa('gP2', 0, 0, 0, 0); posa('gP3', 0, 0, 0, 0); posa('gP4', 0, 0, 0, 0); }
+  else { posa('gP1', 0, 0, W, y1); posa('gP2', 0, y2, W, H - y2); posa('gP3', 0, y1, x1, y2 - y1); posa('gP4', x2, y1, W - x2, y2 - y1); }
+  $('gRing').hidden = !r;
+  if (r) Object.assign($('gRing').style, { left:x1 + 'px', top:y1 + 'px', width:(x2 - x1) + 'px', height:(y2 - y1) + 'px' });
+  // la bombolla: al mig, a dalt (diàlegs) o a l'altre costat de l'element
+  const bh = b.offsetHeight, marge = 14;
+  let top;
+  if (!r) top = (H - bh) / 2;
+  else if (ps.dalt) top = Math.max(12, Math.min(y1 - bh - marge, 12));
+  else top = (y1 + y2) / 2 > H / 2 ? Math.max(12, y1 - bh - marge) : Math.min(H - bh - 12, y2 + marge);
+  b.style.top = top + 'px'; b.style.bottom = 'auto';
+}
+// pas 3: «Desa» de mentida, a uns 150 m d'on ets (o del centre del mapa), perquè després hi hagi camí
+function guiaDesa() {
+  const c = G.jo || G.real || jo || (() => { const m = map.getCenter(); return { lat:m.lat, lng:m.lng, acc:10 }; })();
+  G.jo = { lat:c.lat, lng:c.lng, acc:8 }; jo = G.jo; pintaJo();
+  const m = actual();
+  aHistorial(m);
+  m.pos = { lat:c.lat + 0.0011, lng:c.lng + 0.0009, acc:6, t:Date.now() };
+  pintar(); enquadra(); msg(t('posDesada'));
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+// pas 7: «Com hi arribo» de mentida: el punt blau camina fins al vehicle i la distància baixa
+function guiaRuta() {
+  const p = actual().pos; if (!p || gAnim) return;
+  const a = G.jo || jo || { lat:p.lat - 0.0011, lng:p.lng - 0.0009, acc:8 };
+  gLinia = L.polyline([[a.lat, a.lng], [p.lat, p.lng]], { color:'#E9B949', weight:5, opacity:.9, dashArray:'2 10', lineCap:'round' }).addTo(map);
+  map.fitBounds(gLinia.getBounds(), { paddingTopLeft:[40, 80], paddingBottomRight:[40, $('sheet').offsetHeight + 40] });
+  if (D.veu !== false) try { Veu.say(t('guiaVeu'), false); } catch {}
+  const t0 = performance.now(), dur = 6000;
+  const pas = ara => {
+    if (!G.on) { gAnim = null; return; }
+    const f = Math.min(1, (ara - t0) / dur), e = f * (2 - f);
+    jo = G.jo = { lat:a.lat + (p.lat - a.lat) * e, lng:a.lng + (p.lng - a.lng) * e, acc:6 };
+    pintaJo(); actualitzarNav();
+    if (f < 1) gAnim = requestAnimationFrame(pas);
+    else { gAnim = null; if (gLinia) { map.removeLayer(gLinia); gLinia = null; } msg(t('hasArribat')); if (navigator.vibrate) navigator.vibrate([100, 60, 100]); G.arribat = true; }
+  };
+  gAnim = requestAnimationFrame(pas);
+}
+function guiaAcaba() {
+  if (!G.on) return;
+  clearInterval(gTick); gTick = null;
+  if (gAnim) { cancelAnimationFrame(gAnim); gAnim = null; }
+  if (gLinia) { map.removeLayer(gLinia); gLinia = null; }
+  if (!$('ask').hidden && $('askNo')) $('askNo').click();
+  for (const id of ['cfg', 'zbM', 'ajust', 'pagM']) $(id).hidden = true;
+  // es torna a les dades d'abans; només es queda com és el vehicle (pas 1)
+  const v = D.marques.find(m => m.id === G.vid);
+  D = JSON.parse(G.copia);
+  const w = D.marques.find(m => m.id === G.vid);
+  if (v && w) Object.assign(w, { nom:v.nom, tipus:v.tipus, color:v.color, mat:v.mat });
+  G.on = false;
+  jo = G.real || null; if (!jo && mJo) { map.removeLayer(mJo); map.removeLayer(mJoCercle); mJo = mJoCercle = null; } else pintaJo();
+  if (jo && primerFix) { primerFix = false; if (pendent) { const f = pendent; pendent = null; f(); } }
+  actualitzarNav();
+  D.guiaVista = true; obert = false; desar();
+  $('gv').hidden = true; msg('');
+  pintar(); enquadra();
+}
+$('gSeg').onclick = () => {
+  const ps = GPASSOS[G.i];
+  if (ps.k === 'g16') $('ajust').hidden = true;
+  if (G.i >= GPASSOS.length - 1) guiaAcaba(); else guiaPas(G.i + 1);
+};
+$('gSalta').onclick = guiaAcaba;
+$('sGuia').onclick = () => { $('ajust').hidden = true; guiaInicia(); };
+// la primera vegada que s'obre l'app (els que ja la feien servir no la veuen; és a Ajustos)
+if (!usuariAntic && !D.guiaVista) setTimeout(guiaInicia, 900);
 
 // Accessos directes: ?a=guardar o ?a=veure
 const qs = new URLSearchParams(location.search), a = qs.get('a');
