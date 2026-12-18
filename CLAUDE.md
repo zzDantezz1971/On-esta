@@ -35,6 +35,11 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
 - `veu.js`: la voz. Web: speechSynthesis (en Chrome no hay gallego ni euskera). App: KasaNative + AhoTTS.
 - `cotxe.js`: borrar la posición al conectar el coche (Android Auto / Bluetooth). Solo funciona en la app;
   en la web la opción sale desactivada («Disponible a l'app de Play Store»).
+  Desde 5.47, al desconectar el Bluetooth del coche la posición se guarda sola, sin preguntar y con la app cerrada:
+  `CotxeReceiver` arranca `DesaService` (servicio en primer plano «location»). Desde Android 12 no se puede arrancar desde
+  segundo plano, así que se usa una alarma exacta inmediata (`DesaAlarmReceiver`). Hacen falta la ubicación
+  «Permitir siempre» (`ACCESS_BACKGROUND_LOCATION`, con aviso previo en la app) y «Alarmas y recordatorios». Si falla,
+  sale la notificación «Has aparcat? Toca per desar».
 - Datos en `localStorage` clave `on-esta-v2` (objeto `D`: `marques[]` con `id, nom, tipus, color, mat, pos, hist, nota,
   foto, bt`; `sel`, `mapa`, `tema`, `idioma`, `veu`, `autoEsb`…). Historial máx. 5 posiciones.
 - `android/`, `package.json`, `capacitor.config.json`, `.github/workflows/android.yml`: app de Android.
@@ -62,4 +67,6 @@ Nominatim/OSRM interceptadas. Los mosaicos del mapa pueden no cargar en el entor
 
 - Probar en la app de Play Store: voz en gallego y euskera con AhoTTS, y el borrado al conectar Android Auto.
 - Probar la prueba de 30 días: desinstalar y reinstalar no la debe reiniciar (Block Store).
+- Probar en el móvil el guardado automático al desconectar el Bluetooth del coche (app cerrada).
+- Play Console: declarar la ubicación en segundo plano (formulario y vídeo de la función) antes de publicar.
 - Primera publicación en Google Play (pasos en `ANDROID.md`; falta el secreto `ANDROID_KEYSTORE_PASSWORD`).
