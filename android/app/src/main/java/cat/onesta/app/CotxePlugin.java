@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
 import android.os.Build;
 import com.getcapacitor.JSArray;
@@ -34,6 +35,8 @@ import org.json.JSONObject;
     permissions = {
         @Permission(alias = "bluetooth", strings = { Manifest.permission.BLUETOOTH_CONNECT }),
         @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS }),
+        @Permission(alias = "ubi", strings = { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }),
+        @Permission(alias = "fons", strings = { Manifest.permission.ACCESS_BACKGROUND_LOCATION }),
     }
 )
 public class CotxePlugin extends Plugin {
@@ -89,6 +92,42 @@ public class CotxePlugin extends Plugin {
         r.put("devices", out);
         call.resolve(r);
     }
+
+    // ---------- ubicació amb l'app tancada (desar sol en baixar del cotxe) ----------
+    static boolean teFons(Context c) {
+        if (Build.VERSION.SDK_INT < 29)
+            return c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        return c.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void estat(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("fons", teFons(getContext()));
+        r.put("exacte", ZonaPlugin.potExacte(getContext()));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void estatFons(PluginCall call) { estat(call); }
+
+    /** Primer la ubicació normal (si cal) i després «Permet sempre» (a Android 11+ obre la pantalla del permís). */
+    @PluginMethod
+    public void demanaFons(PluginCall call) {
+        if (teFons(getContext())) { estat(call); return; }
+        if (getPermissionState("ubi") != PermissionState.GRANTED) { requestPermissionForAlias("ubi", call, "ubiCb"); return; }
+        requestPermissionForAlias("fons", call, "fonsCb");
+    }
+
+    @PermissionCallback
+    private void ubiCb(PluginCall call) {
+        if (getPermissionState("ubi") == PermissionState.GRANTED && Build.VERSION.SDK_INT >= 29 && !teFons(getContext()))
+            requestPermissionForAlias("fons", call, "fonsCb");
+        else estat(call);
+    }
+
+    @PermissionCallback
+    private void fonsCb(PluginCall call) { estat(call); }
 
     // ---------- configuració ----------
     @PluginMethod

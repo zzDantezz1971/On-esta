@@ -33,12 +33,14 @@ import java.util.UUID;
 public class DesaService extends Service {
 
     static final String CANAL = "desar_widget";
+    static final String CANAL_AUTO = "desat_auto";
     private static final int NOTIF = 7711;
     private final Handler h = new Handler(Looper.getMainLooper());
     private LocationManager lm;
     private Location millor;
     private boolean acabat;
     private String vehicle;
+    private boolean auto;   // desat sol en desconnectar-se del cotxe (no des del widget)
     private final LocationListener ll = loc -> {
         if (millor == null || loc.getAccuracy() < millor.getAccuracy()) millor = loc;
         if (millor.getAccuracy() <= 20) acaba();
@@ -51,7 +53,9 @@ public class DesaService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        vehicle = WidgetOnEsta.prefs(this).getString("vehicle", "");
+        auto = intent != null && intent.getBooleanExtra("auto", false);
+        String v = intent != null ? intent.getStringExtra("vehicle") : null;
+        vehicle = v != null && !v.isEmpty() ? v : WidgetOnEsta.prefs(this).getString("vehicle", "");
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm != null && nm.getNotificationChannel(CANAL) == null)
             nm.createNotificationChannel(new NotificationChannel(CANAL, txt("canal", "On està?"), NotificationManager.IMPORTANCE_LOW));
@@ -67,7 +71,11 @@ public class DesaService extends Service {
             falla(txt("noUbicacio", "No s'ha pogut obtenir la ubicació"));
             return START_NOT_STICKY;
         }
-        if (WidgetOnEsta.provaAcabada(this)) {   // prova acabada (el widget no s'havia repintat): obre l'app per desbloquejar
+        if (auto && Build.VERSION.SDK_INT >= 29 && checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            falla(null);   // sense «Permet sempre» no es pot llegir la ubicació amb l'app tancada
+            return START_NOT_STICKY;
+        }
+        if (!auto && WidgetOnEsta.provaAcabada(this)) {   // prova acabada (el widget no s'havia repintat): obre l'app per desbloquejar
             falla(txt("pagCal", "La prova s'ha acabat: toca per desbloquejar On està?"));
             return START_NOT_STICKY;
         }
@@ -105,13 +113,34 @@ public class DesaService extends Service {
         WidgetOnEsta.posaTe(this, vehicle, true);      // el widget passa a «Arribar»
         ZonaPlugin.anullaVehicle(this, vehicle);       // la zona de pagament era de l'aparcament d'abans
         CotxePlugin.avisa();                           // si l'app està oberta, l'aplica ara mateix
-        Toast.makeText(this, txt("desada", "Posició desada (±{n} m)").replace("{n}", String.valueOf(Math.round(millor.getAccuracy()))), Toast.LENGTH_SHORT).show();
+        String n = String.valueOf(Math.round(millor.getAccuracy()));
+        if (auto) avisaDesada(n);
+        else Toast.makeText(this, txt("desada", "Posició desada (±{n} m)").replace("{n}", n), Toast.LENGTH_SHORT).show();
         para();
+    }
+
+    /** Desada sola en baixar del cotxe: notificació discreta; en tocar-la s'obre l'app amb la posició. */
+    private void avisaDesada(String n) {
+        JSONObject d = CotxeReceiver.dispositiu(this, vehicle), cfg = CotxeReceiver.config(this);
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26 && nm != null && nm.getNotificationChannel(CANAL_AUTO) == null)
+            nm.createNotificationChannel(new NotificationChannel(CANAL_AUTO, cfg.optString("autoChannel", "On està?"), NotificationManager.IMPORTANCE_DEFAULT));
+        Intent obre = new Intent(Intent.ACTION_VIEW, Uri.parse("onesta://veure")).setPackage(getPackageName());
+        PendingIntent pi = PendingIntent.getActivity(this, 9104, obre, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        String body = d != null ? d.optString("autoBody").replace("{n}", n) : "";
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CANAL_AUTO)
+            .setSmallIcon(R.drawable.ic_stat_onesta)
+            .setContentTitle(d != null ? d.optString("autoTitle") : txt("desada", "Posició desada (±{n} m)").replace("{n}", n))
+            .setContentText(body)
+            .setAutoCancel(true)
+            .setContentIntent(pi);
+        try { NotificationManagerCompat.from(this).notify(("auto" + vehicle).hashCode(), b.build()); } catch (SecurityException ignored) { }
     }
 
     /** No s'ha pogut: notificació que obre l'app i desa des d'allà. */
     private void falla(String text) {
         acabat = true;
+        if (auto) { CotxeReceiver.pregunta(this, CotxeReceiver.config(this), CotxeReceiver.dispositiu(this, vehicle)); para(); return; }
         Uri.Builder u = Uri.parse("onesta://guardar").buildUpon();
         if (vehicle != null && !vehicle.isEmpty()) u.appendQueryParameter("v", vehicle);
         Intent obre = new Intent(Intent.ACTION_VIEW, u.build()).setPackage(getPackageName());

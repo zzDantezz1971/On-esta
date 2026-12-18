@@ -303,6 +303,8 @@
               box-shadow:0 20px 50px rgba(15,23,42,.3); animation:pop .18s ease-out; }
   .ask .ic { width:52px; height:52px; border-radius:50%; background:var(--badS); color:var(--bad); display:grid; place-items:center; margin:0 auto 14px; }
   .ask .ic svg { width:24px; height:24px; }
+  .ask.info .ic { background:var(--accs); color:var(--me); }
+  #sDesaE.falta { color:var(--warn); font-weight:600; }
   .ask h3 { font-size:18px; letter-spacing:-.01em; margin-bottom:6px; }
   .ask p { color:var(--mut); font-size:14.5px; margin-bottom:20px; }
   @keyframes fade { from { opacity:0; } }
@@ -599,7 +601,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.46';
+const VERSIO = '5.47';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1469,9 +1471,11 @@ $('situa').onclick = entraManual;
 $('cancelM').onclick = surtManual;
 
 // ---------- confirmació ----------
-function pregunta(titol, text, ok) {
+function pregunta(titol, text, ok, ic = 'erase') {
   return new Promise(res => {
     $('askT').textContent = titol; $('askP').textContent = text; $('askSi').textContent = ok;
+    $('ask').querySelector('.ic use').setAttribute('href', '#i-' + ic);
+    $('ask').classList.toggle('info', ic !== 'erase'); $('askSi').className = 'btn ' + (ic === 'erase' ? 'red' : 'pri');
     $('ask').hidden = false; $('askNo').focus();
     const tanca = v => { $('ask').hidden = true; $('askSi').onclick = $('askNo').onclick = $('ask').onclick = null; res(v); };
     $('askSi').onclick = () => tanca(true);
@@ -1613,10 +1617,10 @@ function syncCotxe() {
   clearTimeout(syncT);
   syncT = setTimeout(() => Cotxe.config({
     enabled: !!D.autoEsb, channel: t('canalAuto'), undo: t('desfes'),
-    // «Has aparcat?» en desconnectar-se del cotxe
-    ask: !!D.autoDesa && estatProva() !== 'caducat', askChannel: t('canalDesa'), askBtn: t('desa'),
+    // desar sol en desconnectar-se del cotxe (si no es pot, «Has aparcat?»)
+    ask: !!D.autoDesa && estatProva() !== 'caducat', askChannel: t('canalDesa'), askBtn: t('desa'), autoChannel: t('canalAutoDesa'),
     devices: D.marques.filter(m => m.bt && m.bt.mac).map(m => ({ mac:m.bt.mac, vehicle:m.id, hasPos:!!m.pos, title:t('notEsbT', { v:etiqueta(m) }), body:t('notEsbP'),
-      askTitle:t('notDesT', { v:etiqueta(m) }), askBody:t('notDesP') })),
+      askTitle:t('notDesT', { v:etiqueta(m) }), askBody:t('notDesP'), autoTitle:t('notAutoT', { v:etiqueta(m) }), autoBody:t('notAutoP') })),
   }).catch(() => {}), 300);
 }
 async function aplicaCotxe() {
@@ -1653,7 +1657,9 @@ function pintaAuto() {
   $('sAutoSw').classList.toggle('on', av && !!D.autoEsb);
   $('sDesaSw').classList.toggle('on', av && !!D.autoDesa);
   $('sAutoE').textContent = av ? t('autoEsbE') : t('nomesApp');
-  $('sDesaE').textContent = av ? t('autoDesaE') : t('nomesApp');
+  const falta = av && D.autoDesa && bgEstat ? (!bgEstat.fons ? 'autoFaltaFons' : !bgEstat.exacte ? 'autoFaltaAlarma' : '') : '';
+  $('sDesaE').textContent = !av ? t('nomesApp') : falta ? t(falta) : t('autoDesaE');
+  $('sDesaE').classList.toggle('falta', !!falta);
   $('sAutoL').innerHTML = on ? D.marques.map(m => `<button class="li" data-bt="${esc(m.id)}">${ico(m.tipus)}<span><b>${esc(etiqueta(m))}</b>
     <small>${esc(m.bt ? t('btNom', { n:m.bt.nom }) : t('triaBt'))}</small></span><svg class="i ch"><use href="#i-chev"/></svg></button>`).join('') : '';
 }
@@ -1683,15 +1689,35 @@ $('sAuto').onclick = () => {
   // primera vegada: tria ja el Bluetooth del cotxe
   if (D.autoEsb && !D.marques.some(m => m.bt)) obreBt(D.marques.find(m => m.tipus === 'cotxe') || actual());
 };
-$('sDesa').onclick = () => {
+// desar sol en baixar: cal la ubicació «Permet sempre» (i, des d'Android 12, «Alarmes i recordatoris» per arrencar-se
+// amb l'app tancada). Abans de demanar-la, s'explica per a què és (ho exigeix Google Play).
+let bgEstat = null;
+async function miraFons() {
   if (!Cotxe.available) return;
+  try { bgEstat = await Cotxe.fons(); } catch {}
+  pintaAuto();
+}
+async function demanaPermisosDesa() {
+  if (bgEstat && !bgEstat.fons) {
+    if (!await pregunta(t('fonsT'), t('fonsP'), t('fonsOk'), 'pin')) return;
+    try { await Cotxe.demanaFons(); } catch {}
+    await miraFons();
+  }
+  if (bgEstat && bgEstat.fons && !bgEstat.exacte) { const Z = natiu('OnEstaZona'); if (Z) Z.obreExacte().catch(() => {}); }
+}
+$('sDesa').onclick = async () => {
+  if (!Cotxe.available) return;
+  if (!bgEstat) await miraFons();
+  if (D.autoDesa && bgEstat && (!bgEstat.fons || !bgEstat.exacte)) { demanaPermisosDesa(); return; }
   D.autoDesa = !D.autoDesa; desar(); pintaAuto();
-  if (D.autoDesa && !D.marques.some(m => m.bt)) obreBt(D.marques.find(m => m.tipus === 'cotxe') || actual());
+  if (!D.autoDesa) return;
+  await demanaPermisosDesa();
+  if (!D.marques.some(m => m.bt)) obreBt(D.marques.find(m => m.tipus === 'cotxe') || actual());
 };
 $('sAutoL').onclick = e => { const b = e.target.closest('[data-bt]'); if (b) obreBt(D.marques.find(m => m.id === b.dataset.bt)); };
 Cotxe.onEvent(() => aplicaCotxe());
-document.addEventListener('visibilitychange', () => { if (!document.hidden) aplicaCotxe(); });
-aplicaCotxe(); syncCotxe();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { aplicaCotxe(); miraFons(); } });
+aplicaCotxe(); syncCotxe(); miraFons();
 
 // ---------- novetats ----------
 let NOV = [];

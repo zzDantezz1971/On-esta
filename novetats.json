@@ -1,5 +1,25 @@
 [
   {
+    "id": 78,
+    "v": "5.47",
+    "data": "2026-12-18T21:40:53Z",
+    "ca": [
+      "Amb el Bluetooth del vehicle, la posició es desa sola quan baixes del cotxe, sense preguntar i amb l'app tancada"
+    ],
+    "es": [
+      "Con el Bluetooth del vehículo, la posición se guarda sola cuando bajas del coche, sin preguntar y con la app cerrada"
+    ],
+    "en": [
+      "With the vehicle's Bluetooth, the position is saved automatically when you get out of the car, without asking and with the app closed"
+    ],
+    "gl": [
+      "Co Bluetooth do vehículo, a posición gárdase soa cando baixas do coche, sen preguntar e coa app pechada"
+    ],
+    "eu": [
+      "Ibilgailuaren Bluetootharekin, posizioa bera bakarrik gordetzen da autotik jaistean, galdetu gabe eta aplikazioa itxita"
+    ]
+  },
+  {
     "id": 77,
     "v": "5.46",
     "data": "2026-12-18T10:10:30Z",

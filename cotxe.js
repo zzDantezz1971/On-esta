@@ -22,5 +22,8 @@ window.Cotxe = (() => {
     // esdeveniments pendents: [{ id, type:'clear'|'undo', vehicle, t, ref }]
     async pending() { if (!ok) return []; const r = await P.takeEvents(); return (r && r.events) || []; },
     onEvent(cb) { if (ok) P.addListener('cotxe', cb); },
+    // desar sol en baixar del cotxe: { fons: ubicació «Permet sempre», exacte: «Alarmes i recordatoris» }
+    async fons() { if (!ok) return null; return await P.estatFons(); },
+    async demanaFons() { if (!ok) return null; return await P.demanaFons(); },
   };
 })();
