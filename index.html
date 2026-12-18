@@ -198,9 +198,15 @@
 
   /* guia interactiva de la primera vegada */
   #gv { position:fixed; inset:0; z-index:90; pointer-events:none; }
-  #gv .gp { position:fixed; background:rgba(15,23,42,.22); pointer-events:auto; transition:all .2s ease; }
-  #gRing { position:fixed; border:2px solid #E9B949; border-radius:14px; box-shadow:0 0 0 4px rgba(233,185,73,.25), 0 0 18px rgba(233,185,73,.55);
+  #gv .gp { position:fixed; background:rgba(15,23,42,.62); pointer-events:auto; transition:all .2s ease; }
+  #gRing { position:fixed; border:3px solid #E9B949; border-radius:14px; box-shadow:0 0 0 4px rgba(233,185,73,.25), 0 0 18px rgba(233,185,73,.55);
            pointer-events:none; transition:all .2s ease; animation:gpuls 1.6s ease-in-out infinite; }
+  #gDit { position:fixed; width:58px; height:58px; pointer-events:none; z-index:2; transition:left .25s ease, top .25s ease; }
+  #gDit svg { width:58px; height:58px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.45)); animation:gtoc 1.3s ease-in-out infinite; transform-origin:31% 8%; }
+  #gDit::before { content:''; position:absolute; left:-4px; top:-20px; width:44px; height:44px; border-radius:50%;
+                  border:3px solid #E9B949; background:rgba(233,185,73,.25); animation:gona 1.3s ease-out infinite; }
+  @keyframes gtoc { 0%,100% { transform:translate(10px,14px); } 45%,60% { transform:translate(0,0) scale(.92); } }
+  @keyframes gona { 0%,40% { transform:scale(.3); opacity:0; } 50% { opacity:1; } 100% { transform:scale(1.5); opacity:0; } }
   @keyframes gpuls { 50% { box-shadow:0 0 0 7px rgba(233,185,73,.12), 0 0 26px rgba(233,185,73,.7); } }
   #gBub { position:fixed; left:14px; right:14px; max-width:420px; margin:0 auto; pointer-events:auto; color:#111827;
           background:#fff; border:1.5px solid #E9B949; border-radius:16px; padding:14px 16px 12px;
@@ -522,6 +528,7 @@ window.natiu = (() => {
 <div id="gv" hidden>
   <div class="gp" id="gP1"></div><div class="gp" id="gP2"></div><div class="gp" id="gP3"></div><div class="gp" id="gP4"></div>
   <div id="gRing" hidden></div>
+  <div id="gDit" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path fill="#fff" d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 3 1z"/><path d="M11 9v1.5M15 10v1.5M18 11v1"/></svg></div>
   <div id="gBub" role="dialog" aria-live="polite"><div class="gc" id="gNum"></div><b id="gTit"></b><p id="gTxt"></p>
     <div class="gbt"><button id="gSalta" data-i="guiaSalta"></button><button id="gSeg"></button></div></div>
 </div>
@@ -590,7 +597,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.43';
+const VERSIO = '5.44';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1728,6 +1735,7 @@ $('hist').onclick = e => {
   const m = actual();
   if (b.dataset.nom !== undefined) {
     editHist = +b.dataset.nom; pintar();
+    if (G.on) { guiaNomHist(); return; }
     const inp = $('hin'); inp.focus(); inp.select();
   } else if (b.dataset.bloq !== undefined) {
     // bloquejar treu la data i l'hora (no es desa quan es va guardar); desbloquejar la deixa sense data
@@ -1787,18 +1795,18 @@ const gq = sel => document.querySelector(sel);
 const GPASSOS = [
   { k:'g0', centre:true, seg:'guiaComencem' },
   { k:'g1', el:() => gq('#chips .chip.on'), fet:() => !$('cfg').hidden },
-  { k:'g2', el:() => gq('#cfg .dlg'), fet:() => $('cfg').hidden, dalt:true },
+  { k:'g2', el:() => G.auto ? gq('#cfg .dlg') : $('cOk'), fet:() => $('cfg').hidden, dalt:true, auto:guiaOmpleCfg },
   { k:'g3m', el:() => $('situa'), seg:'guiaSeguent' },
   { k:'g3', el:() => $('pri'), fet:() => !!actual().pos },
   { k:'g4', el:() => gq('.sheet .head'), seg:'guiaSeguent' },
   { k:'g5', el:() => $('zbObre'), fet:() => !$('zbM').hidden },
-  { k:'g6', el:() => gq('#zbM .dlg'), fet:() => $('zbM').hidden, dalt:true },
+  { k:'g6', el:() => G.auto ? gq('#zbM .dlg') : $('zbOk'), fet:() => $('zbM').hidden, dalt:true, auto:guiaOmpleZb },
   { k:'g7', el:() => $('pri'), fet:() => G.arribat },
   { k:'g8', el:() => gq('.sheet .head'), seg:'guiaSeguent' },
   { k:'g9', el:() => $('netejaR'), fet:() => !$('ask').hidden },
   { k:'g10', el:() => gq('#ask .box'), fet:() => !actual().pos },
   { k:'g11', el:() => $('grab'), fet:() => obert },
-  { k:'g12', el:() => gq('#hist li .hcap'), fet:() => actual().hist.some(h => h.nom) },
+  { k:'g12', el:() => $('hin') || gq('#hist li .hnom'), dit:() => gq('#hist li .hnom b, #hist li .hnom span'), fet:() => actual().hist.some(h => h.nom) },
   { k:'g13', el:() => gq('#hist li .hbloq'), fet:() => actual().hist.some(h => h.bloq) },
   { k:'g14', el:() => gq('#hist li [data-rest]'), fet:() => !!actual().pos },
   { k:'g15', el:() => $('bCfg'), fet:() => !$('ajust').hidden },
@@ -1811,20 +1819,48 @@ function guiaInicia() {
   if (rutaOn) aturaRuta();
   for (const id of ['novM', 'ahoM', 'cfg', 'zbM', 'pagM', 'ajust', 'btM']) if ($(id)) $(id).hidden = true;
   Object.assign(G, { on:true, copia:JSON.stringify(D), vid:actual().id, i:0, arribat:false, real:jo, jo:jo });
-  D.mini = false; obert = false; pintar();
+  // tota la prova es fa amb el vehicle en blanc; en acabar es torna a les dades d'abans
+  const mv = actual(); for (const k of Object.keys(mv)) if (k !== 'id') delete mv[k];
+  Object.assign(mv, nova(''), { id:mv.id });
+  D.mini = false; obert = false; editHist = -1; pintar();
   $('gv').hidden = false;
   guiaPas(0);
   gTick = setInterval(guiaMira, 150);
 }
 function guiaPas(i) {
-  G.i = i; const ps = GPASSOS[i];
+  G.i = i; G.auto = false; const ps = GPASSOS[i];
   $('gNum').textContent = ps.centre ? '' : `${i} / ${GPASSOS.length - 2}`;
   $('gTit').textContent = t(ps.k + 'T'); $('gTxt').textContent = t(ps.k + 'P');
   $('gSeg').hidden = !ps.seg; if (ps.seg) $('gSeg').textContent = t(ps.seg);
   $('gSalta').hidden = i === GPASSOS.length - 1;
   if (ps.k === 'g16') $('ajust').querySelector('.dlg') && ps.el() && ps.el().scrollIntoView({ block:'center' });
   const el = ps.el && ps.el(); if (el && el.closest('.sheet')) el.scrollIntoView({ block:'nearest' });
+  if (ps.auto) { G.auto = true; ps.auto().catch(() => {}).finally(() => { if (G.i === i) G.auto = false; }); }
   guiaMira();
+}
+// l'app fa la seva part: escriu i tria per l'usuari, que només ha de tocar on diu la mà
+const gEspera = ms => new Promise((ok, ko) => setTimeout(() => G.on ? ok() : ko(), ms));
+async function gEscriu(inp, txt) {
+  inp.value = '';
+  for (const ch of txt) { await gEspera(75); inp.value += ch; inp.dispatchEvent(new Event('input', { bubbles:true })); }
+}
+async function guiaOmpleCfg() {
+  await gEspera(600);
+  const tc = gq('#cTipus [data-t="cotxe"]'); if (tc) tc.click();
+  await gEscriu($('cNom'), 'Seat Ibiza'); await gEspera(250);
+  if (!$('cMatBox').hidden) { await gEscriu($('cMat'), '1234 ABC'); await gEspera(250); }
+  const cv = gq('#cColor [data-c="#c8102e"]'); if (cv) cv.click();
+  await gEspera(500);
+}
+async function guiaOmpleZb() {
+  await gEspera(700);
+  const b = gq('#zbDur [data-n="60"]'); if (b) b.click();
+  await gEspera(600);
+}
+async function guiaNomHist() {
+  G.auto = true;
+  try { await gEspera(300); await gEscriu($('hin'), t('gFeina')); await gEspera(500); desaNomHist(true); }
+  catch {} finally { G.auto = false; }
 }
 function guiaMira() {
   if (!G.on) return;
@@ -1848,6 +1884,14 @@ function guiaMira() {
   else if (ps.dalt) top = Math.max(12, Math.min(y1 - bh - marge, 12));
   else top = (y1 + y2) / 2 > H / 2 ? Math.max(12, y1 - bh - marge) : Math.min(H - bh - 12, y2 + marge);
   b.style.top = top + 'px'; b.style.bottom = 'auto';
+  // la mà: on s'ha de tocar (l'element, o «Següent» si només cal llegir)
+  let dr = null;
+  if (!G.auto) {
+    if (ps.fet && r) { const d = ps.dit && ps.dit(); dr = d && d.getClientRects().length ? d.getBoundingClientRect() : r; }
+    else if (ps.seg) dr = $('gSeg').getBoundingClientRect();
+  }
+  $('gDit').hidden = !dr;
+  if (dr) Object.assign($('gDit').style, { left:Math.min(innerWidth - 66, dr.left + Math.max(dr.width / 2, dr.width - 26) - 12) + 'px', top:Math.min(innerHeight - 62, dr.bottom - 16) + 'px' });
 }
 // pas 3: «Desa» de mentida, a uns 150 m d'on ets (o del centre del mapa), perquè després hi hagi camí
 function guiaDesa() {
@@ -1884,12 +1928,9 @@ function guiaAcaba() {
   if (gLinia) { map.removeLayer(gLinia); gLinia = null; }
   if (!$('ask').hidden && $('askNo')) $('askNo').click();
   for (const id of ['cfg', 'zbM', 'ajust', 'pagM']) $(id).hidden = true;
-  // es torna a les dades d'abans; només es queda com és el vehicle (pas 1)
-  const v = D.marques.find(m => m.id === G.vid);
-  D = JSON.parse(G.copia);
-  const w = D.marques.find(m => m.id === G.vid);
-  if (v && w) Object.assign(w, { nom:v.nom, tipus:v.tipus, color:v.color, mat:v.mat });
-  G.on = false;
+  // es torna a les dades d'abans: no es queda res de la prova
+  D = JSON.parse(G.copia); editHist = -1;
+  G.on = false; G.auto = false; $('gDit').hidden = true;
   jo = G.real || null; if (!jo && mJo) { map.removeLayer(mJo); map.removeLayer(mJoCercle); mJo = mJoCercle = null; } else pintaJo();
   if (jo && primerFix) { primerFix = false; if (pendent) { const f = pendent; pendent = null; f(); } }
   actualitzarNav();
@@ -1900,7 +1941,7 @@ function guiaAcaba() {
 $('gSeg').onclick = () => {
   const ps = GPASSOS[G.i];
   if (ps.k === 'g16') $('ajust').hidden = true;
-  if (G.i >= GPASSOS.length - 1) guiaAcaba(); else guiaPas(G.i + 1);
+  if (G.i >= GPASSOS.length - 1) { guiaAcaba(); if (!actual().nom) obreCfg(actual()); } else guiaPas(G.i + 1);
 };
 $('gSalta').onclick = guiaAcaba;
 $('sGuia').onclick = () => { $('ajust').hidden = true; guiaInicia(); };

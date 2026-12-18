@@ -1,5 +1,25 @@
 [
   {
+    "id": 75,
+    "v": "5.44",
+    "data": "2026-12-18T09:46:45Z",
+    "ca": [
+      "Guia ràpida més clara: una mà t'indica on tocar i l'app omple la resta"
+    ],
+    "es": [
+      "Guía rápida más clara: una mano te indica dónde tocar y la app rellena el resto"
+    ],
+    "en": [
+      "Clearer quick guide: a hand shows you where to tap and the app fills in the rest"
+    ],
+    "gl": [
+      "Guía rápida máis clara: unha man indícache onde tocar e a app enche o resto"
+    ],
+    "eu": [
+      "Gida azkar argiagoa: esku batek non sakatu adierazten dizu eta aplikazioak betetzen du gainerakoa"
+    ]
+  },
+  {
     "id": 74,
     "v": "5.43",
     "data": "2026-12-18T09:32:01Z",
