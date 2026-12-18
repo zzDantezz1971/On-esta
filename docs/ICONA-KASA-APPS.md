@@ -1,7 +1,8 @@
 # Icona de les Kasa Apps — mides i receptes
 
 Guia per fer la icona (i el widget) de qualsevol app nova de la família Kasa (Kasa Fit, Kasa Inversió, On està?…)
-amb el mateix estil. Referència: On està? (`tools/icono/dibujo.svg.txt`) i Kasa Fit (repo `Ejercicios-en-casa`).
+amb el mateix estil. Referència: On està? (`tools/icono/dibujo.svg.txt`) i Kasa Fit (repo `Ejercicios-en-casa`). N'hi ha còpies a Kasa Fit i
+Kasa Inversió (`docs/ICONA-KASA-APPS.md`): si es canvia, canviar-los tots.
 
 ## Estil
 
