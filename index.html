@@ -602,7 +602,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.48';
+const VERSIO = '5.49';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1833,7 +1833,7 @@ const GPASSOS = [
   { k:'g7', el:() => $('pri'), fet:() => G.arribat },
   { k:'g8', el:() => gq('.sheet .head'), seg:'guiaSeguent' },
   { k:'g9', el:() => $('netejaR'), fet:() => !$('ask').hidden },
-  { k:'g10', el:() => gq('#ask .box'), fet:() => !actual().pos },
+  { k:'g10', el:() => gq('#ask .box'), ok:() => $('askSi'), fet:() => !actual().pos },
   { k:'g11', el:() => $('grab'), fet:() => obert },
   { k:'g12', el:() => $('hin') || gq('#hist li .hnom'), dit:() => gq('#hist li .hnom b, #hist li .hnom span'), fet:() => actual().hist.some(h => h.nom) },
   { k:'g13', el:() => gq('#hist li .hbloq'), fet:() => actual().hist.some(h => h.bloq) },
@@ -2033,6 +2033,20 @@ $('gSeg').onclick = () => {
   if (G.i >= GPASSOS.length - 1) { guiaAcaba(); if (!actual().nom) obreCfg(actual()); } else guiaPas(G.i + 1);
 };
 $('gSalta').onclick = guiaAcaba;
+// Durant la guia no es pot tocar res més que el botó que assenyala la mà (i els de la bombolla). Els clics que fa
+// la mateixa app (isTrusted = false) sí que passen.
+function guiaPermes(e) {
+  if (!e.isTrusted || $('gBub').contains(e.target)) return true;
+  const ps = GPASSOS[G.i];
+  if (G.auto || G.rutant || !ps.fet) return false;
+  const f = ps.ok || ps.el, el = f && f();
+  return !!el && el.contains(e.target);
+}
+for (const tipus of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'touchmove', 'touchend', 'wheel', 'keydown'])
+  window.addEventListener(tipus, e => {
+    if (!G.on || guiaPermes(e)) return;
+    e.stopPropagation(); e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault();
+  }, { capture:true, passive:false });
 $('sGuia').onclick = () => { $('ajust').hidden = true; guiaInicia(); };
 // la primera vegada que s'obre l'app (els que ja la feien servir no la veuen; és a Ajustos)
 if (!usuariAntic && !D.guiaVista) setTimeout(guiaInicia, 900);

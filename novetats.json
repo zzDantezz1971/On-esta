@@ -1,5 +1,25 @@
 [
   {
+    "id": 80,
+    "v": "5.49",
+    "data": "2026-12-18T22:33:25Z",
+    "ca": [
+      "A la guia ràpida només es pot tocar el botó que assenyala la mà"
+    ],
+    "es": [
+      "En la guía rápida solo se puede tocar el botón que señala la mano"
+    ],
+    "en": [
+      "In the quick guide you can only tap the button the hand points at"
+    ],
+    "gl": [
+      "Na guía rápida só se pode tocar o botón que sinala a man"
+    ],
+    "eu": [
+      "Gida azkarrean eskuak seinalatzen duen botoia bakarrik saka daiteke"
+    ]
+  },
+  {
     "id": 79,
     "v": "5.48",
     "data": "2026-12-18T21:49:46Z",
