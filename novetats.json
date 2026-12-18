@@ -1,5 +1,25 @@
 [
   {
+    "id": 77,
+    "v": "5.46",
+    "data": "2026-12-18T10:10:30Z",
+    "ca": [
+      "A la guia ràpida, la mà és més petita i assenyala el botó sense tapar-lo"
+    ],
+    "es": [
+      "En la guía rápida, la mano es más pequeña y señala el botón sin taparlo"
+    ],
+    "en": [
+      "In the quick guide, the hand is smaller and points at the button without covering it"
+    ],
+    "gl": [
+      "Na guía rápida, a man é máis pequena e sinala o botón sen tapalo"
+    ],
+    "eu": [
+      "Gida azkarrean, eskua txikiagoa da eta botoia seinalatzen du estali gabe"
+    ]
+  },
+  {
     "id": 76,
     "v": "5.45",
     "data": "2026-12-18T09:59:16Z",

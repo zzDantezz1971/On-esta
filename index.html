@@ -203,11 +203,11 @@
            pointer-events:none; transition:all .2s ease; animation:gpuls 1.6s ease-in-out infinite; }
   #gv.camina .gp { background:transparent; }
   #gv.camina #gBub, #gv.camina #gRing, #gv.camina #gDit { display:none; }
-  #gDit { position:fixed; width:58px; height:58px; pointer-events:none; z-index:2; transition:left .25s ease, top .25s ease; }
-  #gDit svg { width:58px; height:58px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.45)); animation:gtoc 1.3s ease-in-out infinite; transform-origin:31% 8%; }
-  #gDit::before { content:''; position:absolute; left:-4px; top:-20px; width:44px; height:44px; border-radius:50%;
-                  border:3px solid #E9B949; background:rgba(233,185,73,.25); animation:gona 1.3s ease-out infinite; }
-  @keyframes gtoc { 0%,100% { transform:translate(10px,14px); } 45%,60% { transform:translate(0,0) scale(.92); } }
+  #gDit { position:fixed; width:40px; height:40px; pointer-events:none; z-index:2; transform-origin:15px 3px; }
+  #gDit svg { width:40px; height:40px; filter:drop-shadow(0 2px 4px rgba(0,0,0,.45)); animation:gtoc 1.2s ease-in-out infinite; }
+  #gDit::before { content:''; position:absolute; left:3px; top:-9px; width:24px; height:24px; border-radius:50%;
+                  border:2px solid #E9B949; background:rgba(233,185,73,.25); animation:gona 1.2s ease-out infinite; }
+  @keyframes gtoc { 0%,100% { transform:translateY(9px); } 45%,60% { transform:translateY(0) scale(.94); } }
   @keyframes gona { 0%,40% { transform:scale(.3); opacity:0; } 50% { opacity:1; } 100% { transform:scale(1.5); opacity:0; } }
   @keyframes gpuls { 50% { box-shadow:0 0 0 7px rgba(233,185,73,.12), 0 0 26px rgba(233,185,73,.7); } }
   #gBub { position:fixed; left:14px; right:14px; max-width:420px; margin:0 auto; pointer-events:auto; color:#111827;
@@ -599,7 +599,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.45';
+const VERSIO = '5.46';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1837,7 +1837,7 @@ function guiaPas(i) {
   $('gSeg').hidden = !ps.seg; if (ps.seg) $('gSeg').textContent = t(ps.seg);
   $('gSalta').hidden = i === GPASSOS.length - 1;
   if (ps.k === 'g16') $('ajust').querySelector('.dlg') && ps.el() && ps.el().scrollIntoView({ block:'center' });
-  const el = ps.el && ps.el(); if (el && el.closest('.sheet')) el.scrollIntoView({ block:'nearest' });
+  const el = ps.el && ps.el(); if (el && el.closest('.sheet')) el.scrollIntoView({ block:'center' });
   if (ps.auto) { G.auto = true; ps.auto().catch(() => {}).finally(() => { if (G.i === i) G.auto = false; }); }
   guiaMira();
 }
@@ -1896,7 +1896,16 @@ function guiaMira() {
     else if (ps.seg) dr = $('gSeg').getBoundingClientRect();
   }
   $('gDit').hidden = !dr;
-  if (dr) Object.assign($('gDit').style, { left:Math.min(innerWidth - 66, dr.left + Math.max(dr.width / 2, dr.width - 26) - 12) + 'px', top:Math.min(innerHeight - 62, dr.bottom - 16) + 'px' });
+  if (dr) {
+    // la punta del dit toca la vora del botó per fora (a sota, a un costat o a dalt), sense tapar-lo
+    const cx = dr.left + dr.width / 2, cy = dr.top + dr.height / 2, lliure = 50, sep = 4;
+    let x, y, rot;
+    if (H - dr.bottom > lliure) { x = cx; y = dr.bottom + sep; rot = 0; }
+    else if (dr.left > lliure) { x = dr.left - sep; y = cy; rot = 90; }
+    else if (W - dr.right > lliure) { x = dr.right + sep; y = cy; rot = -90; }
+    else { x = cx; y = dr.top - sep; rot = 180; }
+    Object.assign($('gDit').style, { left:(x - 15) + 'px', top:(y - 3) + 'px', transform:`rotate(${rot}deg)` });
+  }
 }
 // pas 3: «Desa» de mentida, a uns 150 m d'on ets (o del centre del mapa), perquè després hi hagi camí
 function guiaDesa() {
