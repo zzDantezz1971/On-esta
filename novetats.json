@@ -1,5 +1,25 @@
 [
   {
+    "id": 79,
+    "v": "5.48",
+    "data": "2026-12-18T21:49:46Z",
+    "ca": [
+      "A la guia ràpida, es veu millor el que fa l'app: va més a poc a poc i la mà assenyala cada pas"
+    ],
+    "es": [
+      "En la guía rápida se ve mejor lo que hace la app: va más despacio y la mano señala cada paso"
+    ],
+    "en": [
+      "In the quick guide you can see better what the app does: it goes slower and the hand points at each step"
+    ],
+    "gl": [
+      "Na guía rápida vese mellor o que fai a app: vai máis amodo e a man sinala cada paso"
+    ],
+    "eu": [
+      "Gida azkarrean hobeto ikusten da aplikazioak zer egiten duen: polikiago doa eta eskuak urrats bakoitza seinalatzen du"
+    ]
+  },
+  {
     "id": 78,
     "v": "5.47",
     "data": "2026-12-18T21:40:53Z",

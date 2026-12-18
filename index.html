@@ -201,6 +201,7 @@
   #gv .gp { position:fixed; background:rgba(15,23,42,.62); pointer-events:auto; transition:all .2s ease; }
   #gRing { position:fixed; border:3px solid #E9B949; border-radius:14px; box-shadow:0 0 0 4px rgba(233,185,73,.25), 0 0 18px rgba(233,185,73,.55);
            pointer-events:none; transition:all .2s ease; animation:gpuls 1.6s ease-in-out infinite; }
+  .gToc { box-shadow:0 0 0 3px #E9B949, 0 0 16px rgba(233,185,73,.7) !important; transition:box-shadow .2s ease; }
   #gv.camina .gp { background:transparent; }
   #gv.camina #gBub, #gv.camina #gRing, #gv.camina #gDit { display:none; }
   #gDit { position:fixed; width:40px; height:40px; pointer-events:none; z-index:2; transform-origin:15px 3px; }
@@ -601,7 +602,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.47';
+const VERSIO = '5.48';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1856,7 +1857,8 @@ function guiaInicia() {
   gTick = setInterval(guiaMira, 150);
 }
 function guiaPas(i) {
-  G.i = i; G.auto = false; const ps = GPASSOS[i];
+  G.i = i; G.auto = false; G.dit = null; document.querySelectorAll('.gToc').forEach(e => e.classList.remove('gToc'));
+  const ps = GPASSOS[i];
   if (!!G.situa !== (ps.k === 'g3m')) { G.situa = ps.k === 'g3m'; pintar(); }
   $('gNum').textContent = ps.centre ? '' : `${i} / ${GPASSOS.length - 2}`;
   $('gTit').textContent = t(ps.k + 'T'); $('gTxt').textContent = t(ps.k + 'P');
@@ -1873,18 +1875,35 @@ async function gEscriu(inp, txt) {
   inp.value = '';
   for (const ch of txt) { await gEspera(75); inp.value += ch; inp.dispatchEvent(new Event('input', { bubbles:true })); }
 }
+// la mà va on toca l'app, s'hi està una estona (perquè es vegi) i llavors toca
+async function gToca(sel, abans = 1100, despres = 900) {
+  let el = gq(sel); if (!el) return;
+  G.dit = el; el.classList.add('gToc');
+  await gEspera(abans);
+  el = gq(sel) || el; el.click();
+  el = gq(sel) || el; el.classList.add('gToc'); G.dit = el;
+  await gEspera(despres);
+  el.classList.remove('gToc'); G.dit = null;
+}
+async function gMostra(el, ms = 1300) {
+  if (!el) return;
+  G.dit = el; el.classList.add('gToc');
+  await gEspera(ms);
+  el.classList.remove('gToc'); G.dit = null;
+}
 async function guiaOmpleCfg() {
-  await gEspera(600);
+  await gEspera(700);
   const tc = gq('#cTipus [data-t="cotxe"]'); if (tc) tc.click();
-  await gEscriu($('cNom'), 'Seat Ibiza'); await gEspera(250);
-  if (!$('cMatBox').hidden) { await gEscriu($('cMat'), '1234 ABC'); await gEspera(250); }
-  const cv = gq('#cColor [data-c="#c8102e"]'); if (cv) cv.click();
-  await gEspera(500);
+  G.dit = $('cNom'); await gEscriu($('cNom'), 'Seat Ibiza'); await gEspera(350);
+  if (!$('cMatBox').hidden) { G.dit = $('cMat'); await gEscriu($('cMat'), '1234 ABC'); await gEspera(350); }
+  G.dit = null;
+  await gToca('#cColor [data-c="#c8102e"]', 900, 700);
 }
 async function guiaOmpleZb() {
-  await gEspera(700);
-  const b = gq('#zbDur [data-n="60"]'); if (b) b.click();
-  await gEspera(600);
+  await gEspera(1200);
+  await gToca('#zbDur [data-n="60"]', 1300, 700);
+  await gMostra($('zbFi'), 1500);   // l'hora de fi s'ha omplert sola
+  await gEspera(300);
 }
 async function guiaNomHist() {
   G.auto = true;
@@ -1917,7 +1936,8 @@ function guiaMira() {
   b.style.top = top + 'px'; b.style.bottom = 'auto';
   // la mà: on s'ha de tocar (l'element, o «Següent» si només cal llegir)
   let dr = null;
-  if (!G.auto) {
+  if (G.auto) { if (G.dit && G.dit.getClientRects().length) dr = G.dit.getBoundingClientRect(); }
+  else {
     if (ps.fet && r) { const d = ps.dit && ps.dit(); dr = d && d.getClientRects().length ? d.getBoundingClientRect() : r; }
     else if (ps.seg) dr = $('gSeg').getBoundingClientRect();
   }
