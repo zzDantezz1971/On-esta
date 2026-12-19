@@ -19,14 +19,14 @@ Kasa Inversió (`docs/ICONA-KASA-APPS.md`): si es canvia, canviar-los tots.
 | Daurat («oro») | degradat diagonal: `#FFE08A` (0) · `#E9B949` (0,5) · `#B8862B` (1) |
 | Tot el dibuix | dins de `<g transform="translate(0 -14)">` (el puja una mica perquè les ratlles no quedin tallades) |
 | Teulada | `<path d="M104 196 L256 78 L408 196">`, sense farciment, traç daurat de **30**, extrems i unió arrodonits |
-| Símbol (On està?: «P») | text centrat a x 256, **y 318**, Barlow Condensed **800**, mida **205**, daurat |
+| Símbol (On està?: «K», abans «P») | text centrat a x 256, **y 318**, Barlow Condensed **800**, mida **205**, daurat |
 | Nom (On està?: «Parking») | text centrat a x 256, **y 432**, Barlow Condensed **800**, mida **98**, `letter-spacing 1`, blanc `#FFFFFF` |
 | Ratlles | `<g transform="translate(0 458)">`: 4 rectangles de **46 × 12**, `rx 6`, a x **153, 206, 259, 312** i y **0, −1, 0, −1** |
 | Colors de les ratlles | `#FF7A33` (taronja) · `#3D6BFF` (blau) · `#F0457A` (rosa) · `#22C7B8` (turquesa) |
 | Lletra | Barlow Condensed 800 incrustada en woff2 (base64) amb `@font-face{font-family:BC}` dins el `<defs>`: no depèn del sistema |
 
 Per a una app nova: copiar `dibujo.svg.txt` i canviar només el **símbol** (p. ex. «K», un pictograma daurat de traç 30
-centrat a l'alçada de la «P») i el **nom**. Si el nom és més llarg que «Parking», reduir la mida (98) fins que hi càpiga
+centrat a l'alçada de la «K») i el **nom**. Si el nom és més llarg que «Parking», reduir la mida (98) fins que hi càpiga
 amb marge (amplada ≤ ~330).
 
 ## Generar les icones (scripts d'On està?, `tools/icono/`, amb Playwright)

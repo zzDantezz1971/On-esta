@@ -1,5 +1,25 @@
 [
   {
+    "id": 81,
+    "v": "5.50",
+    "data": "2026-12-19T00:19:00Z",
+    "ca": [
+      "Icona nova: la P passa a ser una K"
+    ],
+    "es": [
+      "Icono nuevo: la P pasa a ser una K"
+    ],
+    "en": [
+      "New icon: the P becomes a K"
+    ],
+    "gl": [
+      "Icona nova: o P pasa a ser un K"
+    ],
+    "eu": [
+      "Ikono berria: P-a K bihurtu da"
+    ]
+  },
+  {
     "id": 80,
     "v": "5.49",
     "data": "2026-12-18T22:33:25Z",
