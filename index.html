@@ -237,6 +237,7 @@
   .dlg h2 { font-size:18px; letter-spacing:-.01em; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .seg { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  #cTipus { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .seg.s3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .seg button { border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:10px 4px; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:13px; font-weight:600; }
   .seg button.on { border-color:var(--ink); background:var(--accs); }
@@ -602,7 +603,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.50';
+const VERSIO = '5.51';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -633,10 +634,11 @@ function t(k, v) {
 
 // ---------- tipus i colors ----------
 function net(nom) { return String(nom).replace(/\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*️?/gu, '').trim(); }
-const TIPUS = ['cotxe', 'moto', 'bici', 'altre'];
+// (fins a la 5.50 també hi havia «bici» i «altre»: els vehicles que ja ho eren es continuen veient igual)
+const TIPUS = ['cotxe', 'moto'];
 const COLORS = [['#f8fafc','c_blanc'],['#111827','c_negre'],['#4b5563','c_gris'],['#c0c4c8','c_plata'],['#c8102e','c_vermell'],['#7f1d2d','c_granat'],
-  ['#1e3a8a','c_blau'],['#14532d','c_verd'],['#ea580c','c_taronja'],
-  ['duo:#c8102e,#f8fafc','c_vermellblanc'],['duo:#1e3a8a,#f8fafc','c_blaublanc'],['duo:#111827,#ea580c','c_negretaronja'],['multi','c_multi']];
+  ['#1e3a8a','c_blau'],['#14532d','c_verd'],['#d4a537','c_daurat'],
+  ['duo:#c8102e,#f8fafc','c_vermellblanc'],['duo:#1e3a8a,#f8fafc','c_blaublanc'],['duo:#111827,#d4a537','c_negredaurat'],['multi','c_multi']];
 // fons per a un color: llis, duo (dos colors) o multicolor
 const fons = c => c === 'multi' ? 'conic-gradient(#e11d48,#f59e0b,#eab308,#16a34a,#2563eb,#7c3aed,#e11d48)'
   : String(c).startsWith('duo:') ? (([a, b]) => `linear-gradient(135deg,${a} 50%,${b} 50%)`)(c.slice(4).split(',')) : c;
@@ -667,6 +669,8 @@ function carregar() {
     m.color = ''; m.mat = '';
   }
   for (const m of d.marques) { delete m.fixa; m.hist = retalla(m.hist || []); }
+  // el taronja va passar a daurat (5.51)
+  for (const m of d.marques) if (m.color) m.color = m.color.replace(/#ea580c/i, '#d4a537');
   if (d.pos0) { d.marques[0].pos = d.pos0; delete d.pos0; }
   if (!d.marques.some(m => m.id === d.sel)) d.sel = d.marques[0].id;
   return d;

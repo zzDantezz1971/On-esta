@@ -1,5 +1,30 @@
 [
   {
+    "id": 82,
+    "v": "5.51",
+    "data": "2026-12-22T09:07:16Z",
+    "ca": [
+      "Els vehicles ara són cotxe o moto",
+      "El color taronja passa a ser daurat"
+    ],
+    "es": [
+      "Los vehículos ahora son coche o moto",
+      "El color naranja pasa a ser dorado"
+    ],
+    "en": [
+      "Vehicles are now car or motorbike",
+      "The orange colour becomes gold"
+    ],
+    "gl": [
+      "Os vehículos agora son coche ou moto",
+      "A cor laranxa pasa a ser dourada"
+    ],
+    "eu": [
+      "Ibilgailuak autoa edo motoa dira orain",
+      "Laranja kolorea urre-kolore bihurtu da"
+    ]
+  },
+  {
     "id": 81,
     "v": "5.50",
     "data": "2026-12-19T00:19:00Z",
