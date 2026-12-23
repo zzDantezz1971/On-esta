@@ -354,6 +354,7 @@ window.natiu = (() => {
 <body>
 
 <svg width="0" height="0" style="position:absolute">
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
   <symbol id="i-pinplus" viewBox="0 0 24 24"><path d="M19.9 10.5C19.3 15.2 14.4 19.9 12.6 21.4a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 11-7.4"/><circle cx="12" cy="10" r="3"/><path d="M19 2v6M16 5h6"/></symbol>
   <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 3v5M7 13l2-5 4 1 2 4 3 1M9 8l-3 3"/></symbol>
@@ -423,6 +424,7 @@ window.natiu = (() => {
       <div class="list">
         <button class="li" id="sAuto"><svg class="i"><use href="#i-bt"/></svg><span><b data-i="autoEsb"></b><small id="sAutoE"></small></span><span class="sw2" id="sAutoSw"></span></button>
         <button class="li" id="sDesa"><svg class="i"><use href="#i-pinplus"/></svg><span><b data-i="autoDesa"></b><small id="sDesaE"></small></span><span class="sw2" id="sDesaSw"></span></button>
+        <button class="li" id="sAvis"><svg class="i"><use href="#i-bell"/></svg><span><b data-i="autoAvis"></b><small id="sAvisE"></small></span><span class="sw2" id="sAvisSw"></span></button>
         <div id="sAutoL"></div>
       </div></div>
     <div><div class="lbl" data-i="aplicacio"></div>
@@ -603,7 +605,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.51';
+const VERSIO = '5.52';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -1621,7 +1623,7 @@ function syncCotxe() {
   if (!Cotxe.available) return;
   clearTimeout(syncT);
   syncT = setTimeout(() => Cotxe.config({
-    enabled: !!D.autoEsb, channel: t('canalAuto'), undo: t('desfes'),
+    enabled: !!D.autoEsb, channel: t('canalAuto'), undo: t('desfes'), notify: D.autoAvis !== false,
     // desar sol en desconnectar-se del cotxe (si no es pot, «Has aparcat?»)
     ask: !!D.autoDesa && estatProva() !== 'caducat', askChannel: t('canalDesa'), askBtn: t('desa'), autoChannel: t('canalAutoDesa'),
     devices: D.marques.filter(m => m.bt && m.bt.mac).map(m => ({ mac:m.bt.mac, vehicle:m.id, hasPos:!!m.pos, title:t('notEsbT', { v:etiqueta(m) }), body:t('notEsbP'),
@@ -1660,6 +1662,9 @@ function pintaAuto() {
   const av = Cotxe.available, on = av && (!!D.autoEsb || !!D.autoDesa);
   $('sAuto').classList.toggle('off', !av); $('sDesa').classList.toggle('off', !av);
   $('sAutoSw').classList.toggle('on', av && !!D.autoEsb);
+  // avisos després d'esborrar o desar sol (si falla en desar, l'avís «Has aparcat?» surt sempre)
+  $('sAvis').hidden = !on; $('sAvisSw').classList.toggle('on', D.autoAvis !== false);
+  $('sAvisE').textContent = t('autoAvisE');
   $('sDesaSw').classList.toggle('on', av && !!D.autoDesa);
   $('sAutoE').textContent = av ? t('autoEsbE') : t('nomesApp');
   const falta = av && D.autoDesa && bgEstat ? (!bgEstat.fons ? 'autoFaltaFons' : !bgEstat.exacte ? 'autoFaltaAlarma' : '') : '';
@@ -1719,6 +1724,7 @@ $('sDesa').onclick = async () => {
   await demanaPermisosDesa();
   if (!D.marques.some(m => m.bt)) obreBt(D.marques.find(m => m.tipus === 'cotxe') || actual());
 };
+$('sAvis').onclick = () => { D.autoAvis = D.autoAvis === false; desar(); pintaAuto(); syncCotxe(); };
 $('sAutoL').onclick = e => { const b = e.target.closest('[data-bt]'); if (b) obreBt(D.marques.find(m => m.id === b.dataset.bt)); };
 Cotxe.onEvent(() => aplicaCotxe());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { aplicaCotxe(); miraFons(); } });

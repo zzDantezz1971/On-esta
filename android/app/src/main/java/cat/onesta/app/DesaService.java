@@ -114,7 +114,7 @@ public class DesaService extends Service {
         ZonaPlugin.anullaVehicle(this, vehicle);       // la zona de pagament era de l'aparcament d'abans
         CotxePlugin.avisa();                           // si l'app està oberta, l'aplica ara mateix
         String n = String.valueOf(Math.round(millor.getAccuracy()));
-        if (auto) avisaDesada(n);
+        if (auto) { if (CotxeReceiver.config(this).optBoolean("notify", true)) avisaDesada(n); }
         else Toast.makeText(this, txt("desada", "Posició desada (±{n} m)").replace("{n}", n), Toast.LENGTH_SHORT).show();
         para();
     }
