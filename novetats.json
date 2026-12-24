@@ -1,5 +1,25 @@
 [
   {
+    "id": 85,
+    "v": "5.54",
+    "data": "2026-12-24T16:23:14Z",
+    "ca": [
+      "En obrir l'app o tornar-hi, el mapa mostra on ets ara"
+    ],
+    "es": [
+      "Al abrir la app o volver a ella, el mapa muestra dónde estás ahora"
+    ],
+    "en": [
+      "When you open or return to the app, the map shows where you are now"
+    ],
+    "gl": [
+      "Ao abrir a app ou volver a ela, o mapa amosa onde estás agora"
+    ],
+    "eu": [
+      "Aplikazioa irekitzean edo bertara itzultzean, mapak orain non zauden erakusten du"
+    ]
+  },
+  {
     "id": 84,
     "v": "5.53",
     "data": "2026-12-24T11:40:40Z",

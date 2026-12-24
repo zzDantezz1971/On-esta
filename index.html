@@ -605,7 +605,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.53';
+const VERSIO = '5.54';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -783,11 +783,14 @@ function enquadra() {
   if (punts.length > 1) map.fitBounds(punts, { ...padding(), maxZoom:18 });
   else if (punts.length) centra(punts[0], 18);
 }
-// en obrir l'app (o tornar-hi al cap d'una estona): el mapa va directament on és el vehicle; si no en té, on ets tu
-function aLVehicle() {
+// en obrir l'app o tornar-hi (sigui quan sigui): el mapa va on ets tu ara. Si encara no hi ha ubicació (o és
+// d'abans de tancar-la), s'hi va en arribar la primera nova; mentrestant, on hi hagi el vehicle.
+let aMiPendent = false;
+function aMi() {
   if (manual || rutaOn || (G && G.on)) return;
-  const p = actual().pos;
-  if (p) { seguir = false; $('bJo').classList.remove('on'); centra([p.lat, p.lng], 18); } else enquadra();
+  aMiPendent = true;
+  if (jo) centra([jo.lat, jo.lng], Math.max(map.getZoom(), 17));
+  else { const p = actual().pos; if (p) centra([p.lat, p.lng], 17); }
 }
 function desplaca(ll, z) {
   const pad = padding(), off = (pad.paddingBottomRight[1] - pad.paddingTopLeft[1]) / 2;
@@ -961,7 +964,8 @@ function iniciarNav() {
     pintaJo();
     if (rutaOn) seguimentRuta();
     actualitzarNav();
-    if (primerFix) { primerFix = false; if (!manual && !actual().pos) enquadra(); if (pendent) { const f = pendent; pendent = null; f(); } }
+    if (aMiPendent) { aMiPendent = false; if (!manual && !rutaOn && !G.on) { seguir = true; $('bJo').classList.add('on'); centra([jo.lat, jo.lng], Math.max(map.getZoom(), 17)); } }
+    if (primerFix) { primerFix = false; if (pendent) { const f = pendent; pendent = null; f(); } }
     else if (seguir && !manual && !actual().pos) map.panTo([jo.lat, jo.lng]);
   }, err => {
     if (err.code === 1) msg(t('activaPermis'), 'bad');
@@ -982,7 +986,7 @@ window.addEventListener('deviceorientation', onOrient);
 let amagatA = Date.now();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { aturarNav(); amagatA = Date.now(); }
-  else { iniciarNav(); if (rutaOn) desperta(); if (!manual) pintar(); if (Date.now() - amagatA > 60000) aLVehicle(); }
+  else { iniciarNav(); if (rutaOn) desperta(); if (!manual) pintar(); aMi(); }
 });
 
 // ---------- ruta a peu (OSRM, servidor de FOSSGIS) ----------
@@ -1832,7 +1836,7 @@ document.addEventListener('focusin', e => {
   if (!el.matches || !el.matches('.dlg input, .dlg textarea')) return;
   setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch {} }, 350);
 });
-aLVehicle();
+aMi();
 iniciarNav();
 
 // ---------- guia interactiva de la primera vegada ----------
