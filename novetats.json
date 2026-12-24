@@ -1,5 +1,25 @@
 [
   {
+    "id": 84,
+    "v": "5.53",
+    "data": "2026-12-24T11:40:40Z",
+    "ca": [
+      "En obrir l'app, el mapa va directament on és el vehicle"
+    ],
+    "es": [
+      "Al abrir la app, el mapa va directamente donde está el vehículo"
+    ],
+    "en": [
+      "When you open the app, the map goes straight to your vehicle"
+    ],
+    "gl": [
+      "Ao abrir a app, o mapa vai directamente onde está o vehículo"
+    ],
+    "eu": [
+      "Aplikazioa irekitzean, mapa zuzenean ibilgailua dagoen tokira doa"
+    ]
+  },
+  {
     "id": 83,
     "v": "5.52",
     "data": "2026-12-23T11:30:58Z",

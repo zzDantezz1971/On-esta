@@ -605,7 +605,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.52';
+const VERSIO = '5.53';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -783,6 +783,12 @@ function enquadra() {
   if (punts.length > 1) map.fitBounds(punts, { ...padding(), maxZoom:18 });
   else if (punts.length) centra(punts[0], 18);
 }
+// en obrir l'app (o tornar-hi al cap d'una estona): el mapa va directament on és el vehicle; si no en té, on ets tu
+function aLVehicle() {
+  if (manual || rutaOn || (G && G.on)) return;
+  const p = actual().pos;
+  if (p) { seguir = false; $('bJo').classList.remove('on'); centra([p.lat, p.lng], 18); } else enquadra();
+}
 function desplaca(ll, z) {
   const pad = padding(), off = (pad.paddingBottomRight[1] - pad.paddingTopLeft[1]) / 2;
   return map.unproject(map.project(ll, z).add([0, off]), z);
@@ -955,7 +961,7 @@ function iniciarNav() {
     pintaJo();
     if (rutaOn) seguimentRuta();
     actualitzarNav();
-    if (primerFix) { primerFix = false; if (!manual) enquadra(); if (pendent) { const f = pendent; pendent = null; f(); } }
+    if (primerFix) { primerFix = false; if (!manual && !actual().pos) enquadra(); if (pendent) { const f = pendent; pendent = null; f(); } }
     else if (seguir && !manual && !actual().pos) map.panTo([jo.lat, jo.lng]);
   }, err => {
     if (err.code === 1) msg(t('activaPermis'), 'bad');
@@ -973,8 +979,10 @@ function onOrient(e) {
 }
 window.addEventListener('deviceorientationabsolute', onOrient);
 window.addEventListener('deviceorientation', onOrient);
+let amagatA = Date.now();
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) aturarNav(); else { iniciarNav(); if (rutaOn) desperta(); if (!manual) pintar(); }
+  if (document.hidden) { aturarNav(); amagatA = Date.now(); }
+  else { iniciarNav(); if (rutaOn) desperta(); if (!manual) pintar(); if (Date.now() - amagatA > 60000) aLVehicle(); }
 });
 
 // ---------- ruta a peu (OSRM, servidor de FOSSGIS) ----------
@@ -1824,7 +1832,7 @@ document.addEventListener('focusin', e => {
   if (!el.matches || !el.matches('.dlg input, .dlg textarea')) return;
   setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch {} }, 350);
 });
-enquadra();
+aLVehicle();
 iniciarNav();
 
 // ---------- guia interactiva de la primera vegada ----------
