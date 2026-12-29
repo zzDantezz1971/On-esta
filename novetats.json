@@ -1,5 +1,25 @@
 [
   {
+    "id": 91,
+    "v": "5.60",
+    "data": "2026-12-29T11:17:15Z",
+    "ca": [
+      "A kasaapps.cat, si ja tens l'app, el botó diu «Obre l'app» en lloc de «Baixa-la»"
+    ],
+    "es": [
+      "En kasaapps.cat, si ya tienes la app, el botón dice «Abrir la app» en lugar de «Descargar»"
+    ],
+    "en": [
+      "On kasaapps.cat, if you already have the app, the button says “Open the app” instead of “Download”"
+    ],
+    "gl": [
+      "En kasaapps.cat, se xa tes a app, o botón di «Abrir a app» en lugar de «Descargar»"
+    ],
+    "eu": [
+      "kasaapps.cat-en, aplikazioa baduzu, botoiak «Ireki aplikazioa» dio «Deskargatu» ordez"
+    ]
+  },
+  {
     "id": 90,
     "v": "5.59",
     "data": "2026-12-29T09:38:49Z",

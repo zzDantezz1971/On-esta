@@ -9,4 +9,5 @@
     <string name="custom_url_scheme">cat.onesta.app</string>
     <string name="widget_desc">Desa la posició sense obrir l\'app, o obre-la per anar fins al vehicle.</string>
     <string name="widget_anar">Arribar</string>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://kasaapps.cat\"}}]</string>
 </resources>
