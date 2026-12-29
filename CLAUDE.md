@@ -18,7 +18,7 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
 
 ## Cada versión publicada
 
-1. Subir `VERSIO` en `index.html` (ahora 5.57). Es también la versión de la app de Android.
+1. Subir `VERSIO` en `index.html` (ahora 5.58). Es también la versión de la app de Android.
 2. Añadir una entrada **al principio** de `novetats.json`: `id` +1, `v`, `data` con la hora real en UTC
    (`date -u +%Y-%m-%dT%H:%M:%SZ`) y el texto en `ca`, `es`, `en`, `gl`, `eu` (traducido a mano).
    La pantalla «Novetats» solo enseña la última entrada.
@@ -52,6 +52,13 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
 
 - Desde la 5.55 no hay prueba de 30 días ni pago (se quitaron la pantalla de pago, `@capgo/native-purchases` y la
   lógica de la web). En Java quedan `ProvaPlugin` y `provaAcabada()` sin uso: la web envía `provaFi: 0` al widget.
+
+## Actualizaciones (5.58)
+
+- Al abrir la app (y al volver a ella, máx. 1 vez por hora) se mira `api.github.com/repos/zzDantezz1971/On-esta/releases/latest`.
+  Si su versión (`v5.58-50` → 5.58) es mayor que `VERSIO`, sale «Hi ha una versió nova» con «Actualitza»:
+  `ActualitzaPlugin` («OnEstaActualitza») descarga el APK y abre el instalador (permiso `REQUEST_INSTALL_PACKAGES`;
+  si no está dado, abre la pantalla de Android para darlo). Por eso cada versión nueva hay que compilarla (crea la release).
 
 ## Probar
 

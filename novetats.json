@@ -1,5 +1,25 @@
 [
   {
+    "id": 89,
+    "v": "5.58",
+    "data": "2026-12-29T09:28:35Z",
+    "ca": [
+      "Quan hi ha una versió nova, l'app t'avisa i s'actualitza amb un toc"
+    ],
+    "es": [
+      "Cuando hay una versión nueva, la app te avisa y se actualiza con un toque"
+    ],
+    "en": [
+      "When there is a new version, the app tells you and updates with one tap"
+    ],
+    "gl": [
+      "Cando hai unha versión nova, a app avísate e actualízase cun toque"
+    ],
+    "eu": [
+      "Bertsio berri bat dagoenean, aplikazioak abisatzen dizu eta ukitu batekin eguneratzen da"
+    ]
+  },
+  {
     "id": 88,
     "v": "5.57",
     "data": "2026-12-29T09:22:07Z",

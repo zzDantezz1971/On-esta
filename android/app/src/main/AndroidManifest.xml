@@ -67,6 +67,8 @@
     </application>
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- actualitzacions: l'APK nou es baixa de GitHub i s'obre l'instal·lador (l'app no és a Google Play) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- on ets i on deixes el vehicle (només amb l'app oberta) -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

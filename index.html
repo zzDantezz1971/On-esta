@@ -437,6 +437,15 @@ window.natiu = (() => {
   </div>
 </div>
 
+<div class="modal" id="verM" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="verT">
+    <h2 id="verT" data-i="verNovaT"></h2>
+    <p class="pagp" id="verP" style="color:var(--mut);font-size:15px;line-height:1.45"></p>
+    <button class="btn pri" id="verOk" data-i="verActualitza" style="min-height:50px"></button>
+    <button class="btn light" id="verNo" data-i="araNo"></button>
+  </div>
+</div>
+
 <div class="modal" id="novM" hidden>
   <div class="dlg" role="dialog" aria-labelledby="novT">
     <h2 id="novT" data-i="queHiHaNou"></h2>
@@ -577,7 +586,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.57';
+const VERSIO = '5.58';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -2006,6 +2015,46 @@ function idiomaRegio() {
     })
     .catch(() => {});
 }
+// ---------- versió nova ----------
+// L'app no és a Google Play: en obrir-la es mira l'última «release» de GitHub (on la compilació penja l'APK). Si és
+// més nova, es diu i, amb «Actualitza», es baixa i s'obre l'instal·lador d'Android (OnEstaActualitza).
+const APK_URL = 'https://github.com/zzDantezz1971/On-esta/releases/latest/download/kasa-parking.apk';
+const mesNova = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+let verNova = null;
+function miraVersio() {
+  if (!NATIU || !natiu('OnEstaActualitza') || G.on || !$('verM').hidden) return;
+  fetch('https://api.github.com/repos/zzDantezz1971/On-esta/releases/latest', { cache:'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(rel => {
+      const v = rel && String(rel.tag_name || '').replace(/^v/, '').split('-')[0];
+      if (!v || !mesNova(v, VERSIO) || G.on) return;
+      verNova = v;
+      $('verP').textContent = t('verNovaP', { v });
+      $('verOk').disabled = false; $('verOk').textContent = t('verActualitza');
+      $('verM').hidden = false;
+    })
+    .catch(() => {});
+}
+$('verNo').onclick = () => { $('verM').hidden = true; };
+$('verOk').onclick = async () => {
+  const A = natiu('OnEstaActualitza'); if (!A) return;
+  try {
+    const { ok } = await A.potInstallar();
+    if (!ok) { msg(t('verPermis')); $('verM').hidden = true; await A.obrePermis(); return; }
+  } catch {}
+  $('verOk').disabled = true; $('verOk').textContent = t('verBaixant', { p:0 });
+  const h = await A.addListener('progres', e => { $('verOk').textContent = t('verBaixant', { p:e.p }); });
+  try { await A.instala({ url:APK_URL }); $('verM').hidden = true; }
+  catch { msg(t('verError'), 'bad'); $('verM').hidden = true; }
+  finally { try { h.remove(); } catch {} $('verOk').disabled = false; $('verOk').textContent = t('verActualitza'); }
+};
+// en obrir l'app i en tornar-hi (p. ex. després de donar el permís); com a molt un cop cada hora
+let verMirat = 0;
+function miraVersioSiCal() { if (Date.now() - verMirat < 36e5 && !verNova) return; verMirat = Date.now(); setTimeout(miraVersio, 2500); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') miraVersioSiCal(); });
+if (usuariAntic || D.guiaVista) miraVersioSiCal();
+
 if (!usuariAntic && !D.guiaVista) idiomaRegio().then(() => setTimeout(guiaInicia, 300));
 else idiomaRegio();
 
