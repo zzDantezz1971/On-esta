@@ -1,7 +1,8 @@
 # On està? — notas para el desarrollo
 
 App para guardar dónde has dejado el coche (o la moto, la bici…) y volver a él a pie.
-**Solo app de Android** (Google Play, Capacitor; ver `ANDROID.md`). Desde la 5.41 no hay versión web: en GitHub Pages
+**Solo app de Android**, gratis y **fuera de Google Play**: el APK firmado se publica como release de GitHub
+(`releases/latest/download/kasa-parking.apk`) y se descarga desde https://kasaapps.cat/parking/ (Capacitor; ver `ANDROID.md`). Desde la 5.41 no hay versión web: en GitHub Pages
 (https://zzdantezz1971.github.io/On-esta/) solo sale un aviso («ara és una app d'Android»); en `localhost` la app va
 entera para poder probarla.
 Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicios-en-casa`), del que se copian ideas y código nativo.
@@ -17,7 +18,7 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
 
 ## Cada versión publicada
 
-1. Subir `VERSIO` en `index.html` (ahora 5.54). Es también la versión de la app de Android.
+1. Subir `VERSIO` en `index.html` (ahora 5.55). Es también la versión de la app de Android.
 2. Añadir una entrada **al principio** de `novetats.json`: `id` +1, `v`, `data` con la hora real en UTC
    (`date -u +%Y-%m-%dT%H:%M:%SZ`) y el texto en `ca`, `es`, `en`, `gl`, `eu` (traducido a mano).
    La pantalla «Novetats» solo enseña la última entrada.
@@ -34,7 +35,7 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
   Todo texto nuevo necesita sus 5 traducciones; en el HTML `data-i`, `data-ip`, `data-ia`; en JS `t('clave', {vars})`.
 - `veu.js`: la voz. Web: speechSynthesis (en Chrome no hay gallego ni euskera). App: KasaNative + AhoTTS.
 - `cotxe.js`: borrar la posición al conectar el coche (Android Auto / Bluetooth). Solo funciona en la app;
-  en la web la opción sale desactivada («Disponible a l'app de Play Store»).
+  en la web la opción sale desactivada («Disponible a l'app d'Android»).
   Desde 5.47, al desconectar el Bluetooth del coche la posición se guarda sola, sin preguntar y con la app cerrada:
   `CotxeReceiver` arranca `DesaService` (servicio en primer plano «location»). Desde Android 12 no se puede arrancar desde
   segundo plano, así que se usa una alarma exacta inmediata (`DesaAlarmReceiver`). Hacen falta la ubicación
@@ -47,16 +48,10 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
 - `tools/icono/`: logo (`dibujo.svg.txt`), `generar.cjs` (iconos web) y `android.cjs` (iconos y arranque de Android).
   Medidas y recetas del icono de las Kasa Apps (para apps nuevas): `docs/ICONA-KASA-APPS.md`.
 
-## Prueba de 30 días y pago único (5.41)
+## Gratis (5.55)
 
-- Sin versiones: 30 días con todo; después, pago único de **4,99 €** (Google Play, producto `onesta_complet`) para siempre.
-  Sin pagar: no se pueden desar posiciones nuevas (`potDesar()`: «Desa», poner a mano, recuperar del historial; el widget
-  y «Has aparcat?» abren la app), pero la última se ve y se puede ir. Aviso los 3 últimos días (`#prova`).
-- `D.provaIni` (inicio) y `D.comprat`. En la app, `OnEstaProva.inici()` (ProvaPlugin.java) guarda el inicio también en
-  Block Store: borrar los datos no reinicia la prueba (desinstalar: **por comprobar en el móvil**).
-- Pago con `@capgo/native-purchases` (como Kasa Fit): `getPurchases`, `purchaseProduct`, `restorePurchases` (inapp).
-- Falta en Play Console: subir la app (prueba interna), crear el producto `onesta_complet` (4,99 €) y añadir la cuenta
-  de David en «Pruebas de licencias». Con el APK instalado a mano el pago no funciona.
+- Desde la 5.55 no hay prueba de 30 días ni pago (se quitaron la pantalla de pago, `@capgo/native-purchases` y la
+  lógica de la web). En Java quedan `ProvaPlugin` y `provaAcabada()` sin uso: la web envía `provaFi: 0` al widget.
 
 ## Probar
 

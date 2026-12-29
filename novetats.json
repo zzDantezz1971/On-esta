@@ -1,5 +1,30 @@
 [
   {
+    "id": 86,
+    "v": "5.55",
+    "data": "2026-12-29T08:50:27Z",
+    "ca": [
+      "On està? ara és gratis: sense prova ni pagament",
+      "L'app es baixa des de kasaapps.cat/parking"
+    ],
+    "es": [
+      "On està? ahora es gratis: sin prueba ni pago",
+      "La app se descarga desde kasaapps.cat/parking"
+    ],
+    "en": [
+      "On està? is now free: no trial and no payment",
+      "Download the app from kasaapps.cat/parking"
+    ],
+    "gl": [
+      "On està? agora é de balde: sen proba nin pagamento",
+      "A app descárgase desde kasaapps.cat/parking"
+    ],
+    "eu": [
+      "On està? doan da orain: probarik eta ordainketarik gabe",
+      "Aplikazioa kasaapps.cat/parking helbidetik deskargatzen da"
+    ]
+  },
+  {
     "id": 85,
     "v": "5.54",
     "data": "2026-12-24T16:23:14Z",

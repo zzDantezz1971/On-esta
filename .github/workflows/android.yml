@@ -2,7 +2,8 @@ name: App Android
 
 # Genera l'app d'Android (Capacitor), igual que Kasa Fit:
 # - sempre: un APK de prova (es pot instal·lar a mà al mòbil);
-# - si hi ha el secret ANDROID_KEYSTORE_PASSWORD (16 caràcters o més): l'.aab signat per pujar a Google Play.
+# - si hi ha el secret ANDROID_KEYSTORE_PASSWORD (16 caràcters o més): l'.aab signat i l'APK signat, que es publica
+#   com a «release» de GitHub per baixar-lo des de kasaapps.cat/parking (l'app no va a Google Play).
 #   La primera vegada es crea la clau de pujada i es desa XIFRADA amb aquesta contrasenya a
 #   android/upload-key.jks.enc (sense la contrasenya no serveix de res); les següents vegades es fa servir la mateixa.
 # Només es llança a mà (Actions → App Android → Run workflow) quan es vol preparar una versió per a Google Play;
@@ -77,12 +78,34 @@ jobs:
           ANDROID_KEY_ALIAS: upload
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: ./gradlew --no-daemon bundleRelease
+      # APK signat amb la clau pròpia, per baixar-lo des de kasaapps.cat/parking (no es publica a Google Play).
+      # Es penja a una «release» de GitHub: l'enllaç .../releases/latest/download/kasa-parking.apk sempre dona l'últim.
+      - name: APK per baixar des de la web
+        if: steps.key.outputs.ok == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: upload
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/kasa-parking.apk"
+      - name: Publica l'APK
+        if: steps.key.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$ANDROID_VERSION_NAME-$ANDROID_VERSION_CODE"
+          gh release create "$TAG" "$RUNNER_TEMP/kasa-parking.apk" --target "$GITHUB_SHA" --latest \
+            --title "Kasa Parking $ANDROID_VERSION_NAME" --notes "APK per a Android. Es baixa des de https://kasaapps.cat/parking/"
       - uses: actions/upload-artifact@v7
         with:
           name: app-prova-apk
           path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 7
       - if: steps.key.outputs.ok == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: app-google-play-aab
           path: android/app/build/outputs/bundle/release/*.aab
+          retention-days: 7
