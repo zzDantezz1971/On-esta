@@ -1,5 +1,25 @@
 [
   {
+    "id": 88,
+    "v": "5.57",
+    "data": "2026-12-29T09:22:07Z",
+    "ca": [
+      "La veu en basc i gallec ja no tarda la primera vegada"
+    ],
+    "es": [
+      "La voz en euskera y gallego ya no tarda la primera vez"
+    ],
+    "en": [
+      "The Basque and Galician voice no longer takes long the first time"
+    ],
+    "gl": [
+      "A voz en éuscaro e galego xa non tarda a primeira vez"
+    ],
+    "eu": [
+      "Euskarazko eta galegozko ahotsak ez du gehiago tardatzen lehen aldian"
+    ]
+  },
+  {
     "id": 87,
     "v": "5.56",
     "data": "2026-12-29T09:03:58Z",

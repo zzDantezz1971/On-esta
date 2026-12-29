@@ -336,12 +336,13 @@ public class KasaNativePlugin extends Plugin {
             if (ttsState == 1) {
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { }
-                    @Override public void onDone(String id) { main.post(() -> synthesized(id, true)); }
-                    @Override public void onError(String id) { main.post(() -> synthesized(id, false)); }
-                    @Override public void onError(String id, int code) { main.post(() -> synthesized(id, false)); }
+                    @Override public void onDone(String id) { main.post(() -> { if (id.startsWith("g")) cached(id, true); else synthesized(id, true); }); }
+                    @Override public void onError(String id) { main.post(() -> { if (id.startsWith("g")) cached(id, false); else synthesized(id, false); }); }
+                    @Override public void onError(String id, int code) { main.post(() -> { if (id.startsWith("g")) cached(id, false); else synthesized(id, false); }); }
                 });
             }
             next();
+            if (current == null) main.postDelayed(cacheLater, 1500);
         });
         tts = ttsEngine == null ? new TextToSpeech(getContext(), onInit) : new TextToSpeech(getContext(), onInit, ttsEngine);
     }
@@ -353,6 +354,8 @@ public class KasaNativePlugin extends Plugin {
         if (tts != null) { try { tts.shutdown(); } catch (RuntimeException ignored) { } tts = null; }
         ttsState = 0;
         ttsEngine = engine;
+        cacheQueue.clear(); caching = null;
+        if (cachingTmp != null) { cachingTmp.delete(); cachingTmp = null; }
     }
 
     @PluginMethod
@@ -387,22 +390,20 @@ public class KasaNativePlugin extends Plugin {
         call.resolve();
     }
 
-    // ---- Frases guardadas (otro motor de voz, p. ej. AhoTTS para gallego y euskera) ----
-    // AhoTTS tarda en preparar cada frase. Las que se repiten (cuenta atrás, cambio de lado, las de cada entrenamiento)
-    // se preparan en segundo plano con un segundo motor y se guardan; luego se reproducen al instante.
-    // Mientras la app habla, se espera: el segundo motor no compite con la voz.
+    // ---- Frases preparades (un altre motor de veu: AhoTTS per al gallec i el basc) ----
+    // AhoTTS tarda a preparar cada frase. Les que es repeteixen es preparen per darrere i es desen en arxius;
+    // després sonen a l'instant. Es fa amb el MATEIX motor que parla (un segon motor feia carregar AhoTTS dues
+    // vegades i la primera frase tardava moltíssim). Si cal parlar mentre se'n prepara una, es para i es continua després.
 
     private static class CacheItem {
         final String text, lang, voice; final float rate;
         CacheItem(String text, String lang, String voice, float rate) { this.text = text; this.lang = lang; this.voice = voice; this.rate = rate; }
     }
-    private TextToSpeech cacheTts;
-    private String cacheEngine;
-    private int cacheState = 0; // 0 = arrancando, 1 = listo, -1 = no va
     private final ArrayDeque<CacheItem> cacheQueue = new ArrayDeque<>();
     private CacheItem caching;
     private File cachingTmp;
     private int cacheIds = 0;
+    private final Runnable cacheLater = this::cacheNext;
 
     private File cacheDir() {
         File d = new File(getContext().getCacheDir(), "veu-guardada");
@@ -447,76 +448,70 @@ public class KasaNativePlugin extends Plugin {
             }
         } catch (Exception ignored) { }
         main.post(() -> {
-            if (!engine.equals(cacheEngine)) {
-                // otro motor: lo que había a medias ya no sirve
-                cacheQueue.clear();
-                if (cacheTts != null) { try { cacheTts.shutdown(); } catch (RuntimeException ignored) { } cacheTts = null; }
-                caching = null;
-                cacheState = 0;
-                cacheEngine = engine;
-            }
+            useEngine(engine);
+            startTts();
             cacheQueue.addAll(list);
             pruneCache();
-            if (cacheTts == null) {
-                cacheTts = new TextToSpeech(getContext(), (status) -> main.post(() -> {
-                    cacheState = status == TextToSpeech.SUCCESS ? 1 : -1;
-                    if (cacheState == 1) {
-                        cacheTts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                            @Override public void onStart(String id) { }
-                            @Override public void onDone(String id) { main.post(() -> cached(id, true)); }
-                            @Override public void onError(String id) { main.post(() -> cached(id, false)); }
-                            @Override public void onError(String id, int code) { main.post(() -> cached(id, false)); }
-                        });
-                    }
-                    cacheNext();
-                }), engine);
-            } else cacheNext();
+            // es comença una mica més tard: primer, el que hagi de dir l'app
+            main.removeCallbacks(cacheLater);
+            main.postDelayed(cacheLater, 1500);
         });
     }
 
-    /** Prepara la siguiente frase de la lista (si la app no está hablando). */
+    /** Prepara la frase següent de la llista (només si no s'està parlant). */
     private void cacheNext() {
-        if (cacheState < 0) { cacheQueue.clear(); return; }
-        if (caching != null || cacheState != 1) return;
-        // mientras habla, se espera
-        if (current != null || !phrases.isEmpty()) { main.postDelayed(this::cacheNext, 700); return; }
+        if (ttsState < 0) { cacheQueue.clear(); return; }
+        if (caching != null || ttsState != 1 || ttsEngine == null) return;
+        if (current != null || !phrases.isEmpty()) { main.removeCallbacks(cacheLater); main.postDelayed(cacheLater, 1500); return; }
         CacheItem it;
         File out;
         do {
             it = cacheQueue.poll();
             if (it == null) return;
-            out = cachedFile(cacheEngine, it.voice, it.lang, it.rate, it.text);
+            out = cachedFile(ttsEngine, it.voice, it.lang, it.rate, it.text);
         } while (out == null || it.text.isEmpty() || (out.exists() && out.length() > 0));
         caching = it;
         try {
             Locale loc = Locale.forLanguageTag(it.lang);
-            if (cacheTts.setLanguage(loc) < TextToSpeech.LANG_AVAILABLE) cacheTts.setLanguage(new Locale(loc.getLanguage()));
+            if (tts.setLanguage(loc) < TextToSpeech.LANG_AVAILABLE) tts.setLanguage(new Locale(loc.getLanguage()));
             if (it.voice != null) {
-                for (Voice v : cacheTts.getVoices()) {
-                    if (it.voice.equals(v.getName())) { cacheTts.setVoice(v); break; }
+                for (Voice v : tts.getVoices()) {
+                    if (it.voice.equals(v.getName())) { tts.setVoice(v); break; }
                 }
             }
-            cacheTts.setSpeechRate(it.rate);
+            tts.setSpeechRate(it.rate);
             cachingTmp = new File(out.getPath() + ".tmp");
             final String id = "g" + (++cacheIds);
-            if (cacheTts.synthesizeToFile(it.text, new Bundle(), cachingTmp, id) != TextToSpeech.SUCCESS) { cached(id, false); return; }
-            // si el motor no avisa, se pasa a la siguiente
+            if (tts.synthesizeToFile(it.text, new Bundle(), cachingTmp, id) != TextToSpeech.SUCCESS) { cached(id, false); return; }
             final CacheItem mine = it;
-            main.postDelayed(() -> { if (caching == mine) cached(id, false); }, 30000);
+            main.postDelayed(() -> { if (caching == mine) { try { tts.stop(); } catch (RuntimeException ignored) { } cached(id, false); } }, 30000);
         } catch (Exception e) {
             caching = null;
-            main.post(this::cacheNext);
+            main.postDelayed(cacheLater, 400);
         }
     }
 
     private void cached(String id, boolean ok) {
         if (caching == null || !("g" + cacheIds).equals(id)) return;
-        File out = cachedFile(cacheEngine, caching.voice, caching.lang, caching.rate, caching.text);
+        File out = cachedFile(ttsEngine, caching.voice, caching.lang, caching.rate, caching.text);
         if (ok && cachingTmp != null && cachingTmp.length() > 0 && out != null) cachingTmp.renameTo(out);
         else if (cachingTmp != null) cachingTmp.delete();
         caching = null;
         cachingTmp = null;
-        main.post(this::cacheNext);
+        // si hi ha una frase per dir, primer aquesta
+        if (!phrases.isEmpty()) next(); else main.postDelayed(cacheLater, 150);
+    }
+
+    /** Cal parlar: si s'està preparant una frase, es para (es tornarà a preparar després). */
+    private void pauseCaching() {
+        if (caching == null) return;
+        cacheIds++;   // el final de la que s'atura ja no compta
+        try { tts.stop(); } catch (RuntimeException ignored) { }
+        stoppedAt = SystemClock.uptimeMillis();
+        if (cachingTmp != null) cachingTmp.delete();
+        cacheQueue.addFirst(caching);
+        caching = null;
+        cachingTmp = null;
     }
 
     @PluginMethod
@@ -528,6 +523,7 @@ public class KasaNativePlugin extends Plugin {
     /** Siguiente frase de la cola (si no se está diciendo otra). */
     private void next() {
         if (current != null || phrases.isEmpty() || ttsState == 0) return;
+        pauseCaching();
         long wait = stoppedAt + 400 - SystemClock.uptimeMillis();
         if (wait > 0) { main.removeCallbacks(nextLater); main.postDelayed(nextLater, wait); return; }
         Phrase p = phrases.poll();
@@ -632,6 +628,7 @@ public class KasaNativePlugin extends Plugin {
             if (ok) p.call.resolve(); else p.call.reject("No se ha podido decir la frase");
         }
         next();
+        if (current == null && !cacheQueue.isEmpty()) { main.removeCallbacks(cacheLater); main.postDelayed(cacheLater, 1500); }
     }
 
     /** Corta lo que esté diciendo y vacía la cola (las frases cortadas se dan por acabadas). */
@@ -652,6 +649,6 @@ public class KasaNativePlugin extends Plugin {
     protected void handleOnDestroy() {
         stopAll();
         if (tts != null) { tts.shutdown(); tts = null; }
-        if (cacheTts != null) { try { cacheTts.shutdown(); } catch (RuntimeException ignored) { } cacheTts = null; }
+        main.removeCallbacks(cacheLater);
     }
 }
