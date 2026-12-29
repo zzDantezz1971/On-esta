@@ -586,7 +586,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.58';
+const VERSIO = '5.59';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -2015,6 +2015,18 @@ function idiomaRegio() {
     })
     .catch(() => {});
 }
+// ---------- botó «enrere» d'Android ----------
+// Tanca el que hi hagi obert (de dalt a baix: avisos, diàlegs, Configuració); a la pantalla principal, l'app va al
+// fons (com el botó d'inici) i, en tornar-hi, continua igual. Durant la guia ràpida no fa res.
+const TANCA_ENRERE = [['ask', 'askNo'], ['ahoM', 'ahoNo'], ['btM', 'btNo'], ['zbM', 'zbCancel'], ['verM', 'verNo'],
+  ['novM', 'novOk'], ['cfg', 'cCancel'], ['capes', 'capesOk'], ['ajust', 'ajustOk']];
+const APP = natiu('App');
+if (APP) APP.addListener('backButton', () => {
+  if (G.on) return;
+  for (const [m, b] of TANCA_ENRERE) if ($(m) && !$(m).hidden) { if ($(b)) $(b).click(); else $(m).hidden = true; return; }
+  APP.minimizeApp().catch(() => {});
+});
+
 // ---------- versió nova ----------
 // L'app no és a Google Play: en obrir-la es mira l'última «release» de GitHub (on la compilació penja l'APK). Si és
 // més nova, es diu i, amb «Actualitza», es baixa i s'obre l'instal·lador d'Android (OnEstaActualitza).

@@ -1,5 +1,25 @@
 [
   {
+    "id": 90,
+    "v": "5.59",
+    "data": "2026-12-29T09:38:49Z",
+    "ca": [
+      "El botó «enrere» del mòbil tanca la pantalla oberta (Configuració, avisos…) i torna a la principal"
+    ],
+    "es": [
+      "El botón «atrás» del móvil cierra la pantalla abierta (Configuración, avisos…) y vuelve a la principal"
+    ],
+    "en": [
+      "The phone's back button closes the open screen (Settings, messages…) and returns to the main one"
+    ],
+    "gl": [
+      "O botón «atrás» do móbil pecha a pantalla aberta (Configuración, avisos…) e volve á principal"
+    ],
+    "eu": [
+      "Mugikorraren «atzera» botoiak irekitako pantaila ixten du (Ezarpenak, abisuak…) eta nagusira itzultzen da"
+    ]
+  },
+  {
     "id": 89,
     "v": "5.58",
     "data": "2026-12-29T09:28:35Z",
