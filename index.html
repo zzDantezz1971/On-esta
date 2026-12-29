@@ -577,7 +577,7 @@ window.natiu = (() => {
 
 <script>
 {
-const VERSIO = '5.55';
+const VERSIO = '5.56';
 const KEY = 'on-esta-v2', OLD = 'mi-marca-pos';
 const LIMIT_BO = 20, LIMIT_ACC = 30, MAX_HIST = 5;
 // Historial: es guarden les MAX_HIST últimes posicions; les bloquejades (bloq) no compten i no s'esborren mai soles
@@ -983,9 +983,10 @@ async function calculaRuta(primer) {
       passos.push({ tipus:mn.type, mod:mn.modifier || '', sortida:mn.exit, via:st.name || '', lat:mn.location[1], lng:mn.location[0], dir:mn.bearing_after });
     }
     ruta = { d:rt.distance, des:{ lat:jo.lat, lng:jo.lng }, t:Date.now(), punts, passos, idx:1, lluny:false };
+    try { frasesRuta(); } catch {}
     if (primer) {
       msg(''); map.fitBounds(punts, { ...padding(), maxZoom:18 });
-      parlaV(() => t('inici'));
+      parlaV(() => t('iniciRuta'));
     }
     pintaInstr();
     return true;
@@ -1071,9 +1072,11 @@ function guiaVeu() {
   const ps = properPas();
   if (!ps) return;
   const d = distancia(jo, ps);
-  const ambDist = () => t('enDist', { d:dVeu(Math.max(5, Math.round(d / 5) * 5)) }) + minus(textPas(ps));
+  const dd = Math.max(5, Math.round(d / 5) * 5);
+  // amb AhoTTS (basc, gallec), en dues frases ja preparades (vegeu frasesFixes i frasesRuta): sonen a l'instant
+  const ambDist = () => parteix() ? [t('enDist', { d:dVeu(dd) }), minus(textPas(ps))] : t('enDist', { d:dVeu(dd) }) + minus(textPas(ps));
   if (d < 12) {
-    if (!ruta.ara) parlaV(() => t('ara') + minus(textPas(ps)));
+    if (!ruta.ara) parlaV(() => parteix() ? [t('ara'), minus(textPas(ps))] : t('ara') + minus(textPas(ps)));
     ruta.idx++; ruta.lluny = false; ruta.ara = false;
   } else if (d < 70 && !ruta.lluny && d > 30) {
     ruta.lluny = true; parlaV(ambDist);
@@ -1102,7 +1105,26 @@ function dVeu(m) {
 // La veu la porta veu.js (web i app d'Android). Es parla en l'idioma que Veu ha trobat (el de l'app o castellà).
 function veuLang() { return Veu.want === LANG ? Veu.lang : LANG; }
 function enVeu(fn) { const keep = LANG; LANG = veuLang(); try { return fn(); } finally { LANG = keep; } }
-function parlaV(fn, cua = true) { if (D.veu === false) return; Veu.say(enVeu(fn), cua); }
+function parlaV(fn, cua = true) {
+  if (D.veu === false) return;
+  const x = enVeu(fn);
+  if (Array.isArray(x)) x.forEach((f, i) => Veu.say(f, cua || i > 0)); else Veu.say(x, cua);
+}
+// app amb un altre motor de veu (AhoTTS): les frases es diuen en trossos que ja estan preparats
+const parteix = () => !!(Veu.native && Veu.engine);
+// frases que es repeteixen: es preparen per darrere en triar AhoTTS
+function frasesFixes() {
+  const f = [t('iniciRuta'), t('hasArribat'), t('mostraVeu'), t('ara'), t('arribes'), minus(t('arribes'))];
+  for (let n = 5; n <= 70; n += 5) f.push(t('enDist', { d:dVeu(n) }));
+  for (const k of ['m_left', 'm_right', 'm_slightleft', 'm_slightright', 'm_sharpleft', 'm_sharpright', 'm_uturn', 'm_straight']) f.push(t(k), minus(t(k)));
+  return f;
+}
+Veu.fixes = () => enVeu(frasesFixes);
+// les instruccions d'aquesta ruta (amb els noms dels carrers): es preparen en calcular-la
+function frasesRuta() {
+  if (!parteix() || !ruta) return;
+  Veu.precache(enVeu(() => ruta.passos.filter(ps => !silencios(ps)).flatMap(ps => { const x = textPas(ps); return x ? [x, minus(x)] : []; })));
+}
 // app d'Android (Capacitor): complements natius; a la web, null
 const NAT = natiu('KasaNative') ? { KeepAwake:natiu('KeepAwake'), Share:natiu('Share') } : null;
 // pantalla encesa durant la ruta
@@ -1963,7 +1985,29 @@ for (const tipus of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'
   }, { capture:true, passive:false });
 $('sGuia').onclick = () => { $('ajust').hidden = true; guiaInicia(); };
 // la primera vegada que s'obre l'app (els que ja la feien servir no la veuen; és a Ajustos)
-if (!usuariAntic && !D.guiaVista) setTimeout(guiaInicia, 900);
+// Primer cop: l'idioma, segons la regió des d'on es connecta (com kasaapps.cat, amb GeoJS, sense cookies):
+// Galícia → galego, País Basc → euskara, Catalunya, València, Balears i Andorra → català, resta d'Espanya → castellà;
+// fora d'Espanya, el del mòbil. Després es pot canviar a Configuració. La guia espera la resposta (2,5 s com a molt).
+function idiomaRegio() {
+  if (D.idioma || usuariAntic) return Promise.resolve();
+  const ctl = window.AbortController ? new AbortController() : null;
+  if (ctl) setTimeout(() => ctl.abort(), 2500);
+  return fetch('https://get.geojs.io/v1/ip/geo.json', ctl ? { signal:ctl.signal } : {})
+    .then(r => r.json())
+    .then(g => {
+      const pais = g && g.country_code, reg = String((g && g.region) || '').toLowerCase();
+      const lg = pais === 'AD' ? 'ca'
+        : pais !== 'ES' ? null
+        : /galic/.test(reg) ? 'gl'
+        : /basque|vasco|euskadi/.test(reg) ? 'eu'
+        : /catal|valencia|balear/.test(reg) ? 'ca' : 'es';
+      if (!lg || D.idioma || lg === LANG) return;
+      D.idioma = LANG = lg; desar(); aplicaIdioma(); Veu.setLang(LANG);
+    })
+    .catch(() => {});
+}
+if (!usuariAntic && !D.guiaVista) idiomaRegio().then(() => setTimeout(guiaInicia, 300));
+else idiomaRegio();
 
 // Accessos directes: ?a=guardar o ?a=veure
 const qs = new URLSearchParams(location.search), a = qs.get('a');

@@ -1,5 +1,35 @@
 [
   {
+    "id": 87,
+    "v": "5.56",
+    "data": "2026-12-29T09:03:58Z",
+    "ca": [
+      "La primera vegada, l'app s'obre en l'idioma de la teva zona",
+      "La veu en basc i gallec parla molt més de pressa",
+      "En començar la ruta, la veu diu «Ruta fins al vehicle»"
+    ],
+    "es": [
+      "La primera vez, la app se abre en el idioma de tu zona",
+      "La voz en euskera y gallego habla mucho más rápido",
+      "Al empezar la ruta, la voz dice «Ruta hasta el vehículo»"
+    ],
+    "en": [
+      "The first time, the app opens in the language of your area",
+      "The Basque and Galician voice speaks much sooner",
+      "When the route starts, the voice says «Route to the vehicle»"
+    ],
+    "gl": [
+      "A primeira vez, a app ábrese no idioma da túa zona",
+      "A voz en éuscaro e galego fala moito máis rápido",
+      "Ao comezar a ruta, a voz di «Ruta ata o vehículo»"
+    ],
+    "eu": [
+      "Lehen aldian, aplikazioa zure inguruko hizkuntzan irekitzen da",
+      "Euskarazko eta galegozko ahotsak askoz azkarrago hitz egiten du",
+      "Ibilbidea hastean, ahotsak «Ibilgailurako ibilbidea» esaten du"
+    ]
+  },
+  {
     "id": 86,
     "v": "5.55",
     "data": "2026-12-29T08:50:27Z",

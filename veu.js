@@ -75,7 +75,7 @@
       // app: si ja se sap quin motor té aquest idioma (d'una altra vegada), es fa servir de seguida i es torna a mirar
       // per darrere; així no s'ha d'esperar a preguntar a tots els motors cada vegada
       const sabut = IS_NATIVE && this.sabuts[l];
-      if (sabut) Object.assign(this, sabut);
+      if (sabut) { Object.assign(this, sabut); this.prepara(); }
       const c = this.checked = IS_NATIVE ? this.pickNative() : this.pickWeb();
       this.mirant = sabut ? null : c;
       c.then(() => { if (this.mirant === c) this.mirant = null; if (this.onChange) this.onChange(); });
@@ -120,7 +120,25 @@
       const r = await this.pickNative1(l);
       // si mentrestant s'ha canviat d'idioma, aquest resultat ja no val (no ha de trepitjar el nou)
       this.sabuts[l] = r;
-      if (this.want === l) Object.assign(this, r);
+      if (this.want === l) { Object.assign(this, r); this.prepara(); }
+    },
+
+    /** Frases fixes que l'app vol tenir preparades (les posa index.html: () => [text, …], ja en l'idioma de la veu). */
+    fixes: null,
+    /**
+     * App amb un altre motor (AhoTTS per al basc i el gallec): l'engega ja i prepara per darrere les frases que es
+     * repeteixen, perquè després sonin a l'instant (com a Kasa Fit). AhoTTS tarda molt a preparar cada frase.
+     */
+    prepara() {
+      if (!IS_NATIVE || !KN || !this.engine) return;
+      if (KN.warmVoice) KN.warmVoice({ engine: this.engine.id }).catch(() => {});
+      try { if (this.fixes) this.precache(this.fixes()); } catch {}
+    },
+    /** Prepara aquestes frases per darrere (només app i amb un altre motor). */
+    precache(texts) {
+      if (!IS_NATIVE || !KN || !KN.precache || !this.engine || !texts) return;
+      const items = [...new Set(texts.filter(Boolean).map(speakable))].map(text => ({ text, rate: 1.0 }));
+      if (items.length) KN.precache({ engine: this.engine.id, lang: this.nativeLang || 'es-ES', items }).catch(() => {});
     },
     async pickNative1(l) {
       const want = VOICE_CODE[l];

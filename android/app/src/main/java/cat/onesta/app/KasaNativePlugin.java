@@ -37,6 +37,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.security.MessageDigest;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -372,6 +373,152 @@ public class KasaNativePlugin extends Plugin {
         });
     }
 
+    /**
+     * Arranca ya el motor de voz (p. ej., AhoTTS), para que la primera frase no tenga que esperar a que cargue sus
+     * voces, que puede tardar bastante.
+     */
+    @PluginMethod
+    public void warmVoice(PluginCall call) {
+        String engine = call.getString("engine", null);
+        main.post(() -> {
+            useEngine(engine);
+            startTts();
+        });
+        call.resolve();
+    }
+
+    // ---- Frases guardadas (otro motor de voz, p. ej. AhoTTS para gallego y euskera) ----
+    // AhoTTS tarda en preparar cada frase. Las que se repiten (cuenta atrás, cambio de lado, las de cada entrenamiento)
+    // se preparan en segundo plano con un segundo motor y se guardan; luego se reproducen al instante.
+    // Mientras la app habla, se espera: el segundo motor no compite con la voz.
+
+    private static class CacheItem {
+        final String text, lang, voice; final float rate;
+        CacheItem(String text, String lang, String voice, float rate) { this.text = text; this.lang = lang; this.voice = voice; this.rate = rate; }
+    }
+    private TextToSpeech cacheTts;
+    private String cacheEngine;
+    private int cacheState = 0; // 0 = arrancando, 1 = listo, -1 = no va
+    private final ArrayDeque<CacheItem> cacheQueue = new ArrayDeque<>();
+    private CacheItem caching;
+    private File cachingTmp;
+    private int cacheIds = 0;
+
+    private File cacheDir() {
+        File d = new File(getContext().getCacheDir(), "veu-guardada");
+        if (!d.isDirectory()) d.mkdirs();
+        return d;
+    }
+
+    /** Como mucho unas 400 frases guardadas: si hay más, se borran las más antiguas. */
+    private void pruneCache() {
+        File[] fs = cacheDir().listFiles();
+        if (fs == null || fs.length <= 400) return;
+        java.util.Arrays.sort(fs, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+        for (int i = 0; i < fs.length - 300; i++) fs[i].delete();
+    }
+
+    /** Archivo guardado de una frase: depende del motor, la voz, el idioma, la velocidad y el texto. */
+    private File cachedFile(String engine, String voice, String lang, float rate, String text) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-1");
+            byte[] h = md.digest((engine + "|" + voice + "|" + lang + "|" + rate + "|" + text).getBytes("UTF-8"));
+            StringBuilder b = new StringBuilder();
+            for (byte x : h) b.append(String.format("%02x", x));
+            return new File(cacheDir(), b + ".wav");
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @PluginMethod
+    public void precache(PluginCall call) {
+        String engine = call.getString("engine", null);
+        String lang = call.getString("lang", "es-ES");
+        String voice = call.getString("voice", null);
+        JSArray items = call.getArray("items");
+        call.resolve();
+        if (engine == null || items == null) return;
+        final List<CacheItem> list = new ArrayList<>();
+        try {
+            for (int i = 0; i < items.length(); i++) {
+                org.json.JSONObject o = items.getJSONObject(i);
+                list.add(new CacheItem(o.optString("text", ""), lang, voice, (float) o.optDouble("rate", 1.0)));
+            }
+        } catch (Exception ignored) { }
+        main.post(() -> {
+            if (!engine.equals(cacheEngine)) {
+                // otro motor: lo que había a medias ya no sirve
+                cacheQueue.clear();
+                if (cacheTts != null) { try { cacheTts.shutdown(); } catch (RuntimeException ignored) { } cacheTts = null; }
+                caching = null;
+                cacheState = 0;
+                cacheEngine = engine;
+            }
+            cacheQueue.addAll(list);
+            pruneCache();
+            if (cacheTts == null) {
+                cacheTts = new TextToSpeech(getContext(), (status) -> main.post(() -> {
+                    cacheState = status == TextToSpeech.SUCCESS ? 1 : -1;
+                    if (cacheState == 1) {
+                        cacheTts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                            @Override public void onStart(String id) { }
+                            @Override public void onDone(String id) { main.post(() -> cached(id, true)); }
+                            @Override public void onError(String id) { main.post(() -> cached(id, false)); }
+                            @Override public void onError(String id, int code) { main.post(() -> cached(id, false)); }
+                        });
+                    }
+                    cacheNext();
+                }), engine);
+            } else cacheNext();
+        });
+    }
+
+    /** Prepara la siguiente frase de la lista (si la app no está hablando). */
+    private void cacheNext() {
+        if (cacheState < 0) { cacheQueue.clear(); return; }
+        if (caching != null || cacheState != 1) return;
+        // mientras habla, se espera
+        if (current != null || !phrases.isEmpty()) { main.postDelayed(this::cacheNext, 700); return; }
+        CacheItem it;
+        File out;
+        do {
+            it = cacheQueue.poll();
+            if (it == null) return;
+            out = cachedFile(cacheEngine, it.voice, it.lang, it.rate, it.text);
+        } while (out == null || it.text.isEmpty() || (out.exists() && out.length() > 0));
+        caching = it;
+        try {
+            Locale loc = Locale.forLanguageTag(it.lang);
+            if (cacheTts.setLanguage(loc) < TextToSpeech.LANG_AVAILABLE) cacheTts.setLanguage(new Locale(loc.getLanguage()));
+            if (it.voice != null) {
+                for (Voice v : cacheTts.getVoices()) {
+                    if (it.voice.equals(v.getName())) { cacheTts.setVoice(v); break; }
+                }
+            }
+            cacheTts.setSpeechRate(it.rate);
+            cachingTmp = new File(out.getPath() + ".tmp");
+            final String id = "g" + (++cacheIds);
+            if (cacheTts.synthesizeToFile(it.text, new Bundle(), cachingTmp, id) != TextToSpeech.SUCCESS) { cached(id, false); return; }
+            // si el motor no avisa, se pasa a la siguiente
+            final CacheItem mine = it;
+            main.postDelayed(() -> { if (caching == mine) cached(id, false); }, 30000);
+        } catch (Exception e) {
+            caching = null;
+            main.post(this::cacheNext);
+        }
+    }
+
+    private void cached(String id, boolean ok) {
+        if (caching == null || !("g" + cacheIds).equals(id)) return;
+        File out = cachedFile(cacheEngine, caching.voice, caching.lang, caching.rate, caching.text);
+        if (ok && cachingTmp != null && cachingTmp.length() > 0 && out != null) cachingTmp.renameTo(out);
+        else if (cachingTmp != null) cachingTmp.delete();
+        caching = null;
+        cachingTmp = null;
+        main.post(this::cacheNext);
+    }
+
     @PluginMethod
     public void stopLoud(PluginCall call) {
         main.post(this::stopAll);
@@ -400,6 +547,15 @@ public class KasaNativePlugin extends Plugin {
             }
             tts.setSpeechRate(p.rate);
             final int id = ++utterances;
+            if (ttsEngine != null) {
+                File c = cachedFile(ttsEngine, p.voice, p.lang, p.rate, p.text);
+                if (c != null && c.exists() && c.length() > 0) {
+                    // ja preparada (precache): sona a l'instant
+                    c.setLastModified(System.currentTimeMillis());
+                    play(c);
+                    return;
+                }
+            }
             int r;
             if (p.loud) {
                 // amb el refuerzo de volumen: el motor escribe un archivo y se reproduce con LoudnessEnhancer
@@ -412,7 +568,7 @@ public class KasaNativePlugin extends Plugin {
             }
             if (r != TextToSpeech.SUCCESS) { finish(false); return; }
             // si el motor no avisa, no se queda la cola parada
-            main.postDelayed(() -> { if (current == p && player == null && utterances == id) finish(false); }, p.loud ? 12000 : 30000);
+            main.postDelayed(() -> { if (current == p && player == null && utterances == id) { if (!p.loud) { try { tts.stop(); } catch (RuntimeException ignored) { } } finish(false); } }, p.loud ? 12000 : 15000 + 120L * p.text.length());
         } catch (Exception e) {
             finish(false);
         }
@@ -423,13 +579,18 @@ public class KasaNativePlugin extends Plugin {
         if (current == null || !("k" + utterances).equals(id)) return;
         if (!ok) { finish(false); return; }
         if (!current.loud) { finish(true); return; } // ya lo ha dicho el motor
+        play(current.file);
+    }
+
+    /** Reprodueix un arxiu de veu per a la frase actual (amb el reforç de volum si toca). */
+    private void play(File file) {
         try {
             MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build());
-            mp.setDataSource(current.file.getPath());
+            mp.setDataSource(file.getPath());
             mp.prepare();
             player = mp;
             if (current.loud) {
@@ -491,5 +652,6 @@ public class KasaNativePlugin extends Plugin {
     protected void handleOnDestroy() {
         stopAll();
         if (tts != null) { tts.shutdown(); tts = null; }
+        if (cacheTts != null) { try { cacheTts.shutdown(); } catch (RuntimeException ignored) { } cacheTts = null; }
     }
 }
