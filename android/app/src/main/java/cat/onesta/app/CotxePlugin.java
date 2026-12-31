@@ -105,8 +105,27 @@ public class CotxePlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("fons", teFons(getContext()));
         r.put("exacte", ZonaPlugin.potExacte(getContext()));
+        // sense «Dispositius propers» (Android 12+) el sistema no avisa de la connexió ni de la desconnexió del cotxe
+        r.put("bt", Build.VERSION.SDK_INT < 31 || getPermissionState("bluetooth") == PermissionState.GRANTED);
+        r.put("notif", Build.VERSION.SDK_INT < 33 || getPermissionState("notifications") == PermissionState.GRANTED);
         call.resolve(r);
     }
+
+    /** Torna a demanar «Dispositius propers» (si s'havia tret o l'app s'ha reinstal·lat). */
+    @PluginMethod
+    public void demanaBt(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 31 && getPermissionState("bluetooth") != PermissionState.GRANTED) { requestPermissionForAlias("bluetooth", call, "estatCb"); return; }
+        estat(call);
+    }
+
+    @PluginMethod
+    public void demanaNotif(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) { requestPermissionForAlias("notifications", call, "estatCb"); return; }
+        estat(call);
+    }
+
+    @PermissionCallback
+    private void estatCb(PluginCall call) { estat(call); }
 
     @PluginMethod
     public void estatFons(PluginCall call) { estat(call); }

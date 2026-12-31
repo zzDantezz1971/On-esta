@@ -18,7 +18,7 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
 
 ## Cada versión publicada
 
-1. Subir `VERSIO` en `index.html` (ahora 5.60). Es también la versión de la app de Android.
+1. Subir `VERSIO` en `index.html` (ahora 5.61). Es también la versión de la app de Android.
 2. Añadir una entrada **al principio** de `novetats.json`: `id` +1, `v`, `data` con la hora real en UTC
    (`date -u +%Y-%m-%dT%H:%M:%SZ`) y el texto en `ca`, `es`, `en`, `gl`, `eu` (traducido a mano).
    La pantalla «Novetats» solo enseña la última entrada.
@@ -41,6 +41,11 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
   segundo plano, así que se usa una alarma exacta inmediata (`DesaAlarmReceiver`). Hacen falta la ubicación
   «Permitir siempre» (`ACCESS_BACKGROUND_LOCATION`, con aviso previo en la app) y «Alarmas y recordatorios». Si falla,
   sale la notificación «Has aparcat? Toca per desar».
+  También hace falta «Dispositivos cercanos» (`BLUETOOTH_CONNECT`): sin él Android no avisa de la conexión. Desde 5.61,
+  si falta un permiso, la fila de Ajustes lo dice en naranja y al tocarla lo pide (`estatFons` → `bt`, `notif`).
+  **Honor (MagicOS)**: si Batería → Ajustes de inicio está en «Gestionar automáticamente», el Bluetooth no despierta la app
+  y no se borra ni se guarda nada. Hay que ponerlo a mano (las tres opciones). Se reinicia al reinstalar la app (5.55
+  cambió la firma). Comprobado en el móvil de David el 31-12-2026: funciona.
 - Datos en `localStorage` clave `on-esta-v2` (objeto `D`: `marques[]` con `id, nom, tipus, color, mat, pos, hist, nota,
   foto, bt`; `sel`, `mapa`, `tema`, `idioma`, `veu`, `autoEsb`…). Historial máx. 5 posiciones.
 - `android/`, `package.json`, `capacitor.config.json`, `.github/workflows/android.yml`: app de Android.
@@ -69,6 +74,5 @@ Nominatim/OSRM interceptadas. Los mosaicos del mapa pueden no cargar en el entor
 
 - Probar en la app de Play Store: voz en gallego y euskera con AhoTTS, y el borrado al conectar Android Auto.
 - Probar la prueba de 30 días: desinstalar y reinstalar no la debe reiniciar (Block Store).
-- Probar en el móvil el guardado automático al desconectar el Bluetooth del coche (app cerrada).
 - Play Console: declarar la ubicación en segundo plano (formulario y vídeo de la función) antes de publicar.
 - Primera publicación en Google Play (pasos en `ANDROID.md`; falta el secreto `ANDROID_KEYSTORE_PASSWORD`).

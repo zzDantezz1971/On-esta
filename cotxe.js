@@ -25,5 +25,8 @@ window.Cotxe = (() => {
     // desar sol en baixar del cotxe: { fons: ubicació «Permet sempre», exacte: «Alarmes i recordatoris» }
     async fons() { if (!ok) return null; return await P.estatFons(); },
     async demanaFons() { if (!ok) return null; return await P.demanaFons(); },
+    // { bt: «Dispositius propers», notif: notificacions } (també els torna estatFons)
+    async demanaBt() { if (!ok) return null; return await P.demanaBt(); },
+    async demanaNotif() { if (!ok) return null; return await P.demanaNotif(); },
   };
 })();
