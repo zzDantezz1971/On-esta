@@ -25,6 +25,10 @@ Es de la familia «Kasa» de David, como Kasa Fit (repo `zzDantezz1971/Ejercicio
 3. Subir el nombre de la caché en `sw.js` (`on-esta-vNN`). Si se añade un archivo a la web, ponerlo en `FILES` de `sw.js`
    y en `tools/www.cjs`.
 4. Commit como `David <zzDantezz1971@users.noreply.github.com>`, mensajes en catalán («Versió 5.5: …»).
+5. Compilar (`android.yml`) y, cuando esté la «release» `v5.XX-N`, copiar su `kasa-parking.apk` a la web:
+   repo `kasaapps-web`, `parking/kasa-parking.apk` (la web sirve su propia copia; no se actualiza sola).
+   Bajarlo con `curl -L` de `github.com/zzDantezz1971/On-esta/releases/download/<tag>/kasa-parking.apk`
+   (`gh release download` no va: usa GraphQL) y comprobar que el tamaño coincide con el de la release.
 
 ## Estructura
 
