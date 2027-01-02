@@ -8,7 +8,7 @@ const BG = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offse
 const svg = (k, amb = true, dib = true) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${BG}${amb ? '<rect width="512" height="512" fill="url(#g)"/>' : ''}` +
   (dib ? `<g transform="translate(256 256) scale(${k}) translate(-256 -256)">${art}</g>` : '') + '</svg>';
 // mida del dibuix a la icona adaptable (es pot passar com a argument per provar)
-const KFG = Number(process.argv[2]) || 0.86;
+const KFG = Number(process.argv[2]) || 0.6667;
 const RES = path.join(__dirname, '../../android/app/src/main/res');
 const DENS = { ldpi: 36, mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 (async () => {
@@ -25,16 +25,16 @@ const DENS = { ldpi: 36, mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 19
     await p.screenshot({ path: file, omitBackground: true });
   };
   for (const [d, px] of Object.entries(DENS)) {
-    await shot(`${RES}/mipmap-${d}/ic_launcher.png`, px, 1.08, 'rounded');
-    await shot(`${RES}/mipmap-${d}/ic_launcher_round.png`, px, 0.88, 'circle');
-    // icona adaptable: el dibuix sol, centrat i més petit (Android retalla les vores)
+    await shot(`${RES}/mipmap-${d}/ic_launcher.png`, px, 0.94, 'rounded');
+    await shot(`${RES}/mipmap-${d}/ic_launcher_round.png`, px, 0.94, 'circle');
+    // icona adaptable: amb 0,6667 el dibuix ocupa just la part que es veu (72 dels 108 dp), sense talls
     // capes de la icona adaptable: 108 dp (px × 108/48), com a Kasa Fit; amb 48 dp el mòbil la pintava petita
     const fg = Math.round(px * 108 / 48);
     await shot(`${RES}/mipmap-${d}/ic_launcher_foreground.png`, fg, KFG, 'square', true);
     await shot(`${RES}/mipmap-${d}/ic_launcher_background.png`, fg, 1, 'square', false, false);
   }
   // pantalla d'arrencada: fons fosc amb el dibuix al mig (totes les mides que porta Capacitor)
-  const dib = 'data:image/svg+xml;base64,' + Buffer.from(svg(1, false)).toString('base64');
+  const dib = 'data:image/svg+xml;base64,' + Buffer.from(svg(0.85, false)).toString('base64');
   for (const dir of fs.readdirSync(RES).filter(d => d.startsWith('drawable'))) {
     const f = path.join(RES, dir, 'splash.png');
     if (!fs.existsSync(f)) continue;

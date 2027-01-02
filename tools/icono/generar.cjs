@@ -6,7 +6,7 @@ const BG = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offse
 const svg = (k, dy = 0) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${BG}<rect width="512" height="512" fill="url(#g)"/><g transform="translate(256 ${256 + dy}) scale(${k}) translate(-256 -256)">${art}</g></svg>`;
 const out = __dirname + '/../..';
 (async () => {
-  fs.writeFileSync(out + '/icon.svg', svg(1));
+  fs.writeFileSync(out + '/icon.svg', svg(0.88));
   const b = await chromium.launch(); const p = await b.newPage();
   const shot = async (file, size, k, dy = 0) => {
     const data = 'data:image/svg+xml;base64,' + Buffer.from(svg(k, dy)).toString('base64');
@@ -14,8 +14,8 @@ const out = __dirname + '/../..';
     await p.setContent(`<body style="margin:0"><img src="${data}" style="width:${size}px;height:${size}px;display:block"></body>`);
     await p.waitForTimeout(80); await p.screenshot({ path: file });
   };
-  await shot(out + '/icon-512-v2.png', 512, 1.2);
-  await shot(out + '/icon-192-v2.png', 192, 1.2);
-  await shot(out + '/icon-maskable-512-v2.png', 512, 1.0);
+  await shot(out + '/icon-512-v2.png', 512, 0.88);
+  await shot(out + '/icon-192-v2.png', 192, 0.88);
+  await shot(out + '/icon-maskable-512-v2.png', 512, 0.857);
   await b.close();
 })();
